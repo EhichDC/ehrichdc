@@ -148,6 +148,34 @@ class LabController extends Controller
         }
     }
 
+    private function archiveLab(&$lab)
+    {
+        $user = $lab->user;
+        if (!preg_match('/^archiviert_/', $user->email)) {
+            $user->email = 'archiviert_' . $lab->user->email;
+            $user->save();
+        }
+
+        if (!preg_match('/^\(archiviert\) /', $lab->name)) {
+            $lab->name = '(archiviert) ' . $lab->name;
+            $lab->save();            
+        }
+    }
+
+    private function reactivateLab(&$lab)
+    {
+        $user = $lab->user;
+        if (preg_match('/^archiviert_/', $user->email)) {
+            $user->email = substr($user->email, 11); // Remove 'archiviert_'
+            $user->save();
+        }
+
+        if (preg_match('/^\(archiviert\) /', $lab->name)) {        
+            $lab->name = substr($lab->name, 13); // Remove '(archiviert) '            
+            $lab->save();            
+        }
+    }
+
     public function store(Request $request, $id)
     {
         $this->validate($request, [
@@ -167,12 +195,7 @@ class LabController extends Controller
             if ($lab->membership != $request['membership']) {
                 Event::fire(new LabMembershipChange($lab));
             }
-            $lab->membership = $request['membership'];
-            if ($request['status'] == 'aktiv') {
-                $lab->status = 'aktiv';
-            } else {
-                $lab->status = 'inaktiv';
-            }
+            $lab->membership = $request['membership'];        
 
             if ($request->get('name')) {
                 $labName = $request->name;
@@ -182,6 +205,14 @@ class LabController extends Controller
 
             if($slug = $request->get('slug')) {
                 $lab->slug = $slug;
+            }
+
+            if ($request['status'] == 'aktiv') {
+                $lab->status = 'aktiv';
+                $this->reactivateLab($lab);
+            } else {
+                $lab->status = 'inaktiv';
+                $this->archiveLab($lab);
             }
 
             $lab->save();

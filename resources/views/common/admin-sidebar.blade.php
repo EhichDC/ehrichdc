@@ -58,11 +58,13 @@
                     <li><a v-link="{ name: 'admin.labs' }"><i class="fa fa-user-md"></i> Labore</a></li>
                     <!-- li><a v-link="{ name: 'my.calendar' }"><i class="fa fa-calendar"></i> Rückruftermine</a></li -->
                 </ul>
-                <h4>Sonstiges</h4>
-                <ul class="nav">
-                    <li><a target="_blank" href="/downloads/AVV-EDC-CRM.pdf"><i class="fa fa-book" aria-hidden="true" /> AVV</a></li>
-                </ul>
-                <hr>
+                @if(!Auth::user()->hasRole('lab'))
+                    <h4>Sonstiges</h4>
+                    <ul class="nav">
+                        <li><a target="_blank" href="/downloads/AVV-EDC-CRM.pdf"><i class="fa fa-book" aria-hidden="true" /> AVV</a></li>
+                    </ul>
+                    <hr>
+                @endif
                 @endrole
 
                 @role('lab')
@@ -153,10 +155,12 @@
                         <hr>
                     @endif
                 @endif
-                <h4>Sonstiges</h4>
-                <ul class="nav">
-                    <li><a target="_blank" href="/downloads/AVV-EDC-CRM.pdf"><i class="fa fa-book" aria-hidden="true"></i> AVV</a></li>
-                </ul>
+                @if(!Auth::user()->hasRole('lab'))
+                    <h4>Sonstiges</h4>
+                    <ul class="nav">
+                        <li><a target="_blank" href="/downloads/AVV-EDC-CRM.pdf"><i class="fa fa-book" aria-hidden="true"></i> AVV</a></li>
+                    </ul>
+                @endif
                 @endrole
 
 

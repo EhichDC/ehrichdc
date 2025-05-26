@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
 if (config('app.debug')) {
     ini_set('display_errors', 1);
     ini_set('display_startup_errors', 1);
@@ -135,7 +137,7 @@ Route::group(['prefix' => 'downloads'], function () {
     Route::get('mail_vorlagen', function () {
         return response()->download('../downloads/Mailvorlagen_12.16_neu.pdf');
     });
-
+        
     Route::get('logos', function () {
         return response()->download('../downloads/Padento-Logo-Pack.zip');
     });
@@ -472,3 +474,6 @@ Route::get('storage/{filename}', function ($filename)
 
     return $response;
 })->where(['filename' => '.*']);
+
+Route::get('register', ['as' => 'register', 'uses' => 'RegisterController@show']);
+Route::post('register', ['as' => 'register', 'uses' => 'RegisterController@register']);
