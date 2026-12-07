@@ -130,6 +130,7 @@ return [
     'aliases' => Illuminate\Support\Facades\Facade::defaultAliases()->merge([
         'AB' => App\Services\AB::class,
         'Application' => App\Services\Application::class,
+        'Form' => App\Support\Form::class,
         'Helper' => App\Padento\Helper::class,
     ])->toArray(),
 
