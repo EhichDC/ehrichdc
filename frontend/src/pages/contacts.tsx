@@ -76,7 +76,7 @@ export function ContactsPage() {
 
   return (
     <div className="flex min-w-0 flex-1">
-      <main className="min-w-0 flex-1 overflow-y-auto px-8 py-7">
+      <main className="min-w-0 flex-1 overflow-y-auto px-8 pt-7">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[26px] font-[650] leading-8 tracking-[-0.02em]">Kontakte</h1>
@@ -100,7 +100,7 @@ export function ContactsPage() {
 
         <PhaseRing className="mt-6" value={phase} counts={counts} onChange={(p) => update({ phase: p ? String(p) : null, seite: null })} />
 
-        <div className="mt-5">
+        <div className="mt-5 pb-7">
           {isError ? (
             <p className="text-destructive" role="alert">Kontakte konnten nicht geladen werden. Bitte Seite neu laden.</p>
           ) : (
@@ -109,7 +109,10 @@ export function ContactsPage() {
         </div>
 
         {pg && pg.last_page > 1 && (
-          <nav aria-label="Seiten" className="mt-4 flex items-center justify-between">
+          <nav
+            aria-label="Seiten"
+            className="sticky bottom-0 z-10 -mx-8 -mt-3 flex items-center justify-between border-t border-edge bg-background/70 px-8 py-3 backdrop-blur-xl backdrop-saturate-150"
+          >
             <span className="num text-muted-foreground">
               {fmt.format(pg.from ?? 0)}–{fmt.format(pg.to ?? 0)} von {fmt.format(pg.total)}
             </span>
