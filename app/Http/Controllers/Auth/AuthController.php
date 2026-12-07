@@ -2,116 +2,80 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\User;
-use Validator;
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
-use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
 use Illuminate\Http\Request;
-use Auth;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
+/**
+ * Login/Logout, nachgebaut nach AuthenticatesUsers + ThrottlesLogins aus Laravel 5.2.
+ * Registrierung läuft über RegisterController.
+ */
 class AuthController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Registration & Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users, as well as the
-    | authentication of existing users. By default, this controller uses
-    | a simple trait to add these behaviors. Why don't you explore it?
-    |
-    */
-
-    use AuthenticatesAndRegistersUsers, ThrottlesLogins;
-
-    /**
-     * Where to redirect users after login / registration.
-     *
-     * @var string
-     */
     protected $redirectTo = '/app/dashboard';
 
-    /**
-     * Create a new authentication controller instance.
-     *
-     * @return void
-     */
+    /** 5.2-Default: 5 Versuche, dann 60 Sekunden Sperre. */
+    protected $maxLoginAttempts = 5;
+
+    protected $lockoutTime = 60;
+
     public function __construct()
     {
-        // $this->middleware($this->guestMiddleware(), ['except' => 'logout']);
-        $this->middleware('guest', ['except' => ['logout', 'register']]);
+        $this->middleware('guest', ['except' => ['logout']]);
     }
 
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Contracts\Validation\Validator
-     */
-    protected function validator(array $data)
+    public function showLoginForm()
     {
-        return Validator::make($data, [
-            'name' => 'required|max:255',
-            'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|min:6|confirmed|min:6',
+        return view('auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        $this->validate($request, [
+            'email' => 'required',
+            'password' => 'required',
         ]);
-    }
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return User
-     */
-    protected function create(array $data)
-    {
-        return User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => bcrypt($data['password']),
-        ]);
-    }
+        $throttleKey = Str::lower($request->input('email')).'|'.$request->ip();
 
-    public function register(Request $request)
-    {
-        $validator = $this->validator($request->all());
+        if (RateLimiter::tooManyAttempts($throttleKey, $this->maxLoginAttempts)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
 
-        if ($validator->fails())
-        {
-            $this->throwValidationException(
-                $request, $validator
-            );
+            return redirect()->back()
+                ->withInput($request->only('email', 'remember'))
+                ->withErrors(['email' => trans('auth.throttle', ['seconds' => $seconds])]);
         }
 
-        $user = $this->create($request->all());
+        if (Auth::attempt($request->only('email', 'password'), $request->has('remember'))) {
+            RateLimiter::clear($throttleKey);
 
-        \App\User::find($user->id)->attachRole(2);
-
-        if ($request->get('active')) {
-            #$this->auth->login($user);
+            return $this->authenticated($request, Auth::user());
         }
 
-        return redirect($this->redirectPath());
+        RateLimiter::hit($throttleKey, $this->lockoutTime);
 
+        return redirect()->back()
+            ->withInput($request->only('email', 'remember'))
+            ->withErrors(['email' => trans('auth.failed')]);
     }
 
-    public function authenticated($request, $user)
+    protected function authenticated(Request $request, $user)
     {
         if ($user->hasRole('admin')) {
-            session()->set('is_admin', $user->id);
+            session()->put('is_admin', $user->id);
         }
 
-        return redirect()->intended($this->redirectPath());
+        return redirect()->intended($this->redirectTo);
     }
 
     public function logout()
     {
-        Auth::guard($this->getGuard())->logout();
+        Auth::logout();
 
         session()->flush();
 
-        return redirect(property_exists($this, 'redirectAfterLogout') ? $this->redirectAfterLogout : '/login');
+        return redirect('/login');
     }
-
 }

@@ -2,8 +2,27 @@
 
 namespace App;
 
-use Zizaco\Entrust\EntrustRole;
+use Illuminate\Database\Eloquent\Model;
 
-class Role extends EntrustRole
+class Role extends Model
 {
+    protected $table = 'roles';
+
+    protected static function booted()
+    {
+        static::deleting(function ($role) {
+            $role->users()->sync([]);
+            $role->perms()->sync([]);
+        });
+    }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'role_user', 'role_id', 'user_id');
+    }
+
+    public function perms()
+    {
+        return $this->belongsToMany(Permission::class, 'permission_role', 'role_id', 'permission_id');
+    }
 }

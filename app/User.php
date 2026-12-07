@@ -4,12 +4,13 @@ namespace App;
 
 use Carbon\Carbon;
 use Spatie\Activitylog\Traits\CausesActivity;
-use Zizaco\Entrust\Traits\EntrustUserTrait;
+use App\Traits\HasRoles;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    use EntrustUserTrait, CausesActivity;
+    use HasRoles, CausesActivity;
 
     protected $fillable = [
         'name', 'email', 'password', 'accepted_dsgvo_at', 'accepted_dsgvo_text',
@@ -42,6 +43,16 @@ class User extends Authenticatable
     public function labsettings()
     {
         return $this->hasMany(LabSetting::class);
+    }
+
+    /**
+     * Reset-Mail wie unter 5.2 (View auth.emails.password) statt der Laravel-Notification.
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        Mail::send('auth.emails.password', ['token' => $token, 'user' => $this], function ($message) {
+            $message->to($this->getEmailForPasswordReset())->subject('Your Password Reset Link');
+        });
     }
 
     public function acceptDsgvo()

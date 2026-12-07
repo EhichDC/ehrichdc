@@ -94,7 +94,13 @@ Route::post('vielen-dank-fuer-ihre-anfrage', ['as' => 'request', 'uses' => 'LabC
 Route::get('lb/{id}', ['as' => 'direct.link', 'uses' => 'PublicPageController@direct']);
 Route::get('l/{slug}', ['as' => 'direct.link', 'uses' => 'PublicPageController@direct']);
 Route::get('mailtoken/{token}', 'PatientController@mailtoken');
-Route::auth();
+// Ersatz für Route::auth() aus 5.2 (register-Routen definiert weiter unten RegisterController)
+Route::get('login', 'Auth\AuthController@showLoginForm')->name('login');
+Route::post('login', 'Auth\AuthController@login');
+Route::get('logout', 'Auth\AuthController@logout');
+Route::get('password/reset/{token?}', 'Auth\PasswordController@showResetForm')->name('password.reset');
+Route::post('password/email', 'Auth\PasswordController@sendResetLinkEmail');
+Route::post('password/reset', 'Auth\PasswordController@reset');
 
 Route::get('app/{vue_capture?}', function () {
     return View::make('backend.admin.dashboard');
