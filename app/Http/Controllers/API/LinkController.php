@@ -46,7 +46,7 @@ class LinkController extends Controller
     {
         $query = Link::query();
 
-        if($request->has('searchfor') && $request->searchfor) {
+        if($request->filled('searchfor') && $request->searchfor) {
             $q = $request->searchfor;
 
             $query->where('title', 'like', "%$q%")

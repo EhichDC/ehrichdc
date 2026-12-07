@@ -5,7 +5,7 @@ namespace App;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
-class TodoDentist extends Model
+class TodoDentist extends BaseModel
 {
 
     protected $table = 'dentist_todos';

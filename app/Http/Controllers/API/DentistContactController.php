@@ -41,7 +41,7 @@ class DentistContactController extends Controller
             $temp    = $dentist;
             $dentist->delete();
             $dentist = $temp;
-            Event::fire(new DentistDeleted($dentist));
+            Event::dispatch(new DentistDeleted($dentist));
         } else {
 
             $user = Auth::user();
@@ -57,7 +57,7 @@ class DentistContactController extends Controller
             $temp    = $dentist;
             $dentist->delete();
             $dentist = $temp;
-            Event::fire(new DentistDeleted($dentist));
+            Event::dispatch(new DentistDeleted($dentist));
         }
     }
 
@@ -73,7 +73,7 @@ class DentistContactController extends Controller
         $date->end                = $request->input('end');
         $date->phase              = $dentist->phase;
 
-        if ($request->has('text')) {
+        if ($request->filled('text')) {
             $date->text = $request['text'];
         } else {
             $date->text = '...';
@@ -83,7 +83,7 @@ class DentistContactController extends Controller
 
         $date = $date->load(['lab', 'patient', 'user', 'dentist_contact']);
 
-//        Event::fire(new NewDentistDate($date));
+//        Event::dispatch(new NewDentistDate($date));
 
         activity()->causedBy($request->user())->performedOn($dentist)->withProperties(['date' => $date->date])->log('date_added');
 
@@ -384,7 +384,7 @@ class DentistContactController extends Controller
             if ($request->input('user_id') != '') {
                 if ($request->input('user_id') != $usedDentist->user_id) {
                     $timetowait = Settings::where('name', '=', 'Nach wie vielen Minuten soll ein Kontakt wieder freigegeben werden?')->first()->value;
-                    if ($timetowait - ((new \Carbon\Carbon($usedDentist->updated_at))->diffInMinutes()) < 0) {
+                    if ($timetowait - ((int) (new \Carbon\Carbon($usedDentist->updated_at))->diffInMinutes(null, true)) < 0) {
                         $usedDentist->delete();
                         $usedDentist = DentistsUsed::create(['dentist_contact_id' => $request->input('dentist_contact_id'), 'user_id' => $request->input('user_id')]);
                     }
@@ -445,7 +445,7 @@ class DentistContactController extends Controller
 
         if ($dentist->confirmed == 0 && $request->confirmed == 1) {
             if ($dentist->queued == 0) {
-                Event::fire(new DentistHasBeenApproved($dentist));
+                Event::dispatch(new DentistHasBeenApproved($dentist));
             }
 
             activity()->causedBy($request->user())->performedOn($dentist)->log('dentist_confirmed');

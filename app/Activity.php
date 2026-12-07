@@ -7,6 +7,22 @@ use Spatie\Activitylog\Models\Activity as SpatieActivity;
 class Activity extends SpatieActivity
 {
 
+    /**
+     * Datumsformat in JSON wie unter 5.2 (siehe BaseModel).
+     */
+    protected function serializeDate(\DateTimeInterface $date)
+    {
+        return $date->format('Y-m-d H:i:s');
+    }
+
+    /**
+     * 5.2-Views nutzen noch getExtraProperty() aus activitylog v1.
+     */
+    public function getExtraProperty($propertyName, $defaultValue = null)
+    {
+        return $this->getProperty($propertyName, $defaultValue);
+    }
+
     protected $appends = [
         'causer_name',
         'visibility',

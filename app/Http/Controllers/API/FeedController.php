@@ -7,7 +7,7 @@ use Auth;
 use App\Lab;
 use DateTime;
 use App\Date;
-use FeedReader;
+use App\Services\FeedReader;
 use App\Patient;
 use Carbon\Carbon;
 use App\EmployeeDate;

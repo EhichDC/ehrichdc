@@ -34,7 +34,7 @@ class RegisterController extends Controller
         
         $lab = $request->all()['lab'];
 
-        $request->merge(['slug' => str_slug($lab['lab']['name'])]);
+        $request->merge(['slug' => \Illuminate\Support\Str::slug($lab['lab']['name'])]);
 
         $this->validate($request, [
             'slug' => 'unique:labs',
@@ -89,7 +89,7 @@ class RegisterController extends Controller
             'name'        => $lab['lab']['name'],
             'status'      => 'aktiv',
             'google_city' => $google_city,
-            'slug'        => str_slug($lab['lab']['name'], '-'),
+            'slug'        => \Illuminate\Support\Str::slug($lab['lab']['name'], '-'),
             'directtoken' => UUid::generate('4'),
             'membership'  => 6, 
             'lat'         => $geo['latitude'],

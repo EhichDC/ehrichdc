@@ -2,12 +2,13 @@
 
 namespace App;
 
-use Image as InterventionImage;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\ImageManager;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Eloquent\Model;
 use Storage;
 
-class Image extends Model
+class Image extends BaseModel
 {
     protected $fillable = [
         'name', 'path', 'thumbnail_path', 'icon_path', 'title', 'description', 'type', 'is_default', 'order',
@@ -110,8 +111,9 @@ class Image extends Model
      */
     public function makeThumbnail()
     {
-        InterventionImage::make(storage_path('app/public/'.$this->path))
-            ->fit($this->thumbSize)
+        ImageManager::usingDriver(GdDriver::class)
+            ->decodePath(storage_path('app/public/'.$this->path))
+            ->cover($this->thumbSize, $this->thumbSize)
             ->save(storage_path('app/public/'.$this->thumbnail_path));
     }
 
@@ -120,8 +122,9 @@ class Image extends Model
      */
     public function makeIcon()
     {
-        InterventionImage::make(storage_path('app/public/'.$this->path))
-            ->fit($this->iconSize)
+        ImageManager::usingDriver(GdDriver::class)
+            ->decodePath(storage_path('app/public/'.$this->path))
+            ->cover($this->iconSize, $this->iconSize)
             ->save(storage_path('app/public/'.$this->icon_path));
     }
 

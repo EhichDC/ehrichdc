@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PatientProp extends Model
+class PatientProp extends BaseModel
 {
 	protected $fillable = ['value'];
 

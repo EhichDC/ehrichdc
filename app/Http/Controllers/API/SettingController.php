@@ -71,7 +71,7 @@ class SettingController extends Controller
             $setting->save();
 
             $msg = '[SystemLogger] => ' . Auth::user()->name . ' änderte die Systemeinstellung ' . $setting->name;
-            Event::fire(new SystemSettingChanged($msg));
+            Event::dispatch(new SystemSettingChanged($msg));
 
             return "Setting saved";
         }
@@ -117,10 +117,10 @@ class SettingController extends Controller
 
         $prop->save();
 
-        Event::fire(new PropertiesChanged());
+        Event::dispatch(new PropertiesChanged());
 
         $msg = '[PropertyLogger] => ' . Auth::user()->name . ' erstellte die dynamische Eigenschaft ' . $prop->name;
-        Event::fire(new SystemSettingChanged($msg));
+        Event::dispatch(new SystemSettingChanged($msg));
 
         return "new property persisted";
     }
@@ -136,10 +136,10 @@ class SettingController extends Controller
 
         $prop->save();
 
-        Event::fire(new PropertiesChanged());
+        Event::dispatch(new PropertiesChanged());
 
         $msg = '[PropertyLogger] => ' . Auth::user()->name . ' änderte die dynamische Eigenschaft ' . $prop->name;
-        Event::fire(new SystemSettingChanged($msg));
+        Event::dispatch(new SystemSettingChanged($msg));
 
         return "property saved";
     }
@@ -156,10 +156,10 @@ class SettingController extends Controller
 
         $prop->save();
 
-        Event::fire(new PropertiesChanged());
+        Event::dispatch(new PropertiesChanged());
 
         $msg = '[PropertyLogger] => ' . Auth::user()->name . ' schaltete die dynamische Eigenschaft ' . $prop->name . ' auf ' . $prop->status;
-        Event::fire(new SystemSettingChanged($msg));
+        Event::dispatch(new SystemSettingChanged($msg));
 
         return redirect('/dashboard#!/admin/settings/properties');
     }

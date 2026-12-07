@@ -5,11 +5,10 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Date extends Model
+class Date extends BaseModel
 {
     use SoftDeletes;
 
-    protected $dates = ['deleted_at'];
 
     protected $appends = [
         'phase_label', 'phase_class',
@@ -60,10 +59,10 @@ class Date extends Model
         ];
 
         if($this->patient_id) {
-            return array_get($phases, $this->phase, '');
+            return \Illuminate\Support\Arr::get($phases, $this->phase, '');
         }
 
-        return array_get($dentistPhases, $this->phase, '');
+        return \Illuminate\Support\Arr::get($dentistPhases, $this->phase, '');
     }
 
     public function getPhaseClassAttribute()

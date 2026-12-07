@@ -80,14 +80,22 @@ class LabController extends Controller
                     }
                 }
             } else {
-                if ($request->has('all') && $request->all) {
+                if ($request->filled('all') && $request->all) {
 
                 } else {
                     $results->where('labs.status', '=', 'aktiv');
                 }
             }
             if ($request->input('searchfor')) {
-                $results = $results->search($request->input('searchfor'), $searchThrough);
+                // Ersatz für Sofa\Eloquence search(): Treffer, wenn ein Suchwort in einer der Spalten vorkommt
+                $words = preg_split('/\s+/', trim($request->input('searchfor')), -1, PREG_SPLIT_NO_EMPTY);
+                $results = $results->where(function ($q) use ($words, $searchThrough) {
+                    foreach ($words as $word) {
+                        foreach ($searchThrough as $column) {
+                            $q->orWhere(str_contains($column, '.') ? $column : 'labs.'.$column, 'like', '%'.$word.'%');
+                        }
+                    }
+                });
             }
 
             if ($request->input('crmuser')) {
@@ -193,7 +201,7 @@ class LabController extends Controller
                 }
             }
             if ($lab->membership != $request['membership']) {
-                Event::fire(new LabMembershipChange($lab));
+                Event::dispatch(new LabMembershipChange($lab));
             }
             $lab->membership = $request['membership'];        
 
@@ -241,7 +249,7 @@ class LabController extends Controller
             if ($lab->labmeta) {
 //                if ($lab->labmeta->zip != $request['labmeta']['zip']) {
                 $geo = getLocation($lab->labmeta->zip, $lab->labmeta->country_code);
-                if (array_get($geo, 'latitude') && array_get($geo, 'longitude')) {
+                if (\Illuminate\Support\Arr::get($geo, 'latitude') && \Illuminate\Support\Arr::get($geo, 'longitude')) {
                     $lab->lat = $geo['latitude'];
                     $lab->lon = $geo['longitude'];
                     $lab->save();
@@ -288,8 +296,8 @@ class LabController extends Controller
 
         $lab->user_id     = $user->id;
         $lab->google_city = '';
-        $lab->directtoken = Uuid::generate('4');
-        $lab->slug        = str_slug($labdata['lab']['name'], '-');
+        $lab->directtoken = (string) \Illuminate\Support\Str::uuid();
+        $lab->slug        = \Illuminate\Support\Str::slug($labdata['lab']['name'], '-');
         $lab->lat         = '';
         $lab->lon         = '';
 

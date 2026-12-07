@@ -171,7 +171,7 @@ class PatientController extends Controller
                 $image         = $contactImage ? 'storage/' . $contactImage->path : 'images/logo.png';
 
                 session(['patientConfirmed' => $patient]);
-                Event::fire(new PatientConfirmed($patient));
+                Event::dispatch(new PatientConfirmed($patient));
 
                 return view('pages.mail-confirmed', ['kontaktperson' => $kontaktperson, 'labtel' => $labtel, 'id' => $id, 'stadt' => $city, 'labor' => $labor, 'lab' => $patient->lab, 'image' => $image]);
             } else {
@@ -185,7 +185,7 @@ class PatientController extends Controller
 
                 session(['patientConfirmed' => $patient]);
 
-                Event::fire(new PatientConfirmed($patient));
+                Event::dispatch(new PatientConfirmed($patient));
 
                 return view('pages.mail-confirmed-is-in-queue', ['kontaktperson' => $kontaktperson, 'labtel' => $labtel, 'id' => $id, 'stadt' => $city, 'labor' => $labor, 'lab' => $patient->lab, 'image' => $image]);
             }

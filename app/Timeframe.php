@@ -5,7 +5,7 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Timeframe extends Model
+class Timeframe extends BaseModel
 {
 	use SoftDeletes;
 	

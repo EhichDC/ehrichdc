@@ -35,7 +35,7 @@ class ApiController extends Controller
             $user->save();
 
             $msg = '[UserLogger] => ' . Auth::user()->name . ' schaltete den Nutzer ' . $user->name . ' (ID: ' . $user->id . ') auf ' . $user->status;
-            Event::fire(new UserStatusChanged($msg));
+            Event::dispatch(new UserStatusChanged($msg));
 
             return redirect('/app/settings/users');
         }

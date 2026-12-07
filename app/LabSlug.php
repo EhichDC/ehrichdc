@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class LabSlug extends Model
+class LabSlug extends BaseModel
 {
     protected $fillable = [
         'lab_id', 'slug',

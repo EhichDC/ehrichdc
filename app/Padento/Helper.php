@@ -9,7 +9,7 @@ class Helper
     # translate markdown to email #
     static function markdown($text, $lab = null, $patient = null, $date = null, $token = 'Testtocken')
     {
-        $text = \Markdown::text($text);
+        $text = (new \Parsedown())->text($text);
 
         if (!$lab) {
             $lab = $patient ? $patient->lab : null;
@@ -22,11 +22,11 @@ class Helper
                 $salutation = $patient->patientmeta->salutation;
                 if ($date) {
                     $date = new \Carbon\Carbon($date->date);
-                    $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                    $date = $date->format('d.m.Y H:i') . ' Uhr';
                 } else if ($patient->nextDate->count() > 0) {
                     setlocale(LC_TIME, 'German');
                     $date = new \Carbon\Carbon($patient->nextDate->first()->date);
-                    $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                    $date = $date->format('d.m.Y H:i') . ' Uhr';
                 } else {
                     $date = '';
                 }
@@ -118,7 +118,7 @@ class Helper
 
     static function markdowndentist($text, $lab = null, $dentist = null, $date = null, $token = 'Testtocken')
     {
-        $text = \Markdown::text($text);
+        $text = (new \Parsedown())->text($text);
 
         if (!$lab) {
             $lab = $dentist ? $dentist->lab : null;
@@ -130,7 +130,7 @@ class Helper
             if ($dentist->nextDate->count() > 0) {
                 setlocale(LC_TIME, 'German');
                 $date = new \Carbon\Carbon($dentist->nextDate->first()->date);
-                $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                $date = $date->format('d.m.Y H:i') . ' Uhr';
             } else {
                 $date = '';
             }

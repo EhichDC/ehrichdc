@@ -3,16 +3,12 @@
 namespace App;
 
 use Carbon\Carbon;
-use Sofa\Eloquence\Eloquence;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Activitylog\Traits\LogsActivity;
 
-class Patient extends Model
+class Patient extends BaseModel
 {
-    use SoftDeletes, Eloquence, LogsActivity;
-
-    protected static $recordEvents = [];
+    use SoftDeletes;
 
     // protected $maps = [
     //     'dates' => 'date',
@@ -44,6 +40,15 @@ class Patient extends Model
         //     $patient->employeeDates()->restore();
         //     $patient->patientmeta()->restore();
         // });
+    }
+
+    /**
+     * Activities mit diesem Patienten als Subject (vorher aus Spatie LogsActivity v1;
+     * automatisches Logging war über $recordEvents = [] ohnehin aus).
+     */
+    public function activity()
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 
     public function confirmer()
@@ -229,7 +234,7 @@ class Patient extends Model
             6 => 'Kein Interesse',
         ];
 
-        return array_get($phases, $this->phase, '');
+        return \Illuminate\Support\Arr::get($phases, $this->phase, '');
     }
 
     public function requested_deletation()

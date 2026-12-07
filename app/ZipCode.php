@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class ZipCode extends Model
+class ZipCode extends BaseModel
 {
     protected $fillable = [
         'zip_code', 'country_id'

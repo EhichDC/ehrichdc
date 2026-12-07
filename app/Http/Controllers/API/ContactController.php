@@ -279,7 +279,7 @@ class ContactController extends Controller
             return response()->json('Kontakt nicht vorhanden.');
         }
 
-        Event::fire(new PatientDeleted($patient));
+        Event::dispatch(new PatientDeleted($patient));
 
         if($request->delete_all && $patient->patientmeta) {
             $patients = Patient::whereHas('patientmeta', function($q) use ($patient) {
@@ -316,7 +316,7 @@ class ContactController extends Controller
             'type'    => $request->input('type'),
         ];
         if ($request->input('type') != 'nodate') {
-            Event::fire(new PatientMovedBack([$patient, $request->input('type')]));
+            Event::dispatch(new PatientMovedBack([$patient, $request->input('type')]));
         }
     }
 
@@ -440,7 +440,7 @@ class ContactController extends Controller
 
         if ($contact->confirmed == 0 && $request->confirmed == 1) {
             if ($contact->queued == 0) {
-                Event::fire(new PatientHasBeenApproved($contact));
+                Event::dispatch(new PatientHasBeenApproved($contact));
             }
 
             activity()->causedBy($request->user())->performedOn($contact)->log('patient_confirmed');
@@ -510,7 +510,7 @@ class ContactController extends Controller
             $patient->save();
         }
 
-        if ($request->has('text')) {
+        if ($request->filled('text')) {
             $date->text = $request['text'];
         } else {
             $date->text = '...';
@@ -533,7 +533,7 @@ class ContactController extends Controller
 //            if ($user->hasRole('admin') || $user->hasRole('user')) {
             $patient->removeContactDates([$date->id]);
 //            }
-            Event::fire(new NewPatientDate($date));
+            Event::dispatch(new NewPatientDate($date));
         }
 
         activity()->causedBy($request->user())->performedOn($patient)->withProperties(['date' => $date->date, 'phase' => $date->phase])->log('date_added');
@@ -560,7 +560,7 @@ class ContactController extends Controller
                 if ($usedPatient) {
                     if ($request->input('user_id') != $usedPatient->user_id) {
                         $timetowait = Settings::where('name', '=', 'Nach wie vielen Minuten soll ein Kontakt wieder freigegeben werden?')->first()->value;
-                        if ($timetowait - ((new \Carbon\Carbon($usedPatient->updated_at))->diffInMinutes()) < 0) {
+                        if ($timetowait - ((int) (new \Carbon\Carbon($usedPatient->updated_at))->diffInMinutes(null, true)) < 0) {
                             $usedPatient->delete();
                             $usedPatient = PatientsUsed::create(['patient_id' => $request->input('patient_id'), 'user_id' => $request->input('user_id')]);
                         }
@@ -597,8 +597,8 @@ class ContactController extends Controller
                 $patient->lab_id = $lab->id;
 
                 $patient->save();
-                Event::fire(new PatientReferred($patient));
-                Event::fire(new PatientUnobtainable($patient, $lab));
+                Event::dispatch(new PatientReferred($patient));
+                Event::dispatch(new PatientUnobtainable($patient, $lab));
 
                 $patient->removeDates();
             }
@@ -610,8 +610,8 @@ class ContactController extends Controller
                 $patient->lab_id    = $lab->id;
 
                 $patient->save();
-                Event::fire(new PatientReferred($patient));
-                Event::fire(new PatientSelfContacted($patient));
+                Event::dispatch(new PatientReferred($patient));
+                Event::dispatch(new PatientSelfContacted($patient));
 
                 $patient->removeDates();
             }
@@ -619,7 +619,7 @@ class ContactController extends Controller
                 $patient->moveToLab($lab);
 
                 if (!$patient->lab->isQueueLab() && $patient->confirmed) {
-                    Event::fire(new PatientReferred($patient));
+                    Event::dispatch(new PatientReferred($patient));
                 }
             }
 

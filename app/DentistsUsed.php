@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class DentistsUsed extends Model
+class DentistsUsed extends BaseModel
 {
     protected $table = 'dentists_used';
 

@@ -4,13 +4,12 @@ namespace App;
 
 use \Carbon\Carbon;
 use App\Traits\Imageable;
-use Sofa\Eloquence\Eloquence;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Lab extends Model
+class Lab extends BaseModel
 {
-    use Eloquence, SoftDeletes, Imageable;
+    use SoftDeletes, Imageable;
 
     protected $fillable = [
         'name',

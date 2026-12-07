@@ -3,14 +3,13 @@
 namespace App;
 
 use Carbon\Carbon;
-use Spatie\Activitylog\Traits\CausesActivity;
 use App\Traits\HasRoles;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    use HasRoles, CausesActivity;
+    use HasRoles;
 
     protected $fillable = [
         'name', 'email', 'password', 'accepted_dsgvo_at', 'accepted_dsgvo_text',
@@ -19,6 +18,22 @@ class User extends Authenticatable
     protected $hidden = [
         'remember_token',
     ];
+
+    /**
+     * Datumsformat in JSON wie unter 5.2 (siehe BaseModel).
+     */
+    protected function serializeDate(\DateTimeInterface $date)
+    {
+        return $date->format('Y-m-d H:i:s');
+    }
+
+    /**
+     * Activities mit diesem User als Causer (vorher aus Spatie CausesActivity v1).
+     */
+    public function activity()
+    {
+        return $this->morphMany(Activity::class, 'causer');
+    }
 
     public function metas()
     {

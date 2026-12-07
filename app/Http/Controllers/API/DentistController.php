@@ -103,7 +103,7 @@ class DentistController extends Controller
             $lab->name = $request['lab']['name'];
             $lab->status = 'inaktiv';
             $lab->user_id = $user->id;
-            $lab->slug = str_slug($request['lab']['name'], '-');
+            $lab->slug = \Illuminate\Support\Str::slug($request['lab']['name'], '-');
             $lab->google_city = '';
             $lab->directtoken = UUid::generate('4');
 

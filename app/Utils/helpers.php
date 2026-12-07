@@ -135,11 +135,11 @@ function getLocation($address, $lang = 'de')
 //
 //    foreach ($result['address_components'] as $addressComponent) {
 //        if (in_array('locality', $addressComponent['types']) || in_array('administrative_area_level_3', $addressComponent['types'])) {
-//            $city = array_get($addressComponent, 'long_name');
+//            $city = \Illuminate\Support\Arr::get($addressComponent, 'long_name');
 //        }
 //
 //        if (in_array('administrative_area_level_1', $addressComponent['types'])) {
-//            $state = array_get($addressComponent, 'long_name');
+//            $state = \Illuminate\Support\Arr::get($addressComponent, 'long_name');
 //        }
 //    }
 

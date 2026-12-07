@@ -5,7 +5,7 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class LabSetting extends Model
+class LabSetting extends BaseModel
 {
 	use SoftDeletes;
 	

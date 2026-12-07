@@ -7,7 +7,7 @@ use Storage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Eloquent\Model;
 
-class Attachment extends Model
+class Attachment extends BaseModel
 {
     public $incrementing = false;
 

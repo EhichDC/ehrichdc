@@ -50,7 +50,7 @@ class DeleteArchivedContacts extends Command
 
         foreach ($patients as $patient) {
 //            if ($patient->patientmeta) {
-//                Event::fire(new PatientDeleted($patient));
+//                Event::dispatch(new PatientDeleted($patient));
 //            }
 
             $patient->forceDelete();

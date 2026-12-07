@@ -8,7 +8,7 @@ use Auth;
 use App\Lab;
 use DateTime;
 use App\DentistDate;
-use FeedReader;
+use App\Services\FeedReader;
 use App\DentistContact;
 use Carbon\Carbon;
 use App\EmployeeDate;

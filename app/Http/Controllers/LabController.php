@@ -195,7 +195,7 @@ class LabController extends Controller
 //        $lab->user_id     = $user->id;
 //        $lab->google_city = '';
 //        $lab->directtoken = UUid::generate('4');
-//        $lab->slug        = str_slug($lab_request['labname'], '-');
+//        $lab->slug        = \Illuminate\Support\Str::slug($lab_request['labname'], '-');
 //        $geo              = getLocation($lab_request['plz']);
 //        $lab->lat         = $geo['latitude'];
 //        $lab->lon         = $geo['longitude'];

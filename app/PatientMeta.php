@@ -5,11 +5,10 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PatientMeta extends Model
+class PatientMeta extends BaseModel
 {
 	use SoftDeletes;
 
-	protected $dates = ['deleted_at'];
 
 	public function patient()
 	{
