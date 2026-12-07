@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Tokens -> Tailwind-Utilities (bg-primary, text-muted-foreground, shadow-card, rounded-lg …) */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hi: var(--primary-hi);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-subtle: var(--highlight-subtle);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-ink: var(--success-ink);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-phase-1: var(--phase-1);
+  --color-phase-2: var(--phase-2);
+  --color-phase-3: var(--phase-3);
+  --color-phase-4: var(--phase-4);
+  --color-phase-5: var(--phase-5);
+  --color-phase-off: var(--phase-off);
+  --color-phase-foreground: var(--phase-foreground);
+  --color-control: var(--control-glass);
+  --color-control-line: var(--control-line);
+  --color-edge: var(--surface-edge);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-tab: var(--radius-tab);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --shadow-primary: var(--shadow-primary);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply text-foreground font-sans antialiased;
+    font-size: 14px;
+    line-height: 20px;
+    font-feature-settings: "cv11";
+    /* Verlauf + Lichtflecken + feines Petrol-Raster: gibt dem Glas etwas zum Durchscheinen */
+    background:
+      linear-gradient(color-mix(in oklab, var(--primary) 6%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, color-mix(in oklab, var(--primary) 6%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+      radial-gradient(640px 420px at 22% 18%, var(--background-glow), transparent 70%),
+      radial-gradient(760px 520px at 82% 86%, var(--background-glow), transparent 70%),
+      linear-gradient(160deg, var(--background), var(--background-tint));
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* Glas für Karten und schwebende Ebenen */
+@utility glass {
+  background: linear-gradient(145deg, var(--surface-glass-hi), var(--surface-glass));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border: 1.5px solid var(--surface-edge);
+}
+
+/* Milchglas für Bedienelemente */
+@utility frost {
+  background: var(--control-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-xs), 0 0 0 1px var(--control-line), inset 0 1px 0 var(--surface-edge);
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reiterform des Zahnfarbrings: oben Markenradius, unten klein */
+@utility tab-shape {
+  border-radius: var(--radius-tab) var(--radius-tab) var(--radius-sm) var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

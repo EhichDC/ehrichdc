@@ -1,0 +1,29 @@
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+
+const field =
+  'frost w-full rounded-md px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-shadow focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] aria-invalid:shadow-[0_0_0_1px_var(--destructive),0_0_0_5px_color-mix(in_oklab,var(--destructive)_12%,transparent)] disabled:opacity-60';
+
+export function Input({ className, ...props }: React.ComponentProps<'input'>) {
+  return <input data-slot="input" className={cn(field, 'h-9', className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
+  return <textarea data-slot="textarea" className={cn(field, 'min-h-20 py-2 leading-5 resize-y', className)} {...props} />;
+}
+
+/** Input mit Icon links und optionalem Inhalt rechts (z.B. Tastenkürzel). */
+export function InputGroup({
+  icon,
+  end,
+  className,
+  ...props
+}: React.ComponentProps<'input'> & { icon?: React.ReactNode; end?: React.ReactNode }) {
+  return (
+    <div className={cn('relative flex items-center', className)}>
+      {icon && <span className="pointer-events-none absolute left-3 z-10 text-muted-foreground [&_svg]:size-4">{icon}</span>}
+      <Input className={cn(icon && 'pl-9', end && 'pr-16')} {...props} />
+      {end && <span className="pointer-events-none absolute right-2 z-10 flex gap-1">{end}</span>}
+    </div>
+  );
+}

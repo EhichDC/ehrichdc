@@ -1,0 +1,73 @@
+// Dünner fetch-Wrapper für die bestehende Laravel-API (Session-Auth, kein Token).
+// CSRF: Laravel setzt bei jeder Antwort das Cookie XSRF-TOKEN; wir schicken es als X-XSRF-TOKEN zurück.
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function xsrfToken(): string | undefined {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+  return m ? decodeURIComponent(m[1]!) : undefined;
+}
+
+function headers(extra?: HeadersInit): Headers {
+  const h = new Headers(extra);
+  h.set('Accept', 'application/json');
+  h.set('X-Requested-With', 'XMLHttpRequest');
+  const t = xsrfToken();
+  if (t) h.set('X-XSRF-TOKEN', t);
+  return h;
+}
+
+async function handle<T>(res: Response): Promise<T> {
+  if (res.status === 401 || res.status === 419) {
+    window.dispatchEvent(new CustomEvent('edc:unauthenticated'));
+    throw new ApiError(res.status, 'Bitte erneut anmelden.');
+  }
+  if (!res.ok) throw new ApiError(res.status, `Server antwortet mit ${res.status}.`);
+  const type = res.headers.get('content-type') ?? '';
+  return (type.includes('json') ? res.json() : res.text()) as Promise<T>;
+}
+
+export async function get<T>(url: string): Promise<T> {
+  return handle<T>(await fetch(url, { credentials: 'same-origin', headers: headers() }));
+}
+
+export async function post<T>(url: string, body: unknown): Promise<T> {
+  return handle<T>(
+    await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+/** Stellt sicher, dass ein XSRF-Cookie existiert (z.B. vor dem Login). */
+export async function ensureXsrf() {
+  if (!xsrfToken()) await fetch('/login', { credentials: 'same-origin' });
+}
+
+/** Login über das bestehende Formular-Endpoint. Erfolg prüfen wir danach über /api/whoami. */
+export async function login(email: string, password: string, remember: boolean) {
+  await ensureXsrf();
+  const form = new URLSearchParams({ email, password });
+  if (remember) form.set('remember', 'on');
+  await fetch('/login', {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'manual',
+    headers: headers({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+    body: form,
+  });
+}
+
+export async function logout() {
+  await fetch('/logout', { credentials: 'same-origin', redirect: 'manual' });
+}

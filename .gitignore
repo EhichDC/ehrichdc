@@ -24,3 +24,6 @@ _ide_helper_models.php
 /laravel-echo-server.json
 Homestead.json
 Homestead.yaml
+
+# Build des neuen Frontends (frontend/ -> npm run build)
+/public/neu

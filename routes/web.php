@@ -106,6 +106,15 @@ Route::get('app/{vue_capture?}', function () {
     return View::make('backend.admin.dashboard');
 })->where('vue_capture', '[\/\w\.-]*')->middleware('auth');
 
+// Neues React-Frontend (frontend/, Build nach public/neu). Läuft bis zum Cutover parallel zu /app.
+// Login prüft die App selbst über /api/whoami, daher ohne auth-Middleware.
+Route::get('neu/{path?}', function () {
+    $index = public_path('neu/index.html');
+    abort_unless(is_file($index), 404);
+
+    return response()->file($index, ['Cache-Control' => 'no-cache']);
+})->where('path', '.*');
+
 Route::group(['prefix' => 'downloads'], function () {
     Route::get('ueber-padento', function () {
         return response()->download('../downloads/Ueber-Padento.pdf');
