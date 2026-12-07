@@ -1,0 +1,155 @@
+# Plan: Neues Frontend komplett
+
+Stand: 07.12.2026 · Branch `redesign`
+
+Ziel: Das neue Frontend unter `/neu/` ersetzt das alte Vue-CRM unter `/app/` vollständig, für alle Rollen. Danach wird umgestellt.
+
+## Spielregeln
+
+- **API bleibt, wie sie ist.** Laravel wird nur angefasst, wo es nötig ist, zum Beispiel für die whoami-Lücke. Jede Backend-Änderung wird im Commit benannt.
+- **Parallelbetrieb.** Jeder Bereich, der noch nicht neu gebaut ist, verlinkt ins alte CRM. Man kann also jederzeit aufhören und trotzdem alles nutzen.
+- **Pro Bereich ein Paket:** Seiten, Storybook-Stories mit erfundenen Daten, ein Playwright-Durchlauf gegen die lokale DB (Antworten anonymisiert), ein Commit.
+- **Funktionsgleichheit vor Neuem.** Was das alte CRM kann, kann das neue auch. Verbesserungen kommen nur dort, wo sie nichts wegnehmen.
+- **Aktionen, die Mails auslösen, löschen oder archivieren,** laufen immer über einen Bestätigungsdialog. Der Text sagt, was passiert.
+
+## Wer nutzt was
+
+Lokale DB, Nutzer je Rolle. Die Menüs stammen aus `resources/views/common/admin-sidebar.blade.php`.
+
+| Rolle | Nutzer | Sieht im alten CRM |
+|---|---:|---|
+| `lab`, Mitgliedschaft 0/1 (Standardlabor, Kontaktverwaltung) | 427 Labor-Nutzer insgesamt | Übersicht, Kontakte (eigene), Termine |
+| `lab`, Mitgliedschaft 5 (Zahnarzt-Labor) | ↑ | Zahnärzte, Zahnarzt-Statistik, Termin-Einstellungen, Laborseite, Mein Labor |
+| `lab`, Mitgliedschaft 6 (EDC-Kunde) | ↑ | Übersicht, Zahnärzte, Termine, Mein Labor |
+| `dentist-crm-user` | 228 | Zahnärzte, Statistiken, Termine, Laborbenutzer |
+| `crm-user` / `user` | 33 | Übersicht, Kontakte, Labore |
+| `admin` | 5 | alles, dazu Nutzer, E-Mails, Einstellungen, PLZ, ToDo, Links, Tools, Karte |
+| `dent` | 26 | kein eigener Menüpunkt; Zahnarzt-Ansichten `/app/zahnaerzte/*` prüfen |
+
+Daraus folgt: Die Labore sind die größte Gruppe, danach die Zahnarzt-CRM-Nutzer. Admin betrifft nur 5 Personen.
+
+## Schritte
+
+Aufwand: S = bis ein halber Tag, M = etwa ein Tag, L = mehrere Tage.
+
+### 0 · Fundament (M)
+
+- **Rollen und Mitgliedschaft aus `whoami`.**
+  - Ein Helfer `useAccess()` beantwortet Fragen wie „darf Kontakte sehen“ oder „ist Zahnarzt-Labor“.
+  - Die linke Leiste zeigt je Rolle genau die Menüpunkte der alten Sidebar.
+- **whoami-Lücke schließen.** `password` und `remember_token` kommen in `$hidden` im User-Model (Backend, eine Zeile).
+- **Gemeinsame Bausteine**, alle mit Stories:
+  - `PageHeader`, `DataTable` mit Sortierung, fester Kopfzeile und unten klebender Seitenleiste
+  - `Pagination`, `Tabs`, `Combobox` (Labor- und Nutzerauswahl), `DatePicker`/`TimeField`
+  - `ConfirmDialog`, `Toast`, `EmptyState`, `FormField` mit Fehlermeldung, `Sheet` (Seitenpanel)
+- **Fehler-, Lade- und Leerzustände** einheitlich.
+
+### 1 · Kontakte vollständig (L)
+
+Das ist die tägliche Arbeit von Laboren und Padento-Team. Heute fehlt gegenüber dem alten Detail (800 Zeilen Template):
+
+- Kontaktdaten bearbeiten (`api/contact/{id}/update`)
+- Neuer Kontakt (Dialog, nur Nicht-Labor oder crm-user)
+- An Labor weiterleiten mit Vorschlag nach PLZ (`distribution/lookup`, `contact/{c}/refer/{lab}`)
+- An Padento zurückleiten (`contact/moveback`)
+- Erinnerung senden (`contact/sendReminder`), Dokumente anfordern, Akquise
+- Timeline (`timeline/forContact`, `note-timeline/forContact`)
+- Todos am Kontakt: anlegen, abhaken (`todosForContact`, `todo`, `todo/toggleComplete`)
+- Rückruftermin für Mitarbeiter (`employeedate/save`)
+- Notiz löschen, Termin löschen (`note/{id}/delete`, `date/delete`)
+- Kontakt löschen (nur Admin), Export (`patients/export`)
+- **Labor-Ansicht der Liste:** Labore sehen nur ihre Kontakte, mit anderen Spalten und Aktionen.
+
+### 2 · Termine (M)
+
+- **Meine Termine** (Labore, `mydates`): Liste und Kalender, Termin öffnen, verschieben, löschen
+- **Termine** (Admin, Kalender `/app/termine`)
+
+### 3 · Übersicht und Statistik (M)
+
+- Übersicht je Rolle (`latestcontacts`, `contact-stats`, `latestdates`, `feeds`)
+- Statistiken (`stats/contacts`), mit Diagrammen nach dem Diagramm-Leitfaden
+
+### 4 · Labore (L)
+
+- **Liste** (Admin/crm-user): Filter nach Mitgliedschaft, CRM-Zugang und Zahnarzt-CRM, Suche
+- **Labor-Detail:**
+  - Stammdaten
+  - Zugänge als Schalter (CRM, Zahnarzt-CRM, Zusatznutzer)
+  - Statistik
+  - Zeitfenster (`lab/{id}/timeframes`)
+  - Löschen mit Bestätigung
+- **Neues Labor**
+- **Laborbilder:** Upload, Sortieren per Drag & Drop, Löschen
+- **Selbstverwaltung fürs Labor:** Mein Labor, Termin-Einstellungen (`settings/lab`, Ausschlusstage)
+
+### 5 · Zahnarzt-CRM (L)
+
+Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und Detail entsprechen den Kontakten (Phasen, Notizen, Termine, Todos, Timeline), daher werden die Bausteine aus Schritt 1 wiederverwendet.
+
+- Zahnarzt-Kontakte: Liste und Detail (`alldentists`, `dentist/{id}/*`, `tododentist`)
+- Zahnarzt-Termine (`mydates/dentist`)
+- Zahnarzt-Statistik (`stats/dentists-contacts`)
+- Laborbenutzer verwalten (`allLabUsers`, `createLabUsers`, `lab-users/toggle-active`, `lab-users/delete`)
+
+### 6 · Admin (M)
+
+- **Nutzer:**
+  - Liste und Suche
+  - Bearbeiten, Rolle setzen, Passwort setzen
+  - Aktivieren und Deaktivieren
+  - Labor zuordnen, neuer Nutzer
+  - Löschen mit Bestätigung
+- **E-Mail-Vorlagen:** Editor mit Testmail an sich selbst (`settings/email`, `send/test-mail`)
+- **Einstellungen und Patienten-Eigenschaften** (`settings/all`, `settings/property/*`)
+- **Logs** (`api/logs`)
+
+### 7 · Pflegeseiten (M)
+
+- ToDo-Verwaltung (Vorlagen, Sortierung, Warte-Status)
+- Postleitzahlen und Länder (`countries`, `zipcode`)
+- Links (verschachtelt, sortierbar)
+- Tools: Verteilung nach PLZ prüfen
+
+### 8 · Rest (S)
+
+- **Klären, ob noch gebraucht:**
+  - Anleitungen, Downloads, Partner, Dokumentation, Upgrades
+  - `/app/test`
+  - Alte Zahnarzt-Ansicht `/app/zahnaerzte/*` (Rolle `dent`)
+  - Padento-Karte
+- **Was bleibt,** wird schlicht neu gebaut. Was tot ist, entfällt.
+- **Login-Umfeld:** Passwort vergessen und zurücksetzen (`password/email`, `password/reset`) im neuen Look.
+
+### 9 · Umstellung (M)
+
+- Forge-Deploy-Skript um den Build erweitern (`cd frontend && npm ci && npm run build`)
+- `/app/*` auf das neue Frontend umleiten. Alte Deep-Links wie `/app/kontakt/123` werden auf neue Pfade übersetzt. Mail-Links prüfen.
+- Altes Vue-Bundle und Blade-Layout erst entfernen, wenn alles eine Weile läuft
+- Öffentliche Seiten (`/labor/{name}`, Landingpages, Registrierung) sind nicht Teil dieses Plans
+
+## Reihenfolge
+
+1. 0 Fundament
+2. 1 Kontakte
+3. 2 Termine
+4. 3 Übersicht
+5. 4 Labore
+6. 5 Zahnarzt-CRM
+7. 6 Admin
+8. 7 Pflegeseiten
+9. 8 Rest
+10. 9 Umstellung
+
+Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist die größte Nutzergruppe abgedeckt.
+
+## Prüfung je Schritt
+
+- `npm run build` und `npm run build-storybook` ohne Fehler
+- Ein Playwright-Durchlauf je Rolle mit lokalen Test-Logins. Die Antworten sind anonymisiert, Screenshots enthalten nur erfundene Daten.
+- Schreibende Aktionen werden gegen die lokale DB getestet und danach zurückgesetzt. Mails gehen an Mailpit.
+
+## Offene Fragen
+
+- Welche Seiten aus Schritt 8 werden noch genutzt?
+- Testzugänge: Wir brauchen lokale Logins für Labor (Mitgliedschaft 0, 5, 6), dentist-crm-user und crm-user. Ich lege in der lokalen DB Test-Nutzer an, die echten bleiben unangetastet.
