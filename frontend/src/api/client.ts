@@ -38,6 +38,16 @@ export async function get<T>(url: string): Promise<T> {
   return handle<T>(await fetch(url, { credentials: 'same-origin', headers: headers() }));
 }
 
+/**
+ * GET auf alte Aktions-Routen, die mit `redirect()->back()` antworten (z.B. Notiz löschen).
+ * Der Redirect selbst ist der Erfolg; ihm zu folgen würde auf der SPA-URL landen.
+ */
+export async function action(url: string): Promise<void> {
+  const res = await fetch(url, { credentials: 'same-origin', headers: headers(), redirect: 'manual' });
+  if (res.type === 'opaqueredirect') return;
+  await handle<unknown>(res);
+}
+
 export async function post<T>(url: string, body: unknown): Promise<T> {
   return handle<T>(
     await fetch(url, {
@@ -45,6 +55,18 @@ export async function post<T>(url: string, body: unknown): Promise<T> {
       credentials: 'same-origin',
       headers: headers({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body),
+    }),
+  );
+}
+
+/** PATCH/PUT/DELETE für Laravel-Ressourcen-Routen. */
+export async function send<T>(method: 'PATCH' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
+  return handle<T>(
+    await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: headers(body ? { 'Content-Type': 'application/json' } : undefined),
+      body: body ? JSON.stringify(body) : undefined,
     }),
   );
 }

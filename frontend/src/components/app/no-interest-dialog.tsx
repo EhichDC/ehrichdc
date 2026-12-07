@@ -8,6 +8,7 @@ export function NoInterestDialog({
   onOpenChange,
   name,
   confirmed,
+  queued,
   pending,
   onConfirm,
 }: {
@@ -15,6 +16,8 @@ export function NoInterestDialog({
   onOpenChange: (o: boolean) => void;
   name: string;
   confirmed: boolean;
+  /** In der Padento-Schleife: „Kein Interesse“ gibt den Kontakt an das Labor weiter. */
+  queued?: boolean;
   pending: boolean;
   onConfirm: () => void;
 }) {
@@ -23,6 +26,7 @@ export function NoInterestDialog({
       <DialogContent>
         <DialogTitle>{name} hat kein Interesse?</DialogTitle>
         <DialogDescription>
+          {queued && 'Der Kontakt ist in der Padento-Schleife und wird damit an das Labor weitergegeben. '}
           Der Kontakt wird archiviert, offene Termine und Wiedervorlagen werden entfernt.
           {confirmed && ' Der Patient bekommt eine E-Mail, dass die Anfrage abgeschlossen ist.'}
         </DialogDescription>

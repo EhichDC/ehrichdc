@@ -44,21 +44,27 @@ Aufwand: S = bis ein halber Tag, M = etwa ein Tag, L = mehrere Tage.
   - `ConfirmDialog`, `Toast`, `EmptyState`, `FormField` mit Fehlermeldung, `Sheet` (Seitenpanel)
 - **Fehler-, Lade- und Leerzustände** einheitlich.
 
-### 1 · Kontakte vollständig (L)
+### 1 · Kontakte vollständig (L) ✓ erledigt
 
-Das ist die tägliche Arbeit von Laboren und Padento-Team. Heute fehlt gegenüber dem alten Detail (800 Zeilen Template):
+Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
 
-- Kontaktdaten bearbeiten (`api/contact/{id}/update`)
-- Neuer Kontakt (Dialog, nur Nicht-Labor oder crm-user)
-- An Labor weiterleiten mit Vorschlag nach PLZ (`distribution/lookup`, `contact/{c}/refer/{lab}`)
-- An Padento zurückleiten (`contact/moveback`)
-- Erinnerung senden (`contact/sendReminder`), Dokumente anfordern, Akquise
-- Timeline (`timeline/forContact`, `note-timeline/forContact`)
-- Todos am Kontakt: anlegen, abhaken (`todosForContact`, `todo`, `todo/toggleComplete`)
-- Rückruftermin für Mitarbeiter (`employeedate/save`)
-- Notiz löschen, Termin löschen (`note/{id}/delete`, `date/delete`)
-- Kontakt löschen (nur Admin), Export (`patients/export`)
-- **Labor-Ansicht der Liste:** Labore sehen nur ihre Kontakte, mit anderen Spalten und Aktionen.
+- **Liste:**
+  - Filter (Status, Labor, Schleife, Dokumente; für crm-user „Nur dieses Labor“), Sortierung je Spalte, „Pro Seite“; alles in der URL.
+  - Zeilenmenü; Kompaktansicht neben offenem Detail.
+- **Neuer Kontakt** (`/danke`), nur Nicht-Labor oder crm-user. Der Patient bekommt die Mail „Termin selbst machen“, außer das Labor läuft über die Schleife.
+- **Detail:**
+  - Kontaktdaten bearbeiten, bestätigen, archivieren.
+  - An Labor weiterleiten (drei Gründe, mit Hinweis, wer eine Mail bekommt); an Padento zurückgeben (nur Mitgliedschaft 1/4).
+  - Löschen (Admin), Termine löschen, Rückruf (Admin/Telefonservice).
+  - Aufgaben anlegen, abhaken, umbenennen, löschen; lange Listen klappen ein.
+  - Fragen (Ja/Nein/k.A. plus „Warum Zahnersatz?“), Notizen mit Löschen (Admin), Verlauf.
+  - Bearbeitungssperre („X arbeitet gerade an diesem Kontakt“).
+- **Labor-Ansicht:** Labore sehen nur ihre Kontakte, ohne Weiterleiten, Löschen und Rückruf.
+- **Bewusst weggelassen:** Diese Teile sind im alten Template auskommentiert, also schon heute nicht sichtbar:
+  - Dokumente anfordern (`contact/sendReminder`)
+  - Karte und PLZ-Vorschlag beim Weiterleiten (`distribution/lookup`)
+  - Notiz-Timeline (`note-timeline/forContact`)
+- **Verschoben:** Der CSV-Export (`patients/export`) liegt im Bestand auf der Tools-Seite und kommt mit Schritt 6.
 
 ### 2 · Termine (M)
 
@@ -109,7 +115,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - ToDo-Verwaltung (Vorlagen, Sortierung, Warte-Status)
 - Postleitzahlen und Länder (`countries`, `zipcode`)
 - Links (verschachtelt, sortierbar)
-- Tools: Verteilung nach PLZ prüfen
+- Tools: Verteilung nach PLZ prüfen, CSV-Export aller Kontakte (`patients/export`)
 
 ### 8 · Rest (S)
 
@@ -153,6 +159,8 @@ Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist d
 
 - **Schritt 0 erledigt.** Seitenleiste je Rolle, abgeglichen mit der gerenderten alten Sidebar für Admin, Standardlabor, Zahnarzt-Labor, EDC-Kunde und Zahnarzt-CRM. Gemeinsame Bausteine mit Stories, whoami ohne Passwort-Hash.
 - **Lokale Test-Logins** (nur Docker-DB, Passwort wie Admin): `labor@`, `crm@`, `labor-zahnarzt@`, `labor-edc@`, `zahnarzt-crm@` jeweils `edc.test`. Sie sind als Mitglied (`lab_user`) an bestehende Labore gehängt.
+- **Schritt 1 erledigt.** Admin-Durchlauf (Filter, Sortierung, Fragen, Aufgaben, Rückruf, Bearbeiten, Archiv, Notizen, Weiterleiten, Bestätigen, Neu, Löschen) und Labor-Ansichten (`labor@`, `crm@`, `labor-edc@`) geprüft, lokale DB danach zurückgesetzt.
+- **Backend-Fund beim Testen:** `phone_format()` kam aus `propaganistas/laravel-phone` 2.x und fehlt seit v6. Damit brach `/danke` (öffentliches Formular und „Neuer Kontakt“) mit 500 ab. Nachgebaut in `app/Utils/helpers.php`, gleiches Format wie bisher.
 - **Hinweis aus der lokalen DB:** Nur 3 Standardlabore sind aktiv und nicht gelöscht. Mit Mitgliedschaft 1 (Kontaktverwaltung) ist keines mehr übrig.
 
 ## Offene Fragen

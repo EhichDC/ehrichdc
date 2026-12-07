@@ -1,9 +1,11 @@
-import { SearchX } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Paperclip, RefreshCw, SearchX } from 'lucide-react';
 import type { Contact } from '@/api/types';
 import { Avatar } from '@/components/edc/avatar';
 import { NextStep } from '@/components/edc/next-step';
 import { PhaseChip } from '@/components/edc/phase-chip';
-import { DataTable, type Column } from '@/components/ui/data-table';
+import { DataTable, type Column, type SortState } from '@/components/ui/data-table';
+import { Tooltip } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate, parseDate } from '@/lib/format';
 
@@ -12,14 +14,23 @@ export interface ContactsTableProps {
   selectedId: number | null;
   onSelect: (id: number) => void;
   showLab?: boolean;
+  /** Admin: Hinweise auf Schleife, Dokumente und Bestätigung in der Namensspalte. */
+  showInternal?: boolean;
   loading?: boolean;
+  sort?: SortState | null;
+  onSortChange?: (s: SortState) => void;
+  rowActions?: (c: Contact) => ReactNode;
+  /** Neben offenem Detail: Ort wandert in die zweite Zeile, Hinweise werden zu Symbolen. */
+  compact?: boolean;
 }
 
-const columns = (showLab: boolean): Column<Contact>[] => [
+/** Spalten-ID = Sortierfeld im Bestand (orderby.name). */
+const columns = (showLab: boolean, showInternal: boolean, compact: boolean): Column<Contact>[] => [
   {
-    id: 'name',
+    id: 'patientmeta.name',
     header: 'Name',
     width: 'minmax(0,2.2fr)',
+    sortable: true,
     cell: (c) => {
       const m = c.patientmeta;
       const name = m?.name?.trim() || 'Ohne Namen';
@@ -27,31 +38,58 @@ const columns = (showLab: boolean): Column<Contact>[] => [
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={name} />
           <div className="min-w-0">
-            <b className="block truncate font-medium">{name}</b>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <b className="truncate font-medium">{name}</b>
+              {!c.confirmed &&
+                (compact ? (
+                  <Tooltip content="Noch nicht bestätigt" side="top">
+                    <span className="size-2 shrink-0 rounded-full bg-highlight" role="img" aria-label="unbestätigt" />
+                  </Tooltip>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-highlight-subtle px-1.5 text-[11px] font-medium leading-[18px] text-highlight-ink">unbestätigt</span>
+                ))}
+              {showInternal && !!c.queued && (
+                <Tooltip content="In der Padento-Schleife" side="top">
+                  <RefreshCw className="size-3.5 shrink-0 text-muted-foreground" aria-label="In der Padento-Schleife" />
+                </Tooltip>
+              )}
+              {showInternal && !!c.attachments?.length && (
+                <Tooltip content={`${c.attachments.length} Dokument${c.attachments.length > 1 ? 'e' : ''}`} side="top">
+                  <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-label="Hat Dokumente" />
+                </Tooltip>
+              )}
+            </span>
             <small className="num block truncate text-[13px] leading-[18px] text-muted-foreground">
               {m?.tel || m?.mobile || 'keine Telefonnummer'}
+              {compact && m?.city ? ` · ${m.city}` : ''}
             </small>
           </div>
         </div>
       );
     },
   },
-  {
-    id: 'city',
-    header: 'Ort',
-    width: 'minmax(0,1fr)',
-    className: 'truncate text-muted-foreground',
-    cell: (c) => [c.patientmeta?.zip, c.patientmeta?.city].filter(Boolean).join(' ') || '–',
-  },
-  { id: 'phase', header: 'Phase', width: '196px', cell: (c) => <PhaseChip phase={c.phase} className="max-w-full" /> },
-  { id: 'due', header: 'Fällig', width: '176px', className: 'truncate', cell: (c) => <NextStep empDate={c.empDate} labDate={c.labDate} /> },
+  ...(compact
+    ? []
+    : [
+        {
+          id: 'patientmeta.city',
+          header: 'Ort',
+          sortable: true,
+          width: 'minmax(0,1fr)',
+          className: 'truncate text-muted-foreground',
+          cell: (c: Contact) => [c.patientmeta?.zip, c.patientmeta?.city].filter(Boolean).join(' ') || '–',
+        },
+      ]),
+  { id: 'phase', header: 'Phase', width: compact ? '184px' : '196px', sortable: true, cell: (c) => <PhaseChip phase={c.phase} className="max-w-full" /> },
+  { id: 'labDate', header: 'Fällig', width: compact ? '132px' : '176px', sortable: true, className: 'truncate', cell: (c) => <NextStep empDate={c.empDate} labDate={c.labDate} /> },
   ...(showLab
-    ? [{ id: 'lab', header: 'Labor', width: 'minmax(0,1fr)', className: 'truncate text-muted-foreground', cell: (c: Contact) => c.lab?.name ?? 'ohne Labor' }]
+    ? [{ id: 'labs.name', header: 'Labor', width: 'minmax(0,1fr)', sortable: true, className: 'truncate text-muted-foreground', cell: (c: Contact) => c.lab?.name ?? 'ohne Labor' }]
     : []),
   {
-    id: 'created',
+    id: 'patients.created_at',
     header: 'Eingang',
-    width: '88px',
+    width: '96px',
+    sortable: true,
     className: 'num text-muted-foreground',
     cell: (c) => {
       const d = parseDate(c.created_at);
@@ -60,12 +98,26 @@ const columns = (showLab: boolean): Column<Contact>[] => [
   },
 ];
 
-export function ContactsTable({ contacts, selectedId, onSelect, showLab = false, loading }: ContactsTableProps) {
+export function ContactsTable({
+  contacts,
+  selectedId,
+  onSelect,
+  showLab = false,
+  showInternal = false,
+  compact = false,
+  loading,
+  sort,
+  onSortChange,
+  rowActions,
+}: ContactsTableProps) {
   return (
     <DataTable
       label="Kontakte"
       rows={contacts}
-      columns={columns(showLab)}
+      columns={columns(showLab, showInternal, compact)}
+      sort={sort}
+      onSortChange={onSortChange}
+      rowActions={rowActions}
       getRowId={(c) => c.id}
       onRowClick={(c) => onSelect(c.id)}
       selectedId={selectedId}
@@ -73,7 +125,7 @@ export function ContactsTable({ contacts, selectedId, onSelect, showLab = false,
       rowHeight={58}
       empty={
         <EmptyState icon={<SearchX />} title="Keine Kontakte gefunden">
-          Suche oder Phasenfilter anpassen.
+          Suche, Phase oder Filter anpassen.
         </EmptyState>
       }
     />
