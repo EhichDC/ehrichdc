@@ -19,8 +19,8 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 | Paket | Nutzung | Maßnahme |
 |---|---|---|
 | zizaco/entrust | `hasRole`, `roles()`, `attachRole` | Eigenes Trait `App\Traits\HasRoles` auf bestehenden Tabellen `roles`, `role_user`, `permissions`, `permission_role` |
-| laravelcollective/html | `Form::` in 8 Views | Views auf HTML umschreiben |
-| draperstudio/laravel-parsedown | `Helper::markdown()` (Mailtexte) | `Str::markdown()`, HTML erlaubt (Mailvorlagen enthalten HTML). Ausgabe vorher/nachher vergleichen |
+| laravelcollective/html | `Form::` in 8 Views | `App\Support\Form` (gleiches Markup wie collective 5.2), Views unverändert |
+| draperstudio/laravel-parsedown | `Helper::markdown()` (Mailtexte) | erusev/parsedown 1.8 direkt (gleiche Engine wie vorher 1.6.3, identische Ausgabe statt `Str::markdown()`) |
 | maatwebsite/excel 2.1 | ein CSV-Export (Patienten) | Entfernt, nativer CSV-Writer im gleichen Format (alle Felder in `"`, `\r\n`) |
 | spatie/laravel-activitylog 1.x | Activity-Timeline, `App\Activity` | → 5.x, Migration für neue Spalten, Bestandsdaten bleiben |
 | spatie/laravel-backup 3 | Cron `backup:run --only-db` | Entfernt. Backups über Forge |
@@ -43,6 +43,12 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 - `$dates` → `$casts`.
 - `formatLocalized()` (in Carbon 3 entfernt) → `format()`.
 - `str_slug()`, `array_get()` → `Str::slug()`, `Arr::get()`.
+- `$request->has()` prüfte unter 5.2 „nicht leer“ → `filled()`.
+- Carbon 3: `diffIn*()` ist vorzeichenbehaftet und float → absolut und `(int)` wie vorher.
+- JSON: Model-Daten als `Y-m-d H:i:s` (`App\BaseModel::serializeDate`), rohe Carbon-Werte als `{date, timezone_type, timezone}` wie Carbon 1.
+- Globale Middlewares `TrimStrings`/`ConvertEmptyStringsToNull` entfernt (gab es unter 5.2 nicht).
+- Event-Discovery aus, Listener nur über `EventServiceProvider::$listen` (sonst doppelt).
+- `App\Events\DentistHasBeenApproved` lag in `app/` (lief nur über die Classmap von `artisan optimize`) → `app/Events/`.
 
 ## DB und Config
 
@@ -51,7 +57,7 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 - `.env`: `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `APP_KEY` aus alter `.env`.
 - FK `patient_patient_prop_status_foreign` nicht wieder anlegen (MySQL 8.4, ERROR 6125).
 
-## Phasen (je ein Commit)
+## Phasen
 
 1. Laravel-13-Skeleton (bootstrap, public/index.php, artisan, Configs mit alten Werten).
 2. `composer.json` neu, `composer install` grün mit Plattform PHP 8.5.13.
@@ -67,9 +73,31 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 - Envoyer deployt aus `edc_master`, dort wird nicht gepusht.
 - Backups: Forge statt spatie/laravel-backup.
 - Excel: nativer CSV-Export statt maatwebsite/excel.
+- Markdown: erusev/parsedown direkt statt `Str::markdown()` (Ausgabe identisch).
+- Formulare: kompatibler `Form`-Helper statt Views umschreiben.
 - SMS: 1:1 portiert, nicht getestet (sipgate XML-RPC-Status unklar).
 
+## Deploy (Forge, Zero-Downtime)
+
+```bash
+$CREATE_RELEASE()
+cd $FORGE_RELEASE_DIRECTORY
+$FORGE_COMPOSER install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+$FORGE_PHP artisan config:cache
+$FORGE_PHP artisan view:cache
+# $FORGE_PHP artisan migrate --force   # erst nach erstem erfolgreichen Test
+$ACTIVATE_RELEASE()
+```
+
+**Kein `route:cache` / `optimize`:** Die Routen haben doppelte Namen (`direct.link`, `api.single.user` …), `route:cache` bricht daran ab. Umbenennen würde die `route()`-Auflösung ändern; 5.2 hat Routen nie gecacht.
+
+Einzige neue Migration: `2026_12_07_000000_add_v5_columns_to_activity_log_table` (nur `ADD COLUMN`, idempotent).
+
 ## Gefunden, nicht Teil dieses Upgrades
+
+- `storage/exports/Patendo_Kontakte_28_11_2016.xls` (Kontaktexport 2016) war committet. Im Branch entfernt, liegt aber weiter in der Git-Historie.
+- `public/latest.php` war ein öffentlich erreichbarer Adminer 4.7.1, `public/phpv.php` ein `phpinfo()`. Beide entfernt (liefen unter PHP 8 ohnehin nicht).
+- `App\EventModel` implementiert ein Interface aus einem nie installierten Paket (maddhatter/laravel-fullcalendar); wird nie instanziiert.
 
 - sipgate-Zugangsdaten im Klartext in `app/Padento/Sms/SMS.php`.
 - `/api/smsreminder` ohne Auth erreichbar.
@@ -86,3 +114,12 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 - [ ] Bild-Upload, Thumbnails, Anhänge
 - [ ] Dashboard-Feeds
 - [ ] Scheduler-Commands laufen (`php artisan schedule:list`)
+
+## Stand
+
+- [x] 1–2 Skeleton, Composer (PHP 8.5.13), alle Dateien `php -l`-sauber auf dem Server-PHP 8.5.13
+- [x] 3 Routing, Middleware, Auth, Rollen
+- [x] 4–5 Paket-Ersatz, Altlasten
+- [x] 6 Formulare
+- [ ] 7 Lokal gegen DB-Kopie testen
+- [ ] 8 Deploy über Forge
