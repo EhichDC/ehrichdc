@@ -276,7 +276,7 @@ class DentistContactController extends Controller
         }
 
 
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $all = DentistContact::where('dentist_contacts.lab_id', $lab->id)
                 ->join('dentist_contact_metas as dentistmeta', 'dentistmeta.dentist_contact_id', '=', 'dentist_contacts.id')
                 ->count();
@@ -290,7 +290,7 @@ class DentistContactController extends Controller
         $results = $results->groupBy('dentist_contacts.id');
         $results = $results->paginate($per_page);
         $confirmed = DentistContact::where('confirmed', 1);
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $confirmed = $confirmed->where('dentist_contacts.lab_id', $lab->id)->count();
         } else {
             $confirmed = $confirmed->count();

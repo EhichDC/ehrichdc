@@ -180,14 +180,14 @@ class ContactController extends Controller
         $results = $results->groupBy('patients.id');
         $results = $results->paginate($per_page);
 
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $all = Patient::where('patients.lab_id', $lab->id)->count();
         } else {
             $all = Patient::count();
         }
 
         $confirmed = Patient::where('confirmed', 1);
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $confirmed = $confirmed->where('patients.lab_id', $lab->id)->count();
         } else {
             $confirmed = $confirmed->count();
