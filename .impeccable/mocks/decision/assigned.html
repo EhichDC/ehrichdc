@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Lora:wght@500..700&display=swap" rel="stylesheet">
+<style>
+:root{--binding:#115667;--binding-2:#1a6477;--paper:#f6f8fa;--sheet:#ffffff;--rule:#e4e9ec;--ink:#1d252d;--muted:#5a656e;--green:#38a065;--hl-green:#d8efe1;--hl-amber:#f8dfc4;--red:#b42318;--hl-red:#fbdcd8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);display:grid;grid-template-columns:220px 600px 1fr;font-size:14px}
+.num{font-variant-numeric:tabular-nums;}
+nav{background:var(--binding);color:#cfe3e9;padding:20px 0;display:flex;flex-direction:column}
+.logo{font-weight:800;font-size:30px;color:#fff;letter-spacing:-1px;padding:0 24px 24px}
+.logo small{display:block;font-size:11px;font-weight:500;letter-spacing:.4px;color:#9fc3cd}
+nav a{display:flex;justify-content:space-between;padding:0 24px;height:40px;align-items:center;color:inherit;text-decoration:none;font-weight:500}
+nav a.on{background:var(--binding-2);color:#fff;box-shadow:inset 4px 0 0 #d6812e}
+nav a b{font-size:12px;background:#2a7489;color:#fff;border-radius:10px;padding:1px 8px}
+nav .foot{margin-top:auto;padding:16px 24px;font-size:12px;color:#9fc3cd;border-top:1px solid #1a6477}
+.list{border-right:1px solid var(--rule);background:var(--sheet) repeating-linear-gradient(transparent 0 39px,var(--rule) 39px 40px);background-position:0 0;display:flex;flex-direction:column}
+.head{height:120px;background:var(--sheet);padding:20px 24px 0;border-bottom:1px solid var(--rule)}
+h1{font-family:Lora,serif;font-size:26px;font-weight:600}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs span{height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:6px;font-weight:500;color:var(--muted)}
+.tabs span.on{background:var(--ink);color:#fff}
+.tabs i{font-style:normal;font-size:12px;opacity:.75}
+.search{position:absolute;left:520px;top:22px;width:260px;height:36px;border:1px solid var(--rule);border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 12px;color:var(--muted)}
+.group{height:40px;display:flex;align-items:flex-end;padding:0 24px 8px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);gap:8px}
+.group.red{color:var(--red)}
+.row{height:80px;display:grid;grid-template-columns:72px 1fr auto;padding:0 24px 0 0;align-items:start}
+.row.sel{background:#e4edf0;box-shadow:inset 4px 0 0 var(--binding)}
+.t{padding:12px 0 0 24px;font-weight:700;font-size:15px}
+.t.red{color:var(--red)}
+.who{padding-top:11px}
+.who b{font-size:15px;font-weight:600}
+.who span{color:var(--muted);margin-left:6px}
+.who p{margin-top:21px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.mk{margin-top:12px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:2px}
+.mk.a{background:var(--hl-amber)}.mk.g{background:var(--hl-green);color:#1d6b40}.mk.r{background:var(--hl-red);color:var(--red)}.mk.n{background:#eef1f3;color:var(--muted)}
+.detail{padding:24px 40px;display:grid;grid-template-rows:auto auto 1fr;gap:20px;overflow:hidden}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px}
+.top{padding:24px;display:grid;grid-template-columns:1fr auto;gap:8px 24px}
+.top h2{font-family:Lora,serif;font-size:30px;font-weight:600}
+.top .meta{color:var(--muted)}
+.tel{font-size:34px;font-weight:700;letter-spacing:.5px;margin-top:8px}
+.btns{display:flex;gap:8px;align-self:end}
+.btn{height:40px;padding:0 16px;border-radius:8px;display:flex;align-items:center;font-weight:600;border:1px solid var(--rule);background:#fff}
+.btn.p{background:var(--binding);color:#fff;border-color:var(--binding)}
+.btn.g{background:var(--green);color:#fff;border-color:var(--green)}
+.dsgvo{grid-column:1/-1;font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:8px;display:flex;gap:16px}
+.split{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.note{padding:16px}
+.note label{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.note .area{height:80px;border:1px solid var(--rule);border-radius:8px;margin-top:8px;padding:10px;color:var(--muted)}
+.chips{display:flex;gap:6px;margin-top:10px}
+.chips span{height:28px;padding:0 10px;border:1px solid var(--rule);border-radius:14px;display:flex;align-items:center;font-size:13px}
+.cap{padding:16px}
+.bar{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:10px}
+.bar i{height:20px;background:var(--hl-green);border-radius:2px}.bar i.f{background:var(--green)}
+.cap p{margin-top:8px;color:var(--muted);font-size:13px}
+.day{background:var(--sheet) repeating-linear-gradient(transparent 0 39px,var(--rule) 39px 40px);border:1px solid var(--rule);border-radius:10px;padding:0 0 0 0;overflow:hidden}
+.day h3{height:40px;display:flex;align-items:center;padding:0 16px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);background:#fff}
+.e{height:40px;display:grid;grid-template-columns:120px 1fr;align-items:center;padding:0 16px}
+.e span{color:var(--muted)}
+</style></head><body>
+<nav>
+  <div class="logo">edc<small>CRM · Dentallabor Muster</small></div>
+  <a>Übersicht</a><a class="on">Kontakte <b class="num">10</b></a><a>Termine <b class="num">4</b></a><a>Zahnärzte</a><a>Labor &amp; Zeitfenster</a><a>Einstellungen</a>
+  <div class="foot">Angemeldet: S. Brandt</div>
+</nav>
+<section class="list">
+  <div class="head"><h1>Kontakte</h1>
+    <div class="tabs"><span class="on">Fällig <i class="num">10</i></span><span>Diese Woche <i class="num">23</i></span><span>Mit Termin <i class="num">41</i></span><span>Alle <i class="num">184</i></span></div>
+  </div>
+  <div class="group red">Überfällig · 3</div>
+  <div class="row"><div class="t red num">Fr</div><div class="who"><b>Renate Kowalski</b><span>47055 Dortmund</span><p>Mailbox, Rückruf erbeten wegen Kostenvoranschlag Brücke</p></div><span class="mk r">2 Tage</span></div>
+  <div class="row sel"><div class="t red num">Sa</div><div class="who"><b>Jürgen Albers</b><span>44137 Dortmund</span><p>Angstpatient, möchte erst Beratung ohne Behandlung</p></div><span class="mk r">1 Tag</span></div>
+  <div class="group">Heute · Mo 7. Dez</div>
+  <div class="row"><div class="t num">09:30</div><div class="who"><b>Petra Hennig</b><span>58095 Hagen</span><p>Neue Anfrage über Formular, Teilprothese</p></div><span class="mk a">Neu</span></div>
+  <div class="row"><div class="t num">11:00</div><div class="who"><b>Mehmet Yıldız</b><span>44789 Bochum</span><p>Termin bestätigt, Erinnerung per SMS am Vortag</p></div><span class="mk g">Termin Do 10:00</span></div>
+  <div class="row"><div class="t num">14:15</div><div class="who"><b>Gisela Brandner</b><span>45127 Essen</span><p>Zweiter Anrufversuch, vormittags schlecht erreichbar</p></div><span class="mk n">Versuch 2</span></div>
+</section>
+<section class="detail">
+  <div class="search">Name, PLZ oder Telefon suchen</div>
+  <div class="card top">
+    <div><h2>Jürgen Albers</h2><div class="meta">Anfrage vom 03.12. · Implantat / Brücke · gesetzlich versichert · 44137 Dortmund</div>
+      <div class="tel num">0231 / 98 76 54 32</div></div>
+    <div class="btns"><span class="btn">Notiz</span><span class="btn p">Termin eintragen</span><span class="btn g">Anrufen</span></div>
+    <div class="dsgvo"><span>Einwilligung erteilt am 03.12.2026</span><span>Automatische Löschung am 03.06.2027</span></div>
+  </div>
+  <div class="split">
+    <div class="card note"><label>Anrufergebnis</label><div class="area">Was wurde besprochen?</div>
+      <div class="chips"><span>Nicht erreicht</span><span>Rückruf vereinbart</span><span>Termin gemacht</span><span>Kein Interesse</span></div></div>
+    <div class="card cap"><label style="font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)">Zeitfenster diese Woche</label>
+      <div class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+      <p class="num">9 von 12 Beratungsterminen belegt · nächster frei Do 15:30</p></div>
+  </div>
+  <div class="day"><h3>Verlauf</h3>
+    <div class="e num"><b>Sa 05.12. 10:12</b><span>S. Brandt · Nicht erreicht, Mailbox besprochen</span></div>
+    <div class="e num"><b>Fr 04.12. 16:40</b><span>S. Brandt · Gespräch 6 Min. · möchte Beratung ohne Behandlung</span></div>
+    <div class="e num"><b>Do 03.12. 08:05</b><span>System · Anfrage über padento.de, Dentallabor Muster zugewiesen</span></div>
+  </div>
+</section>
+</body></html>

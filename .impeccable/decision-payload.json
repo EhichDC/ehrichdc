@@ -1,0 +1,228 @@
+{
+ "title": "Visuelle Welt für das EDC CRM",
+ "question": "Gewürfelt wurde das Praxis-Terminbuch, jetzt in den Farben von rainerehrich.de. Übernehmen, Alternative wählen oder neu würfeln.",
+ "options": [
+  {
+   "id": "assigned",
+   "label": "Praxis-Terminbuch",
+   "kicker": "THE ROLL",
+   "lineage": "Gebundenes Termin- und Rückrufbuch am Empfang, Viertelstunden-Lineatur, Textmarker",
+   "thesis": "Jeder Kontakt steht dort, wo er im Tag fällig ist, nicht irgendwo in einer Tabelle.",
+   "palette": [
+    "#115667",
+    "#f6f8fa",
+    "#d6812e",
+    "#38a065",
+    "#1d252d"
+   ],
+   "materials": [
+    "Petrol-Einband (primary-dark) als Seitenleiste",
+    "kühles Papier mit feiner Lineatur",
+    "Ocker- und Grün-Textmarker aus den Website-Tokens"
+   ],
+   "viewport": "Petrolfarbene Leiste links, Kontaktliste mit Zeitspalte (überfällig / heute / später), rechts der geöffnete Kontakt mit Telefonnummer groß und Verlauf als liniertes Tagesblatt.",
+   "risk": "Wird zur Kulisse, wenn die Lineatur dekoriert statt das Raster vorgibt.",
+   "raised": [
+    {
+     "from": "Split-Flap-Anzeigetafel",
+     "raise": "Spalten bleiben fest; ein Statuswechsel färbt die Zeile um, ohne das Raster zu verschieben."
+    },
+    {
+     "from": "Crouwel-Rasterspezimen",
+     "raise": "Die Lineatur ist das echte Raster: jede Zeile, jedes Feld rastet auf 40px-Linien ein."
+    },
+    {
+     "from": "Sternatlas",
+     "raise": "Dringlichkeit läuft über eine feste Stufe (Textmarker-Intensität), nicht über viele Farben."
+    },
+    {
+     "from": "Kassetten-J-Card",
+     "raise": "Kapazität ist sichtbar: freie Zeitfenster des Labors füllen sich gegen ihr Limit."
+    },
+    {
+     "from": "Figuren-Katalog",
+     "raise": "Jede Kontaktzeile trägt fest eine Zeile Kontext: die letzte Notiz."
+    },
+    {
+     "from": "Monochrome Produktseite",
+     "raise": "Jeder Status nennt seinen Beleg: wer, wann."
+    }
+   ],
+   "html": ".impeccable/mocks/decision/assigned.html"
+  },
+  {
+   "id": "model-pick",
+   "label": "Zahnfarbring",
+   "kicker": "IMPECCABLE’S PICK",
+   "lineage": "Farbmusterring im Dentallabor, geordnete Keramik-Musterzähne A1 bis D4",
+   "thesis": "Der Weg einer Anfrage als geordnete Farbskala, die jedes Labor auswendig kennt.",
+   "palette": [
+    "#317c92",
+    "#ffffff",
+    "#e9e4d8",
+    "#38a065",
+    "#1d252d"
+   ],
+   "materials": [
+    "Musterzahn-Reiter als Statusleiste",
+    "Porzellan-Weiß",
+    "Petrol-Halter"
+   ],
+   "viewport": "Kontaktliste mit einer Status-Skala aus Musterzahn-Reitern oben als Filter; Detail rechts mit der Skala als Fortschritt.",
+   "risk": "Nah am Branchenstandard; Porzellantöne kippen leicht ins Cremige.",
+   "html": ".impeccable/mocks/decision/model-pick.html"
+  },
+  {
+   "id": "challenger-split-flap",
+   "label": "Split-Flap-Anzeigetafel",
+   "verdict": "declined",
+   "lineage": "Abfahrtstafel im Bahnhof",
+   "thesis": "Rückrufe als Abfahrten, nach Zeit gereiht.",
+   "palette": [
+    "#111111",
+    "#f5f5f5",
+    "#f2a900"
+   ],
+   "materials": [
+    "schwarze Klappen",
+    "Bernstein-Lampen"
+   ],
+   "viewport": "Kontaktliste als Abfahrtstafel.",
+   "risk": "Labore erkennen sich darin nicht wieder.",
+   "case": "Verliert bei Wiedererkennung, bei Klarheit nur gleichauf.",
+   "kept": "Feste Spalten, Status färbt die Zeile um.",
+   "hero": "https://impeccable.style/worlds/cards/signals-instruments-split-flap-concourse-hero.webp"
+  },
+  {
+   "id": "challenger-character-goods",
+   "label": "Figuren-Katalog",
+   "verdict": "declined",
+   "lineage": "Pastell-Merchandise-Katalog",
+   "thesis": "Kontakte als Figuren mit Namensschild.",
+   "palette": [
+    "#fde2e4",
+    "#cde7f0",
+    "#ffffff"
+   ],
+   "materials": [
+    "Pastellflächen",
+    "runde Schrift"
+   ],
+   "viewport": "Kontakte als Kacheln.",
+   "risk": "Verspielt – ausdrücklich ein No-Go.",
+   "case": "Verliert auf beiden Achsen.",
+   "kept": "Feste Kontextzeile je Eintrag.",
+   "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-character-goods-catalog-hero.webp"
+  },
+  {
+   "id": "challenger-monochrome",
+   "label": "Monochrome Produktseite",
+   "verdict": "declined",
+   "lineage": "Software-Marketing in einer Grauskala",
+   "thesis": "Fast keine Farbe, ein Akzent.",
+   "palette": [
+    "#fafafa",
+    "#0a0a0a",
+    "#2a216f"
+   ],
+   "materials": [
+    "Grauskala",
+    "Haarlinien"
+   ],
+   "viewport": "Neutrale Liste, violetter Primärbutton.",
+   "risk": "Klinisch-kalt, deckungsgleich mit dem Standard.",
+   "case": "Bei Klarheit gleichauf, bei Wiedererkennung schwächer; doppelt den Standard.",
+   "kept": "Jeder Status mit Beleg.",
+   "hero": "https://impeccable.style/worlds/cards/digital-design-canon-monochrome-product-marketing-hero.webp"
+  },
+  {
+   "id": "challenger-crouwel",
+   "label": "Crouwel-Rasterspezimen",
+   "verdict": "declined",
+   "lineage": "Wim Crouwels Rasterplakate",
+   "thesis": "Das sichtbare Konstruktionsraster als Gestaltung.",
+   "palette": [
+    "#ffffff",
+    "#1d4ed8",
+    "#111111"
+   ],
+   "materials": [
+    "Rasterlinien",
+    "Rasterschrift"
+   ],
+   "viewport": "Liste auf sichtbarem Raster.",
+   "risk": "Plakat statt Arbeitswerkzeug.",
+   "case": "Verliert auf beiden Achsen.",
+   "kept": "Lineatur als echtes Raster.",
+   "hero": "https://impeccable.style/worlds/cards/crouwel-grid-specimen-hero.webp"
+  },
+  {
+   "id": "challenger-star-atlas",
+   "label": "Sternatlas",
+   "verdict": "declined",
+   "lineage": "Himmelskarten",
+   "thesis": "Wichtigkeit als Punktgröße.",
+   "palette": [
+    "#0b1530",
+    "#f5f5f0",
+    "#d9442b"
+   ],
+   "materials": [
+    "Nachtblau",
+    "Kreide"
+   ],
+   "viewport": "Kontakte als Karte.",
+   "risk": "Rätselhaft im Tagesgeschäft.",
+   "case": "Verliert auf beiden Achsen.",
+   "kept": "Eine feste Dringlichkeits-Stufe.",
+   "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+  },
+  {
+   "id": "challenger-j-card",
+   "label": "Kassetten-J-Card",
+   "verdict": "declined",
+   "lineage": "Handbeschriftete Mixtape-Hülle",
+   "thesis": "Seite A/B mit fester Laufzeit.",
+   "palette": [
+    "#ffffff",
+    "#1f3fbf",
+    "#c8102e"
+   ],
+   "materials": [
+    "Kugelschreiber",
+    "Linienkarton"
+   ],
+   "viewport": "Tag als Kassettenseite.",
+   "risk": "Nostalgie-Kostüm.",
+   "case": "Verliert auf beiden Achsen.",
+   "kept": "Kapazität sichtbar machen.",
+   "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-cassette-j-card-hero.webp"
+  }
+ ],
+ "reroll": {
+  "registers": [
+   "safer",
+   "bolder"
+  ]
+ },
+ "canon": true,
+ "canonCard": {
+  "label": "Branchenstandard",
+  "thesis": "Ein modernes CRM wie HubSpot oder Pipedrive, sauber umgesetzt.",
+  "palette": [
+   "#ffffff",
+   "#1d252d",
+   "#317c92",
+   "#38a065"
+  ],
+  "materials": [
+   "weiße Flächen",
+   "graue Seitenleiste",
+   "Petrol-Akzent wie rainerehrich.de"
+  ],
+  "viewport": "Graue Seitenleiste, Tabelle mit Filtern, Detail als Drawer.",
+  "risk": "Austauschbar mit jedem anderen CRM.",
+  "html": ".impeccable/mocks/decision/canon.html"
+ },
+ "steer": true
+}

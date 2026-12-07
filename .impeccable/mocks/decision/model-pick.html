@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--holder:#317c92;--ground:#ffffff;--porc-1:#f4f1ea;--porc-2:#ebe5d8;--porc-3:#ddd3bf;--porc-4:#c9bb9f;--ink:#1d252d;--muted:#5a656e;--line:#d9dfe3;--green:#38a065}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--ground);display:grid;grid-template-columns:72px 1fr 520px;font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+nav{background:var(--holder);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:8px}
+nav .logo{color:#fff;font-weight:800;font-size:20px;margin-bottom:20px}
+nav i{width:40px;height:40px;border-radius:10px;background:#2a6b7e;display:block}
+nav i.on{background:#fff}
+main{padding:24px 32px;display:flex;flex-direction:column;gap:20px;border-right:1px solid var(--line)}
+h1{font-size:26px;font-weight:700}
+.ring{display:flex;gap:6px;align-items:flex-end}
+.tab{width:112px;height:92px;border-radius:40px 40px 10px 10px;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line)}
+.tab b{font-size:22px;font-weight:700}
+.tab span{font-size:12px;font-weight:600;color:var(--muted)}
+.tab.s1{background:var(--porc-1)}.tab.s2{background:var(--porc-2)}.tab.s3{background:var(--porc-3)}.tab.s4{background:var(--porc-4)}.tab.s5{background:var(--holder);color:#fff}.tab.s5 span{color:#cfe3e9}
+.tab.on{outline:3px solid var(--holder);outline-offset:2px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);height:36px;border-bottom:1px solid var(--line)}
+td{height:56px;border-bottom:1px solid var(--line)}
+td small{display:block;color:var(--muted)}
+.sh{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.sh i{width:14px;height:18px;border-radius:7px 7px 3px 3px;display:inline-block;border:1px solid var(--porc-4)}
+tr.sel{background:#e4edf0}
+aside{padding:28px 32px;display:flex;flex-direction:column;gap:20px;background:#f6f8fa}
+aside h2{font-size:26px;font-weight:700}
+.tel{font-size:30px;font-weight:700}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.prog i{height:12px;border-radius:6px 6px 2px 2px;background:var(--porc-1);border:1px solid var(--line)}
+.prog i.d{background:var(--porc-3)}.prog i.c{background:var(--holder)}
+.btns{display:flex;gap:8px}.btn{height:40px;padding:0 16px;border-radius:10px;display:flex;align-items:center;font-weight:600;border:1px solid var(--line);background:#fff}.btn.p{background:var(--green);color:#fff;border:0}
+.box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px}
+.box p{color:var(--muted);margin-top:6px}
+</style></head><body>
+<nav><div class="logo">edc</div><i></i><i class="on"></i><i></i><i></i><i></i></nav>
+<main>
+  <h1>Kontakte</h1>
+  <div class="ring">
+    <div class="tab s1"><b class="num">12</b><span>Neu</span></div>
+    <div class="tab s2 on"><b class="num">18</b><span>In Kontakt</span></div>
+    <div class="tab s3"><b class="num">9</b><span>Termin steht</span></div>
+    <div class="tab s4"><b class="num">31</b><span>Erschienen</span></div>
+    <div class="tab s5"><b class="num">114</b><span>Abgeschlossen</span></div>
+  </div>
+  <table>
+    <tr><th>Name</th><th>Ort</th><th>Anfrage</th><th>Stufe</th><th>Fällig</th></tr>
+    <tr><td><b>Renate Kowalski</b><small>0231 / 44 55 66</small></td><td>Dortmund</td><td>Brücke</td><td><span class="sh"><i style="background:var(--porc-2)"></i>In Kontakt</span></td><td class="num">Fr 04.12.</td></tr>
+    <tr class="sel"><td><b>Jürgen Albers</b><small>0231 / 98 76 54 32</small></td><td>Dortmund</td><td>Implantat</td><td><span class="sh"><i style="background:var(--porc-2)"></i>In Kontakt</span></td><td class="num">Sa 05.12.</td></tr>
+    <tr><td><b>Petra Hennig</b><small>02331 / 12 34 56</small></td><td>Hagen</td><td>Teilprothese</td><td><span class="sh"><i style="background:var(--porc-1)"></i>Neu</span></td><td class="num">heute 09:30</td></tr>
+    <tr><td><b>Mehmet Yıldız</b><small>0234 / 77 88 99</small></td><td>Bochum</td><td>Krone</td><td><span class="sh"><i style="background:var(--porc-3)"></i>Termin steht</span></td><td class="num">Do 10:00</td></tr>
+    <tr><td><b>Gisela Brandner</b><small>0201 / 23 45 67</small></td><td>Essen</td><td>Vollprothese</td><td><span class="sh"><i style="background:var(--porc-2)"></i>In Kontakt</span></td><td class="num">heute 14:15</td></tr>
+  </table>
+</main>
+<aside>
+  <div><h2>Jürgen Albers</h2><p style="color:var(--muted);margin-top:4px">Anfrage vom 03.12. · Implantat · 44137 Dortmund</p></div>
+  <div class="tel num">0231 / 98 76 54 32</div>
+  <div class="prog"><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div>
+  <div class="btns"><span class="btn p">Anrufen</span><span class="btn">Termin</span><span class="btn">Notiz</span></div>
+  <div class="box"><b>Letzte Notiz</b><p>Angstpatient, möchte erst Beratung ohne Behandlung.</p></div>
+  <div class="box"><b>DSGVO</b><p>Einwilligung 03.12.2026 · Löschung am 03.06.2027</p></div>
+</aside>
+</body></html>
