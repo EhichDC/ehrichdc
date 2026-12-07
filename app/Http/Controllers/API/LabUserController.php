@@ -36,8 +36,8 @@ class LabUserController extends Controller
         }
 
 
-        if ($request->input('pagination')['per_page']) {
-            $per_page = $request->input('pagination')['per_page'];
+        if ($request->input('pagination.per_page')) {
+            $per_page = $request->input('pagination.per_page');
         } else {
             $per_page = 100;
         }
@@ -56,8 +56,8 @@ class LabUserController extends Controller
             ],
             'data' => $results,
             'orderby' => [
-                'name' => $request->input('orderby')['name'],
-                'sort' => $request->input('orderby')['sort'],
+                'name' => $request->input('orderby.name'),
+                'sort' => $request->input('orderby.sort'),
             ],
         ];
 

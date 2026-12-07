@@ -29,7 +29,7 @@ class LabController extends Controller
     {
         if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('user')) {
             if ($request->input('pagination')) {
-                $per_page = $request->input('pagination')['per_page'];
+                $per_page = $request->input('pagination.per_page');
             } else {
                 $per_page = 200;
             }
@@ -43,7 +43,7 @@ class LabController extends Controller
 
             $results = Lab::join('lab_metas as labmeta', 'labmeta.lab_id', '=', 'labs.id');
             if ($request->input('orderby')) {
-                $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+                $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
             } else {
                 $results = $results->orderBy('labs.name', 'asc');
             }
@@ -120,8 +120,8 @@ class LabController extends Controller
                     'countContactPastThirtyDays' => Patient::select('id')->where('created_at', '>', Carbon::now()->subDays(30))->count(),
                 ],
                 'orderby'    => [
-                    'name' => $request->input('orderby')['name'],
-                    'sort' => $request->input('orderby')['sort'],
+                    'name' => $request->input('orderby.name'),
+                    'sort' => $request->input('orderby.sort'),
                 ],
             ];
 
@@ -230,7 +230,7 @@ class LabController extends Controller
             $user = User::find($lab->user_id);
 
             if ($request->get('user')) {
-                $user->name = $request->get('user')['name'];
+                $user->name = $request->input('user.name');
             }
 
             if ($request['status'] == 'aktiv') {

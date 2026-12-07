@@ -97,8 +97,8 @@ class DentistContactController extends Controller
 
         $user = $request->user();
 
-        if ($request->input('pagination')['per_page']) {
-            $per_page = $request->input('pagination')['per_page'];
+        if ($request->input('pagination.per_page')) {
+            $per_page = $request->input('pagination.per_page');
         } else {
             $per_page = 100;
         }
@@ -140,7 +140,7 @@ class DentistContactController extends Controller
         */
 
         if ($request->input('orderby')) {
-            $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+            $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
         } else {
             $results = $results->orderBy('dentist_contacts.created_at', 'desc');
         }
@@ -312,8 +312,8 @@ class DentistContactController extends Controller
                 'confirmed' => $confirmed,
             ],
             'orderby'    => [
-                'name' => $request->input('orderby')['name'],
-                'sort' => $request->input('orderby')['sort'],
+                'name' => $request->input('orderby.name'),
+                'sort' => $request->input('orderby.sort'),
             ],
         ];
 

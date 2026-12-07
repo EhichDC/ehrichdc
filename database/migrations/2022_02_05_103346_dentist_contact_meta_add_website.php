@@ -12,6 +12,11 @@ class DentistContactMetaAddWebsite extends Migration
      */
     public function up()
     {
+        // Column already exists on the live schema, but the migration was never recorded
+        if (Schema::hasColumn('dentist_contact_metas', 'website')) {
+            return;
+        }
+
         Schema::table('dentist_contact_metas', function (Blueprint $table) {
             $table->string('website', 64)->nullable();
         });

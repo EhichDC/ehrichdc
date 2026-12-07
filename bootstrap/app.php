@@ -25,6 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
     // Listener sind explizit im EventServiceProvider registriert; Discovery würde sie doppelt anmelden.
     ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware): void {
+        // Nur hinter einem Reverse-Proxy setzen (z.B. lokal: Valet -> Docker). Auf Forge leer lassen.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies);
+        }
+
         // Unter 5.2 gab es diese globalen Middlewares nicht. Ohne sie bleiben leere Felder '' statt NULL.
         $middleware->remove([
             ConvertEmptyStringsToNull::class,

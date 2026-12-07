@@ -37,8 +37,8 @@ class ContactController extends Controller
     {
         $user = $request->user();
 
-        if ($request->input('pagination')['per_page']) {
-            $per_page = $request->input('pagination')['per_page'];
+        if ($request->input('pagination.per_page')) {
+            $per_page = $request->input('pagination.per_page');
         } else {
             $per_page = 100;
         }
@@ -77,7 +77,7 @@ class ContactController extends Controller
         });
 
         if ($request->input('orderby')) {
-            $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+            $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
         } else {
             $results = $results->orderBy('created_at', 'desc');
         }
@@ -209,8 +209,8 @@ class ContactController extends Controller
                 'confirmed' => $confirmed,
             ],
             'orderby'    => [
-                'name' => $request->input('orderby')['name'],
-                'sort' => $request->input('orderby')['sort'],
+                'name' => $request->input('orderby.name'),
+                'sort' => $request->input('orderby.sort'),
             ],
         ];
 
@@ -651,8 +651,8 @@ class ContactController extends Controller
     public function index(Request $request)
     {
 
-        // if ($request->input('pagination')['per_page']) {
-        //     $per_page = $request->input('pagination')['per_page'];
+        // if ($request->input('pagination.per_page')) {
+        //     $per_page = $request->input('pagination.per_page');
         // } else {
         //     $per_page = 100;
         // }
@@ -683,13 +683,13 @@ class ContactController extends Controller
         // });
 
         // if ($request->input('orderby')) {
-        //     $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+        //     $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
         // } else {
         //     $results = $results->orderBy('created_at', 'desc');
         // }
 
         // if ($request->input('searchfor')) {
-        //     $results = $results->search($request->input('searchfor')['value'], $searchThrough);
+        //     $results = $results->search($request->input('searchfor.value'), $searchThrough);
         // } else {
         //     if (Auth::user()->hasRole('user')) {
         //         $results = $results->where('patients.queued', '1');
@@ -740,8 +740,8 @@ class ContactController extends Controller
         //         'confirmed' => $confirmed,
         //     ],
         //     'orderby' => [
-        //         'name' => $request->input('orderby')['name'],
-        //         'sort' => $request->input('orderby')['sort'],
+        //         'name' => $request->input('orderby.name'),
+        //         'sort' => $request->input('orderby.sort'),
         //     ],
         // ];
         // return $response;
