@@ -5,11 +5,22 @@ export interface Role {
   name: 'admin' | 'user' | 'lab' | 'crm-user' | 'dent' | 'dentist-crm-user' | string;
 }
 
+/** Labor, wie es in whoami steckt (`lab` = eigenes Labor, `labs` = Mitgliedschaft). */
+export interface UserLab {
+  id: number;
+  name: string;
+  slug: string;
+  /** 0 Standardlabor · 1 Kontaktverwaltung · 2–4 Altstufen · 5 Zahnarzt-Labor · 6 EDC-Kunde */
+  membership: number;
+}
+
 export interface CurrentUser {
   id: number;
   name: string;
   email: string;
   roles: Role[];
+  lab: UserLab[];
+  labs?: UserLab[];
 }
 
 export interface PatientMeta {

@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { ApiError, get, post } from './client';
 import type { ContactDetail, ContactsQuery, ContactsResponse, CurrentUser } from './types';
 import { RING, NO_INTEREST } from '@/lib/phases';
+import { accessFor } from '@/lib/access';
+import { useMemo } from 'react';
 
 export function useCurrentUser() {
   return useQuery({
@@ -95,4 +97,10 @@ export function useSaveDate(id: number) {
     mutationFn: (v: { datum: string; end: string; text: string }) => post<string>(`/api/contact/${id}/save-date`, v),
     onSuccess: done,
   });
+}
+
+/** Rollen und Menü des angemeldeten Nutzers. Nur innerhalb des Login-Gates verwenden. */
+export function useAccess() {
+  const { data: me } = useCurrentUser();
+  return useMemo(() => (me ? accessFor(me) : null), [me]);
 }

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
-import { useContacts, useCurrentUser, usePhaseCounts } from '@/api/hooks';
+import { Loader2, Search } from 'lucide-react';
+import { useAccess, useContacts, usePhaseCounts } from '@/api/hooks';
 import { ContactDetail } from '@/components/app/contact-detail';
 import { ContactsTable } from '@/components/app/contacts-table';
 import { PhaseRing } from '@/components/edc/phase-ring';
-import { Button, Kbd } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
+import { PageHeader } from '@/components/app/page-header';
 import { InputGroup } from '@/components/ui/input';
 import type { PhaseId } from '@/lib/phases';
 
@@ -32,9 +34,8 @@ export function ContactsPage() {
   const q = useDebounced(search.trim());
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const { data: me } = useCurrentUser();
-  const roles = me?.roles.map((r) => r.name) ?? [];
-  const showLab = roles.includes('admin') || roles.includes('user');
+  const access = useAccess();
+  const showLab = !!access && (access.isAdmin || access.roles.has('user'));
 
   const counts = usePhaseCounts(q);
   const { data, isFetching, isError } = useContacts({ phase, search: q, page, perPage: PER_PAGE });
@@ -77,26 +78,28 @@ export function ContactsPage() {
   return (
     <div className="flex min-w-0 flex-1">
       <main className="min-w-0 flex-1 overflow-y-auto px-8 pt-7">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[26px] font-[650] leading-8 tracking-[-0.02em]">Kontakte</h1>
-            <p className="num mt-0.5 text-muted-foreground" aria-live="polite">
+        <PageHeader
+          title="Kontakte"
+          description={
+            <>
               {subtitle}
               {isFetching && <Loader2 className="ml-2 inline size-3.5 animate-spin align-[-2px]" />}
-            </p>
-          </div>
-          <InputGroup
-            ref={searchRef}
-            type="search"
-            className="w-[360px]"
-            icon={<Search />}
-            end={<><Kbd>⌘</Kbd><Kbd>K</Kbd></>}
-            placeholder="Name, Ort oder Telefon suchen"
-            aria-label="Kontakte durchsuchen"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </header>
+            </>
+          }
+          actions={
+            <InputGroup
+              ref={searchRef}
+              type="search"
+              className="w-[360px]"
+              icon={<Search />}
+              end={<><Kbd>⌘</Kbd><Kbd>K</Kbd></>}
+              placeholder="Name, Ort oder Telefon suchen"
+              aria-label="Kontakte durchsuchen"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          }
+        />
 
         <PhaseRing className="mt-6" value={phase} counts={counts} onChange={(p) => update({ phase: p ? String(p) : null, seite: null })} />
 
@@ -108,26 +111,16 @@ export function ContactsPage() {
           )}
         </div>
 
-        {pg && pg.last_page > 1 && (
-          <nav
-            aria-label="Seiten"
-            className="sticky bottom-0 z-10 -mx-8 -mt-3 flex items-center justify-between border-t border-edge bg-background/70 px-8 py-3 backdrop-blur-xl backdrop-saturate-150"
-          >
-            <span className="num text-muted-foreground">
-              {fmt.format(pg.from ?? 0)}–{fmt.format(pg.to ?? 0)} von {fmt.format(pg.total)}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => update({ seite: String(page - 1) })}>
-                <ChevronLeft /> Zurück
-              </Button>
-              <span className="num px-2 text-muted-foreground">
-                Seite {page} von {pg.last_page}
-              </span>
-              <Button variant="outline" size="sm" disabled={page >= pg.last_page} onClick={() => update({ seite: String(page + 1) })}>
-                Weiter <ChevronRight />
-              </Button>
-            </div>
-          </nav>
+        {pg && (
+          <Pagination
+            sticky
+            page={page}
+            lastPage={pg.last_page}
+            total={pg.total}
+            from={pg.from}
+            to={pg.to}
+            onPage={(p) => update({ seite: String(p) })}
+          />
         )}
       </main>
       {selectedId && <ContactDetail id={selectedId} onClose={close} />}

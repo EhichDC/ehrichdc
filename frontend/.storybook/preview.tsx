@@ -1,5 +1,7 @@
 import type { Preview } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import { TooltipProvider } from '../src/components/ui/tooltip';
+import { Toaster } from '../src/components/ui/toaster';
 import '../src/styles/globals.css';
 
 const preview: Preview = {
@@ -22,11 +24,14 @@ const preview: Preview = {
     (Story, ctx) => {
       document.documentElement.dataset.theme = ctx.globals.theme ?? 'light';
       return (
-        <TooltipProvider delayDuration={200}>
-          <div style={{ padding: 32, minHeight: '100vh', boxSizing: 'border-box' }}>
-            <Story />
-          </div>
-        </TooltipProvider>
+        <MemoryRouter initialEntries={[ctx.parameters.route ?? '/']}>
+          <TooltipProvider delayDuration={200}>
+            <div style={{ padding: ctx.parameters.bare ? 0 : 32, minHeight: '100vh', boxSizing: 'border-box' }}>
+              <Story />
+            </div>
+            <Toaster />
+          </TooltipProvider>
+        </MemoryRouter>
       );
     },
   ],

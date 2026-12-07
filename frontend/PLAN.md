@@ -32,7 +32,7 @@ Daraus folgt: Die Labore sind die größte Gruppe, danach die Zahnarzt-CRM-Nutze
 
 Aufwand: S = bis ein halber Tag, M = etwa ein Tag, L = mehrere Tage.
 
-### 0 · Fundament (M)
+### 0 · Fundament (M) ✓ erledigt
 
 - **Rollen und Mitgliedschaft aus `whoami`.**
   - Ein Helfer `useAccess()` beantwortet Fragen wie „darf Kontakte sehen“ oder „ist Zahnarzt-Labor“.
@@ -148,6 +148,12 @@ Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist d
 - `npm run build` und `npm run build-storybook` ohne Fehler
 - Ein Playwright-Durchlauf je Rolle mit lokalen Test-Logins. Die Antworten sind anonymisiert, Screenshots enthalten nur erfundene Daten.
 - Schreibende Aktionen werden gegen die lokale DB getestet und danach zurückgesetzt. Mails gehen an Mailpit.
+
+## Stand
+
+- **Schritt 0 erledigt.** Seitenleiste je Rolle, abgeglichen mit der gerenderten alten Sidebar für Admin, Standardlabor, Zahnarzt-Labor, EDC-Kunde und Zahnarzt-CRM. Gemeinsame Bausteine mit Stories, whoami ohne Passwort-Hash.
+- **Lokale Test-Logins** (nur Docker-DB, Passwort wie Admin): `labor@`, `crm@`, `labor-zahnarzt@`, `labor-edc@`, `zahnarzt-crm@` jeweils `edc.test`. Sie sind als Mitglied (`lab_user`) an bestehende Labore gehängt.
+- **Hinweis aus der lokalen DB:** Nur 3 Standardlabore sind aktiv und nicht gelöscht. Mit Mitgliedschaft 1 (Kontaktverwaltung) ist keines mehr übrig.
 
 ## Offene Fragen
 

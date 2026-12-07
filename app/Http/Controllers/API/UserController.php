@@ -104,6 +104,6 @@ class UserController extends Controller
             return abort(404);
         }
 
-        return User::with(['roles', 'lab'])->where('id', '=', Auth::id())->first();
+        return User::with(['roles', 'lab', 'labs'])->where('id', '=', Auth::id())->first();
     }
 }

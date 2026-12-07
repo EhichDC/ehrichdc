@@ -1,5 +1,5 @@
 // Erfundene Beispieldaten. Nie echte Patientendaten in Stories oder Screenshots.
-import type { Contact } from '@/api/types';
+import type { Contact, CurrentUser, UserLab } from '@/api/types';
 
 const iso = (daysFromNow: number, h = 10, m = 0) => {
   const d = new Date();
@@ -30,3 +30,17 @@ export const contacts: Contact[] = [
 ];
 
 export const counts = { 1: 2328, 2: 859, 3: 289, 4: 144, 5: 39, 6: 653 };
+
+// Erfundene Nutzer je Rolle für Menü-Stories
+const role = (name: string, id = 1) => ({ id, name });
+const lab = (membership: number): UserLab => ({ id: 7, name: 'Dentallabor Muster', slug: 'dentallabor-muster', membership });
+
+export const users: Record<string, CurrentUser> = {
+  Admin: { id: 1, name: 'Petra Engel', email: 'petra@beispiel.de', roles: [role('admin')], lab: [] },
+  'Standardlabor (Inhaber)': { id: 2, name: 'Frank Lorenz', email: 'frank@beispiel.de', roles: [role('lab')], lab: [lab(0)] },
+  'Labor Kontaktverwaltung (Mitglied)': { id: 3, name: 'Heike Roth', email: 'heike@beispiel.de', roles: [role('lab')], lab: [], labs: [lab(1)] },
+  'Zahnarzt-Labor (Inhaber)': { id: 4, name: 'Uwe Brandt', email: 'uwe@beispiel.de', roles: [role('lab')], lab: [lab(5)] },
+  'EDC-Kunde (Inhaber)': { id: 5, name: 'Klaus Vogt', email: 'klaus@beispiel.de', roles: [role('lab')], lab: [lab(6)] },
+  'Zahnarzt-CRM': { id: 6, name: 'Monika Fuchs', email: 'monika@beispiel.de', roles: [role('lab'), role('dentist-crm-user', 6)], lab: [], labs: [lab(1)] },
+  'CRM-Nutzer': { id: 7, name: 'Stefan Kaiser', email: 'stefan@beispiel.de', roles: [role('lab'), role('crm-user', 5)], lab: [], labs: [lab(0)] },
+};

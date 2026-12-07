@@ -1,17 +1,22 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useCurrentUser } from '@/api/hooks';
+import { accessFor, navFor, roleLabel } from '@/lib/access';
 import { logout } from '@/api/client';
-import { AppRail } from '@/components/app/app-rail';
+import { AppSidebar } from '@/components/app/app-sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster } from '@/components/ui/toaster';
 import { ContactsPage } from '@/pages/contacts';
 import { LoginPage } from '@/pages/login';
+import { HomePage } from '@/pages/home';
 
 export function App() {
   const qc = useQueryClient();
   const { data: me, isLoading } = useCurrentUser();
+  const access = useMemo(() => (me ? accessFor(me) : null), [me]);
+  const nav = useMemo(() => (access ? navFor(access) : []), [access]);
 
   // Abgelaufene Session (401/419 aus der API) -> zurück zum Login
   useEffect(() => {
@@ -27,7 +32,11 @@ export function App() {
       </div>
     );
   }
-  if (!me) return <LoginPage />;
+  if (!me || !access) return <LoginPage />;
+
+  const has = (id: string) => nav.some((i) => i.id === id && i.to);
+  // Startpunkt: erster neu gebauter Bereich, sonst Übersicht der Bereiche im bisherigen CRM.
+  const home = nav.find((i) => i.to)?.to ?? '/start';
 
   async function signOut() {
     await logout();
@@ -39,12 +48,14 @@ export function App() {
     <BrowserRouter basename="/neu">
       <TooltipProvider delayDuration={300}>
         <div className="flex h-full">
-          <AppRail onLogout={signOut} />
+          <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} />
           <Routes>
-            <Route path="/kontakte/:id?" element={<ContactsPage />} />
-            <Route path="*" element={<Navigate to="/kontakte" replace />} />
+            {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
+            <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
+            <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
         </div>
+        <Toaster />
       </TooltipProvider>
     </BrowserRouter>
   );
