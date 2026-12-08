@@ -10,6 +10,9 @@ import { cn } from '@/lib/utils';
 
 const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'long' });
 const dayMonth = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' });
+const dayMonthYear = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+/** Jahr nur, wenn es nicht das aktuelle ist (vergangene Termine reichen Jahre zurück). */
+const dateLabel = (d: Date) => (d.getFullYear() === new Date().getFullYear() ? dayMonth : dayMonthYear).format(d);
 
 /** "Heute", "Morgen", "Gestern", sonst Wochentag. */
 export function dayLabel(d: Date, now = new Date()) {
@@ -79,7 +82,7 @@ export function Agenda({
           <section key={day.getTime()} aria-label={`${dayLabel(day, now)}, ${formatDate(day)}`}>
             <h2 className="mb-2 flex items-baseline gap-2 px-1">
               <span className={cn('text-[15px] font-semibold', today && 'text-primary')}>{dayLabel(day, now)}</span>
-              <span className="num text-[13px] text-muted-foreground">{dayMonth.format(day)}</span>
+              <span className="num text-[13px] text-muted-foreground">{dateLabel(day)}</span>
               <span className="num ml-auto text-[13px] text-muted-foreground">
                 {dayItems.length} {dayItems.length === 1 ? 'Termin' : 'Termine'}
               </span>

@@ -77,6 +77,7 @@ export function App() {
             {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
             {has('dentists') && <Route path="/zahnaerzte/:id?" element={<DentistsPage />} />}
             {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
+            {has('dentistDates') && <Route path="/zahnarzt-termine/:id?" element={<DatesPage key="dentist" kind="dentist" />} />}
             {has('overview') && <Route path="/uebersicht" element={<OverviewPage nav={nav} name={me.name} />} />}
             {/* Admin: im alten Menü nicht verlinkt, aber erreichbar (mit Labor-Filter) */}
             {(has('stats') || access.isAdmin) && <Route path="/statistik" element={<StatsPage />} />}

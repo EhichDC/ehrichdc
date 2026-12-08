@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { CalendarCheck2, CalendarClock, Loader2, Search } from 'lucide-react';
-import { useAccess, useMyDates } from '@/api/hooks';
+import { useAccess, useDentistDates, useMyDates } from '@/api/hooks';
 import { Agenda, startOfDay } from '@/components/app/agenda';
 import { ContactDetail } from '@/components/app/contact-detail';
+import { DentistDetail } from '@/components/app/dentist-detail';
 import { PageHeader } from '@/components/app/page-header';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -18,14 +19,18 @@ const PAST_PAGE = 50;
  * Termine: Labore sehen ihre Labortermine, Admin/Telefonservice die Rückrufe.
  * Ein Klick öffnet den Kontakt rechts daneben, ohne die Liste zu verlassen.
  */
-export function DatesPage() {
+export function DatesPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const selectedId = id ? Number(id) : null;
   const [params, setParams] = useSearchParams();
   const access = useAccess()!;
-  const staff = access.isAdmin || access.roles.has('user');
-  const { data, isLoading, isFetching, isError, refetch } = useMyDates();
+  const dentist = kind === 'dentist';
+  const staff = !dentist && (access.isAdmin || access.roles.has('user'));
+  const contactDates = useMyDates(false, !dentist);
+  const dentistDates = useDentistDates(dentist);
+  const { data, isLoading, isFetching, isError, refetch } = dentist ? dentistDates : contactDates;
+  const base = dentist ? '/zahnarzt-termine' : '/termine';
 
   const view = params.get('ansicht') === 'vergangen' ? 'past' : 'upcoming';
   const page = Number(params.get('seite')) || 1;
@@ -55,11 +60,11 @@ export function DatesPage() {
   const lastPage = Math.max(1, Math.ceil(past.length / PAST_PAGE));
   const pastPage = past.slice((Math.min(page, lastPage) - 1) * PAST_PAGE, Math.min(page, lastPage) * PAST_PAGE);
 
-  const open = (cid: number) => navigate({ pathname: `/termine/${cid}`, search: params.toString() });
-  const close = () => navigate({ pathname: '/termine', search: params.toString() });
+  const open = (cid: number) => navigate({ pathname: `${base}/${cid}`, search: params.toString() });
+  const close = () => navigate({ pathname: base, search: params.toString() });
 
   const noun = staff ? 'Rückruf' : 'Termin';
-  const title = staff ? 'Rückrufe' : 'Termine';
+  const title = dentist ? 'Zahnarzt-Termine' : staff ? 'Rückrufe' : 'Termine';
   const description = isLoading
     ? 'Lädt …'
     : `${today} heute · ${upcoming.length} anstehend${query ? ` für „${query.trim()}“` : ''}`;
@@ -124,9 +129,11 @@ export function DatesPage() {
                   </EmptyState>
                 ) : view === 'upcoming' ? (
                   <EmptyState icon={<CalendarClock />} title={`Keine anstehenden ${title}`}>
-                    {staff
-                      ? 'Rückrufe legen Sie im Kontakt unter „Rückruf“ fest.'
-                      : 'Termine tragen Sie im Kontakt ein: Kontakt öffnen und „Termin eintragen“ wählen (Taste T).'}
+                    {dentist
+                      ? 'Termine tragen Sie beim Zahnarzt ein: Zahnarzt öffnen und „Termin eintragen“ wählen (Taste T).'
+                      : staff
+                        ? 'Rückrufe legen Sie im Kontakt unter „Rückruf“ fest.'
+                        : 'Termine tragen Sie im Kontakt ein: Kontakt öffnen und „Termin eintragen“ wählen (Taste T).'}
                   </EmptyState>
                 ) : (
                   <EmptyState icon={<CalendarCheck2 />} title={`Noch keine vergangenen ${title}`} />
@@ -148,7 +155,7 @@ export function DatesPage() {
           />
         )}
       </main>
-      {selectedId && <ContactDetail id={selectedId} onClose={close} />}
+      {selectedId && (dentist ? <DentistDetail id={selectedId} onClose={close} /> : <ContactDetail id={selectedId} onClose={close} />)}
     </div>
   );
 }

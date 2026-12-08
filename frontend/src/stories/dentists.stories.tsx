@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 import type { CurrentUser } from '@/api/types';
-import type { DentistDetail, DentistList, DentistListItem } from '@/api/hooks';
+import type { Appointment, DentistDetail, DentistList, DentistListItem } from '@/api/hooks';
+import { DatesPage } from '@/pages/dates';
 import { DentistsPage } from '@/pages/dentists';
 import { users } from './fixtures';
 
@@ -61,6 +62,29 @@ const detail: DentistDetail = {
   attachments: [],
 };
 
+const at = (offset: number, h: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  d.setHours(h, 0, 0, 0);
+  return d;
+};
+const appointments: Appointment[] = rows.slice(0, 6).map((r, i) => {
+  const start = at([0, 0, 2, 5, -3, -40][i]!, [9, 15, 10, 11, 14, 8][i]!);
+  return {
+    key: `d${i}`,
+    kind: 'dentist',
+    contactId: r.id,
+    name: r.dentistmeta!.praxisname!,
+    tel: r.dentistmeta!.tel,
+    city: r.dentistmeta!.city,
+    at: start,
+    until: new Date(start.getTime() + 45 * 60_000),
+    phase: r.phase,
+    by: 'Mitarbeiterin Labor',
+    text: i % 2 ? 'Vorstellung Labor' : null,
+  };
+});
+
 function Seeded({ me, children }: { me: CurrentUser; children: ReactNode }) {
   const [qc] = useState(() => {
     const q = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false, refetchInterval: false } } });
@@ -70,6 +94,7 @@ function Seeded({ me, children }: { me: CurrentUser; children: ReactNode }) {
     [1, 2, 3, 4, 5, 6, 7].forEach((p, i) => q.setQueryData(['dentist-phase-count', p, f], { ...list, pagination: { ...list.pagination, total: [118, 34, 21, 9, 12, 7, 26][i] } }));
     q.setQueryData(['dentist', 2], detail);
     q.setQueryData(['dentist-lock', 2], null);
+    q.setQueryData(['dentist-dates'], appointments);
     q.setQueryData(['timeline-dentist', 2], [{ who: 'Mitarbeiterin Labor', when: '05.12.2026 10:12 Uhr', text: 'Stufe auf „Vertrauen“ gesetzt' }]);
     return q;
   });
@@ -90,3 +115,14 @@ const page = (me: CurrentUser) => (
 
 export const Liste: Story = { parameters: { route: '/zahnaerzte' }, render: () => page(users.Admin!) };
 export const Detail: Story = { parameters: { route: '/zahnaerzte/2' }, render: () => page(users['Zahnarzt-Labor (Inhaber)']!) };
+
+export const Termine: Story = {
+  parameters: { route: '/zahnarzt-termine' },
+  render: () => (
+    <Seeded me={users['EDC-Kunde (Inhaber)']!}>
+      <Routes>
+        <Route path="/zahnarzt-termine/:id?" element={<DatesPage kind="dentist" />} />
+      </Routes>
+    </Seeded>
+  ),
+};

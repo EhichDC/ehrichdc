@@ -87,9 +87,10 @@ function normalize(r: RawResponse): Appointment[] {
 }
 
 /** `withDentists`: auch Zahnarzt-Termine (wie die alte Übersicht). */
-export function useMyDates(withDentists = false) {
+export function useMyDates(withDentists = false, enabled = true) {
   return useQuery({
     queryKey: ['my-dates', withDentists],
+    enabled,
     queryFn: async () =>
       normalize(
         await post<RawResponse>(`/api/mydates${withDentists ? '?dentists=true' : ''}`, {
@@ -100,6 +101,19 @@ export function useMyDates(withDentists = false) {
           dashboard: withDentists,
         }),
       ),
+    refetchInterval: 5 * 60_000,
+  });
+}
+
+/** Zahnarzt-Termine des eigenen Labors (`POST /api/mydates/dentist`, Topf `dentist_dates` statt `dates`). */
+export function useDentistDates(enabled = true) {
+  return useQuery({
+    queryKey: ['dentist-dates'],
+    enabled,
+    queryFn: async () => {
+      const r = await post<Omit<RawResponse, 'dates'> & { dentist_dates: RawPage }>('/api/mydates/dentist', { oldDate: ALL, date: ALL, newOldDate: ALL, newNowDate: ALL });
+      return normalize({ ...r, dates: r.dentist_dates });
+    },
     refetchInterval: 5 * 60_000,
   });
 }
