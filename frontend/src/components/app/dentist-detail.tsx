@@ -14,6 +14,7 @@ import { RecordNav, type RecordNavProps } from '@/components/edc/record-nav';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, Kbd } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { FormField } from '@/components/ui/form-field';
@@ -149,6 +150,16 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
         <div className="-mx-2 mb-2 flex min-h-8 items-center justify-between gap-2">
           {nav ? <RecordNav {...nav} /> : <span />}
           <div className="flex gap-1">
+            <Tooltip content={<>Praxisdaten bearbeiten <Kbd className="ml-1">E</Kbd></>} side="bottom">
+              <Button variant="ghost" size="icon-sm" aria-label="Praxisdaten bearbeiten" onClick={() => setDialog('edit')}>
+                <Pencil />
+              </Button>
+            </Tooltip>
+            <Tooltip content="Drucken" side="bottom">
+              <Button variant="ghost" size="icon-sm" aria-label="Drucken" onClick={() => window.print()}>
+                <Printer />
+              </Button>
+            </Tooltip>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label="Weitere Aktionen">
