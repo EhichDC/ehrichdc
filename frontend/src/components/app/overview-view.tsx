@@ -1,0 +1,353 @@
+import { Link } from 'react-router';
+import { ArrowRight, CalendarClock, Inbox } from 'lucide-react';
+import type { Appointment } from '@/api/dates';
+import { Agenda } from '@/components/app/agenda';
+import { PageHeader } from '@/components/app/page-header';
+import { Avatar } from '@/components/edc/avatar';
+import { PhaseChip } from '@/components/edc/phase-chip';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { formatDay, formatTime } from '@/lib/format';
+import { cn } from '@/lib/utils';
+
+/** Zähler in der Leiste „Heute“: jede Zahl führt in die passend gefilterte Liste. */
+export interface TodayCount {
+  key: string;
+  label: string;
+  value: number;
+  to: string;
+  /** Ocker: braucht Aufmerksamkeit (nur wenn > 0). */
+  due?: boolean;
+}
+
+export interface WaitingContact {
+  id: number;
+  name: string;
+  tel: string | null;
+  city: string | null;
+  /** Eingang der Anfrage */
+  since: Date;
+  confirmed: boolean;
+}
+
+export interface TrendFigure {
+  label: string;
+  value: string;
+  /** z. B. „+12 %“ oder „−4 Pkt.“ */
+  delta: string;
+  dir: -1 | 0 | 1;
+  /** Ist die Richtung gut? Steuert Grün/Rot. */
+  good: boolean;
+}
+
+export interface AttentionItem {
+  key: string;
+  label: string;
+  hint: string;
+  count: number;
+  to: string;
+}
+
+export interface ActivityEntry {
+  key: string;
+  at: Date;
+  who: string;
+  action: string;
+  subject: string;
+  to?: string;
+}
+
+export interface OverviewViewProps {
+  name: string;
+  now?: Date;
+  /** Telefonservice/Admin arbeitet Rückrufe ab, Labore ihre Termine. */
+  kind: 'staff' | 'lab';
+  today: TodayCount[];
+  /** Fällige Rückrufe bzw. Termine vor heute, älteste zuerst. */
+  overdue: Appointment[];
+  /** Heute und morgen */
+  upcoming: Appointment[];
+  datesTo?: string;
+  waiting?: { items: WaitingContact[]; total: number; to: string };
+  unconfirmed?: { items: WaitingContact[]; total: number; to: string };
+  trend?: { title: string; period: string; figures: TrendFigure[]; to?: string };
+  attention?: AttentionItem[];
+  activity?: { items: ActivityEntry[]; to: string };
+  loading?: boolean;
+  onOpen: (a: Pick<Appointment, 'kind' | 'contactId'>) => void;
+}
+
+const dateLong = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function greeting(d: Date) {
+  const h = d.getHours();
+  return h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+}
+
+const daysBetween = (a: Date, b: Date) => Math.max(0, Math.floor((b.getTime() - a.getTime()) / 86_400_000));
+const waitLabel = (days: number) => (days === 0 ? 'seit heute' : days === 1 ? 'seit gestern' : `seit ${days} Tagen`);
+
+/**
+ * Übersicht: Was heute zu tun ist (Leiste „Heute“, „Jetzt dran“, „Warten am längsten“) und ob es läuft
+ * (Vergleich mit dem Vorzeitraum). Reine Ansicht; die Seite liefert die Daten.
+ */
+export function OverviewView(p: OverviewViewProps) {
+  const now = p.now ?? new Date();
+  const staff = p.kind === 'staff';
+  const noun = staff ? 'Rückrufe' : 'Termine';
+  // Labore haben rechts nur den Trend: dort gleicht die Warteliste die Spalten aus.
+  const waiting = p.waiting && (
+    <section aria-labelledby="ov-waiting">
+      <SectionHead
+        id="ov-waiting"
+        title="Warten am längsten"
+        hint="Neue Anfragen ohne Kontaktaufnahme, älteste zuerst"
+        count={p.waiting.total}
+        link={{ to: p.waiting.to, label: 'Alle neuen' }}
+      />
+      <ContactList items={p.waiting.items} now={now} empty="Keine offenen Anfragen. Alle neuen Kontakte sind in Bearbeitung." showWait />
+    </section>
+  );
+  return (
+    <main className="min-w-0 flex-1 overflow-y-auto px-8 pb-12 pt-7">
+      <PageHeader title={`${greeting(now)}, ${p.name.split(' ')[0]}`} description={dateLong.format(now)} />
+
+      <nav aria-label="Heute" className="plate mt-6 grid grid-cols-2 gap-1 rounded-card p-1.5 md:grid-cols-4">
+        {p.today.map((c) => {
+          const due = c.due && c.value > 0;
+          return (
+            <Link
+              key={c.key}
+              to={c.to}
+              className="group grid gap-0.5 rounded-[14px] px-4 py-3 outline-none transition-[background-color,box-shadow] hover:bg-[var(--plate-hi)] hover:shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]"
+            >
+              <span className={cn('num text-[26px] font-semibold leading-8 tracking-tight', due ? 'text-highlight-ink' : c.value === 0 ? 'text-muted-foreground' : 'text-foreground')}>
+                {c.value}
+              </span>
+              <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground group-hover:text-foreground">
+                {due && <span className="size-1.5 rounded-full bg-highlight" aria-hidden />}
+                {c.label}
+                <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-[opacity,translate] group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-10 grid items-start gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
+        <div className="grid gap-10">
+          <section aria-labelledby="ov-now">
+            <SectionHead id="ov-now" title="Jetzt dran" link={p.datesTo ? { to: p.datesTo, label: `Alle ${noun}` } : undefined} />
+            {p.overdue.length > 0 && <Overdue items={p.overdue} now={now} onOpen={p.onOpen} noun={noun} />}
+            <div className={cn(p.overdue.length > 0 && 'mt-6')}>
+              <Agenda
+                items={p.upcoming}
+                now={now}
+                loading={p.loading}
+                showBy={staff}
+                onSelect={p.onOpen}
+                empty={
+                  <EmptyState icon={<CalendarClock />} title={`Keine ${noun} heute und morgen`}>
+                    {staff ? 'Rückrufe legen Sie im Kontakt unter „Rückruf“ fest.' : 'Termine tragen Sie im Kontakt ein (Taste T).'}
+                  </EmptyState>
+                }
+              />
+            </div>
+          </section>
+
+          {staff && waiting}
+        </div>
+
+        <div className="grid gap-10">
+          {p.trend && (
+            <section aria-labelledby="ov-trend">
+              <SectionHead id="ov-trend" title={p.trend.title} hint={p.trend.period} link={p.trend.to ? { to: p.trend.to, label: 'Statistik' } : undefined} />
+              <Card className="px-5 py-2">
+                <dl>
+                  {p.trend.figures.map((f) => (
+                    <div key={f.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-3 [&+&]:border-t [&+&]:border-[var(--plate-edge)]">
+                      <dt className="text-muted-foreground">{f.label}</dt>
+                      <dd className="num text-right text-[22px] font-semibold leading-7 tracking-tight">{f.value}</dd>
+                      <dd
+                        className={cn(
+                          'num col-span-2 text-right text-[12px] font-medium',
+                          f.dir === 0 ? 'text-muted-foreground' : f.good ? 'text-success-ink' : 'text-destructive',
+                        )}
+                      >
+                        {f.dir === 1 ? '▲' : f.dir === -1 ? '▼' : '■'} {f.delta} ggü. Vorzeitraum
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+            </section>
+          )}
+
+          {!staff && waiting}
+
+          {p.unconfirmed && (
+            <section aria-labelledby="ov-unconfirmed">
+              <SectionHead
+                id="ov-unconfirmed"
+                title="Noch nicht bestätigt"
+                hint="Anfrage per E-Mail noch nicht bestätigt"
+                count={p.unconfirmed.total}
+                link={{ to: p.unconfirmed.to, label: 'Alle' }}
+              />
+              <ContactList items={p.unconfirmed.items} now={now} empty="Alle Anfragen sind bestätigt." />
+            </section>
+          )}
+
+          {p.attention && p.attention.length > 0 && (
+            <section aria-labelledby="ov-attention">
+              <SectionHead id="ov-attention" title="Braucht Aufmerksamkeit" />
+              <Card className="p-1.5">
+                <ul>
+                  {p.attention.map((a) => (
+                    <li key={a.key}>
+                      <Link
+                        to={a.to}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[12px] px-3 py-2.5 outline-none transition-colors hover:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]"
+                      >
+                        <span className="min-w-0">
+                          <b className="block font-medium">{a.label}</b>
+                          <small className="block text-[13px] leading-[18px] text-muted-foreground">{a.hint}</small>
+                        </span>
+                        <Badge variant={a.count > 0 ? 'due' : 'neutral'} className="num">
+                          {a.count}
+                        </Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          )}
+
+          {p.activity && (
+            <section aria-labelledby="ov-activity">
+              <SectionHead id="ov-activity" title="Zuletzt passiert" link={{ to: p.activity.to, label: 'Protokoll' }} />
+              <Card className="px-5 py-3">
+                <ol className="grid gap-3">
+                  {p.activity.items.map((e) => (
+                    <li key={e.key} className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 text-[13px] leading-[18px]">
+                      <time className="num pt-px text-muted-foreground" dateTime={e.at.toISOString()}>
+                        {formatTime(e.at)}
+                      </time>
+                      <span className="min-w-0">
+                        <b className="font-medium">{e.action}</b>
+                        <span className="block truncate text-muted-foreground">
+                          {e.who} · {e.to ? <Link to={e.to} className="text-foreground underline-offset-2 hover:underline">{e.subject}</Link> : e.subject}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+            </section>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function SectionHead({ id, title, hint, count, link }: { id: string; title: string; hint?: string; count?: number; link?: { to: string; label: string } }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-4 px-1">
+      <div className="min-w-0">
+        <h2 id={id} className="flex items-baseline gap-2 text-[17px] font-semibold leading-6">
+          {title}
+          {count !== undefined && <span className="num text-[15px] font-medium text-muted-foreground">{count}</span>}
+        </h2>
+        {hint && <p className="text-[13px] leading-[18px] text-muted-foreground">{hint}</p>}
+      </div>
+      {link && (
+        <Link to={link.to} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-primary hover:underline">
+          {link.label} <ArrowRight className="size-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** Überfällige Rückrufe/Termine: ockerfarben markiert, über der Tagesagenda. */
+function Overdue({ items, now, noun, onOpen }: { items: Appointment[]; now: Date; noun: string; onOpen: OverviewViewProps['onOpen'] }) {
+  return (
+    <section aria-label={`Überfällige ${noun}`}>
+      <h3 className="mb-2 flex items-baseline gap-2 px-1">
+        <span className="text-[15px] font-semibold text-highlight-ink">Überfällig</span>
+        <span className="num ml-auto text-[13px] text-muted-foreground">{items.length}</span>
+      </h3>
+      <Card className="p-1.5 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--highlight)_30%,transparent)]">
+        <ul>
+          {items.map((a) => (
+            <li key={a.key}>
+              <button
+                type="button"
+                onClick={() => onOpen(a)}
+                className="grid w-full cursor-pointer grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] px-3 py-2.5 text-left outline-none transition-colors hover:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]"
+              >
+                <Badge variant="due" className="num justify-self-start">
+                  {daysBetween(a.at, now) < 7 ? formatDay(a.at) : `${daysBetween(a.at, now)} Tage`}
+                </Badge>
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={a.name} />
+                  <span className="min-w-0">
+                    <b className="block truncate font-medium">{a.name}</b>
+                    <small className="num block truncate text-[13px] leading-[18px] text-muted-foreground">
+                      {[a.tel, a.city, a.text].filter(Boolean).join(' · ') || 'keine Telefonnummer'}
+                    </small>
+                  </span>
+                </span>
+                <PhaseChip phase={a.phase} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
+  );
+}
+
+function ContactList({ items, now, empty, showWait }: { items: WaitingContact[]; now: Date; empty: string; showWait?: boolean }) {
+  if (!items.length) return <Card>{<EmptyState icon={<Inbox />} title={empty} illustration={false} />}</Card>;
+  return (
+    <Card className="p-1.5">
+      <ul>
+        {items.map((c) => {
+          const days = daysBetween(c.since, now);
+          return (
+            <li key={c.id}>
+              <Link
+                to={`/kontakte/${c.id}`}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] px-3 py-2.5 outline-none transition-colors hover:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={c.name} />
+                  <span className="min-w-0">
+                    <b className="block truncate font-medium">{c.name}</b>
+                    <small className="num block truncate text-[13px] leading-[18px] text-muted-foreground">
+                      {[c.tel, c.city].filter(Boolean).join(' · ') || 'keine Telefonnummer'}
+                    </small>
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  {showWait && !c.confirmed && <Badge variant="outline">unbestätigt</Badge>}
+                  {showWait ? (
+                    <Badge variant={days >= 3 ? 'due' : 'neutral'} className="num">
+                      {waitLabel(days)}
+                    </Badge>
+                  ) : (
+                    <span className="num text-[13px] text-muted-foreground">{waitLabel(days)}</span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}

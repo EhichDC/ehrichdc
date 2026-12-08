@@ -31,7 +31,7 @@ export function startOfDay(d: Date) {
 
 function groupByDay(items: Appointment[]) {
   const groups: { day: Date; items: Appointment[] }[] = [];
-  for (const a of items) {
+  for (const a of [...items].sort((x, y) => x.at.getTime() - y.at.getTime())) {
     const last = groups.at(-1);
     if (last && isSameDay(last.day, a.at)) last.items.push(a);
     else groups.push({ day: startOfDay(a.at), items: [a] });
