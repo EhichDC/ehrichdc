@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RING, phaseLabel } from '@/lib/phases';
 import {
-  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, Lock, MoreHorizontal, NotebookPen,
+  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, Lock, Maximize2, Minimize2, MoreHorizontal, NotebookPen,
   Pencil, Phone, Printer, Send, ShieldCheck, Trash2, Undo2, X,
 } from 'lucide-react';
 import {
@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, Kbd } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
+import { detailColumns, useDetailExpand } from './record-workspace';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -56,7 +57,7 @@ export function ContactDetail({ id, onClose, nav, className }: ContactDetailProp
   const { data: c, isLoading, isError } = useContact(id);
 
   return (
-    <aside aria-label="Kontakt" className={cn('flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
+    <aside aria-label="Kontakt" className={cn('@container flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
           <div className="p-6">
@@ -82,6 +83,8 @@ type DialogName = 'date' | 'noInterest' | 'edit' | 'refer' | 'moveback' | 'delet
 
 function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?: RecordNavProps }) {
   const access = useAccess()!;
+  const expand = useDetailExpand();
+  const cols = detailColumns(!!expand?.expanded);
   const { data: me } = useCurrentUser();
   const m = c.patientmeta;
   const name = m?.name?.trim() || 'Ohne Namen';
@@ -175,6 +178,13 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
         <div className="-mx-2 mb-2 flex min-h-8 items-center justify-between gap-2">
           {nav ? <RecordNav {...nav} /> : <span />}
           <div className="flex gap-1">
+        {expand && (
+          <Tooltip content={expand.expanded ? 'Verkleinern' : 'Groß anzeigen'} side="bottom">
+            <Button variant="ghost" size="icon-sm" aria-label={expand.expanded ? 'Verkleinern' : 'Groß anzeigen'} aria-pressed={expand.expanded} onClick={expand.toggle}>
+              {expand.expanded ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+          </Tooltip>
+        )}
         <Tooltip content={<>Kontaktdaten bearbeiten <Kbd className="ml-1">E</Kbd></>} side="bottom">
           <Button variant="ghost" size="icon-sm" aria-label="Kontaktdaten bearbeiten" onClick={() => setDialog('edit')}>
             <Pencil />
@@ -340,8 +350,8 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               </AlertDescription>
             </Alert>
           ) : (
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="w-full">
+          <Tabs value={tab} onValueChange={setTab} className={cols.root}>
+            <TabsList className={cn('w-full', cols.list)}>
               <TabsTrigger value="overview" className="flex-1">Überblick</TabsTrigger>
               <TabsTrigger value="questions" className="flex-1">Fragen</TabsTrigger>
               <TabsTrigger value="history" className="flex-1">
@@ -349,7 +359,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="mt-4 grid gap-3">
+            <TabsContent value="overview" forceMount={cols.forceMount} className={cn('mt-4 grid gap-3', cols.grid)}>
               <DatesSection c={c} onAdd={() => setDialog('date')} />
               {isStaff && <CallbackSection c={c} />}
               <TasksSection c={c} canDelete={access.isAdmin || access.isLab} />
@@ -385,11 +395,13 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               </Accordion>
             </TabsContent>
 
-            <TabsContent value="questions" className="mt-5">
+            <TabsContent value="questions" forceMount={cols.forceMount} className={cn('mt-5', cols.block)}>
+              <h3 className={cols.heading}>Fragen</h3>
               <Questions c={c} />
             </TabsContent>
 
-            <TabsContent value="history" className="mt-5 grid gap-5">
+            <TabsContent value="history" forceMount={cols.forceMount} className={cn('mt-5 grid gap-5', cols.grid)}>
+              <h3 className={cn(cols.heading, '-mb-2')}>Verlauf</h3>
               <Segmented
                 aria-label="Verlauf filtern"
                 className="justify-self-start"
@@ -458,6 +470,8 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
       >
         <p>Die E-Mail-Adresse wird danach auch für das Labor sichtbar.</p>
         <p>Bestätigen Sie nur, wenn {name} eingewilligt hat.</p>
+        {/* PatientWasApproved hebt Stufe 1 auf 2, außer in der Padento-Schleife; Mails sind dort auskommentiert */}
+        {!c.queued && c.phase < 2 && <p>Der Kontakt rückt dabei auf die Stufe „Kontaktaufnahme“.</p>}
       </ConfirmDialog>
     </>
   );

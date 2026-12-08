@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, ExternalLink, FileText, Loader2, Lock, MoreHorizontal,
+  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, ExternalLink, FileText, Loader2, Lock, Maximize2, Minimize2, MoreHorizontal,
   NotebookPen, Paperclip, Pencil, Phone, Printer, Trash2, Upload, X,
 } from 'lucide-react';
 import {
@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, Kbd } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
+import { detailColumns, useDetailExpand } from './record-workspace';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { FormField } from '@/components/ui/form-field';
@@ -48,7 +49,7 @@ export function DentistDetail({ id, onClose, nav, className }: { id: number; onC
   const { data: d, isLoading, isError } = useDentist(id);
 
   return (
-    <aside aria-label="Zahnarzt" className={cn('flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
+    <aside aria-label="Zahnarzt" className={cn('@container flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
           <div className="p-6">
@@ -72,6 +73,8 @@ type DialogName = 'date' | 'noInterest' | 'edit' | 'delete' | 'approve' | null;
 
 function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?: RecordNavProps }) {
   const access = useAccess()!;
+  const expand = useDetailExpand();
+  const cols = detailColumns(!!expand?.expanded);
   const { data: me } = useCurrentUser();
   const m = d.dentistmeta;
   const praxis = m.praxisname?.trim() || m.name?.trim() || 'Ohne Namen';
@@ -150,6 +153,13 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
         <div className="-mx-2 mb-2 flex min-h-8 items-center justify-between gap-2">
           {nav ? <RecordNav {...nav} /> : <span />}
           <div className="flex gap-1">
+            {expand && (
+              <Tooltip content={expand.expanded ? 'Verkleinern' : 'Groß anzeigen'} side="bottom">
+                <Button variant="ghost" size="icon-sm" aria-label={expand.expanded ? 'Verkleinern' : 'Groß anzeigen'} aria-pressed={expand.expanded} onClick={expand.toggle}>
+                  {expand.expanded ? <Minimize2 /> : <Maximize2 />}
+                </Button>
+              </Tooltip>
+            )}
             <Tooltip content={<>Praxisdaten bearbeiten <Kbd className="ml-1">E</Kbd></>} side="bottom">
               <Button variant="ghost" size="icon-sm" aria-label="Praxisdaten bearbeiten" onClick={() => setDialog('edit')}>
                 <Pencil />
@@ -300,8 +310,8 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
               </AlertDescription>
             </Alert>
           ) : (
-            <Tabs value={tab} onValueChange={setTab}>
-              <TabsList className="w-full">
+            <Tabs value={tab} onValueChange={setTab} className={cols.root}>
+              <TabsList className={cn('w-full', cols.list)}>
                 <TabsTrigger value="overview" className="flex-1">Überblick</TabsTrigger>
                 <TabsTrigger value="questions" className="flex-1">Fragen</TabsTrigger>
                 <TabsTrigger value="history" className="flex-1">
@@ -309,7 +319,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="mt-4 grid gap-3">
+              <TabsContent value="overview" forceMount={cols.forceMount} className={cn('mt-4 grid gap-3', cols.grid)}>
                 {showDates && <DatesSection c={d} kind="dentist" onAdd={() => setDialog('date')} />}
                 {showCallback && <CallbackSection c={d} kind="dentist" />}
                 <TasksSection c={d} kind="dentist" canDelete={access.isAdmin || access.isLab} />
@@ -317,11 +327,13 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
                 <PracticeFacts d={d} />
               </TabsContent>
 
-              <TabsContent value="questions" className="mt-5">
+              <TabsContent value="questions" forceMount={cols.forceMount} className={cn('mt-5', cols.block)}>
+                <h3 className={cols.heading}>Fragen</h3>
                 <Questions d={d} />
               </TabsContent>
 
-              <TabsContent value="history" className="mt-5 grid gap-5">
+              <TabsContent value="history" forceMount={cols.forceMount} className={cn('mt-5 grid gap-5', cols.grid)}>
+                <h3 className={cn(cols.heading, '-mb-2')}>Verlauf</h3>
                 <Segmented
                   aria-label="Verlauf filtern"
                   className="justify-self-start"
