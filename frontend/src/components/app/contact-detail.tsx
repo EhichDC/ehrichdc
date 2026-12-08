@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, ExternalLink, Lock, MoreHorizontal, NotebookPen,
+  Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, Lock, MoreHorizontal, NotebookPen,
   Pencil, Phone, Send, Trash2, Undo2, X,
 } from 'lucide-react';
 import {
@@ -147,12 +147,6 @@ function DetailBody({ c, onClose }: { c: Detail; onClose: () => void }) {
             <DropdownMenuItem onSelect={toggleArchive}>
               {c.archived ? <ArchiveRestore /> : <Archive />}
               {c.archived ? 'Aus dem Archiv holen' : 'Archivieren'}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <a href={`/app/kontakt/${c.id}`}>
-                <ExternalLink /> Im bisherigen CRM öffnen
-              </a>
             </DropdownMenuItem>
             {access.isAdmin && (
               <>

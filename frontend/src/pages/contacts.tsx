@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { ExternalLink, Loader2, MoreHorizontal, PanelRightOpen, Plus, Search, Trash2, X } from 'lucide-react';
+import { Loader2, MoreHorizontal, PanelRightOpen, Plus, Search, Trash2, X } from 'lucide-react';
 import { useAccess, useContacts, useLabOptions, usePhaseCounts } from '@/api/hooks';
 import type { Contact, ContactFilters, StatusFilter } from '@/api/types';
 import { ContactDetail } from '@/components/app/contact-detail';
@@ -244,33 +244,28 @@ export function ContactsPage() {
                 const v = `${s.id}.${s.dir}`;
                 update({ sort: v === DEFAULT_SORT ? null : v, seite: null });
               }}
-              rowActions={(c) => (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Aktionen für ${c.patientmeta?.name ?? 'Kontakt'}`}>
-                      <MoreHorizontal />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuItem onSelect={() => open(c.id)}>
-                      <PanelRightOpen /> Öffnen
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <a href={`/app/kontakt/${c.id}`}>
-                        <ExternalLink /> Im bisherigen CRM öffnen
-                      </a>
-                    </DropdownMenuItem>
-                    {access.isAdmin && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem destructive onSelect={() => setDeleting(c)}>
-                          <Trash2 /> Löschen …
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
+              rowActions={
+                access.isAdmin
+                  ? (c) => (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Aktionen für ${c.patientmeta?.name ?? 'Kontakt'}`}>
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem onSelect={() => open(c.id)}>
+                            <PanelRightOpen /> Öffnen
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem destructive onSelect={() => setDeleting(c)}>
+                            <Trash2 /> Löschen …
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )
+                  : undefined
+              }
             />
           )}
         </div>
