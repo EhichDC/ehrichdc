@@ -105,7 +105,7 @@ class DentistController extends Controller
             $lab->user_id = $user->id;
             $lab->slug = \Illuminate\Support\Str::slug($request['lab']['name'], '-');
             $lab->google_city = '';
-            $lab->directtoken = UUid::generate('4');
+            $lab->directtoken = (string) \Illuminate\Support\Str::uuid();
 
             $geo = getLocation($request['labmeta']['zip']);
             $lab->lat = $geo['latitude'];
