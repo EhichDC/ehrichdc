@@ -243,7 +243,21 @@ export function useTaskActions(contactId: number, kind: RecordKind = 'contact') 
   const update = useMutation({ mutationFn: (t: { id: number; title: string }) => send<Task>('PATCH', `${base}/${t.id}`, { title: t.title }), onSuccess: done });
   const toggle = useMutation({ mutationFn: (taskId: number) => post<Task>(`${base}/toggleComplete`, { task_id: taskId }), onSuccess: done });
   const remove = useMutation({ mutationFn: (taskId: number) => send<unknown>('DELETE', `${base}/${taskId}`), onSuccess: done });
-  return { create, update, toggle, remove };
+  // Der Server erwartet alle Aufgaben des Datensatzes in der neuen Reihenfolge (fehlt eine, bricht er ab)
+  const qc = useQueryClient();
+  const key = [kind === 'dentist' ? 'dentist' : 'contact', contactId];
+  const sort = useMutation({
+    mutationFn: (ids: number[]) => post<Task[]>(`${base}/sort`, { contact_id: contactId, ids }),
+    onMutate: async (ids) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<{ tasks: Task[] }>(key);
+      if (prev?.tasks) qc.setQueryData(key, { ...prev, tasks: prev.tasks.map((t) => ({ ...t, order: ids.indexOf(t.id) + 1 })) });
+      return { prev };
+    },
+    onError: (_e, _ids, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
+    onSettled: done,
+  });
+  return { create, update, toggle, remove, sort };
 }
 
 /* ---------- Rückruf (Mitarbeitertermin, Admin/Telefonservice) ---------- */

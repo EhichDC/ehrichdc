@@ -59,11 +59,13 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
   - Aufgaben anlegen, abhaken, umbenennen, löschen; lange Listen klappen ein.
   - Fragen (Ja/Nein/k.A. plus „Warum Zahnersatz?“), Notizen mit Löschen (Admin), Verlauf.
   - Bearbeitungssperre („X arbeitet gerade an diesem Kontakt“).
+  - Nachgezogen (08.12.): **Drucken** im Menü (wie `window.print()` im alten CRM) gibt ein eigenes Kontaktblatt aus: Logo, Stufe, Kontaktdaten, Labor, Termine und Rückruf, Fragen, Aufgaben zum Abhaken, Notizen, für das Team „Intern“. Auch Strg/⌘+P druckt nur das Blatt. Dasselbe als Praxisblatt bei Zahnärzten. **Aufgaben sortieren** per Ziehen oder Tastatur (`todo/sort` bzw. `tododentist/sort`), wie im alten CRM; Pfeiltasten am Griff blättern nicht mehr zum nächsten Datensatz.
 - **Labor-Ansicht:** Labore sehen nur ihre Kontakte, ohne Weiterleiten, Löschen und Rückruf.
 - **Bewusst weggelassen:** Diese Teile sind im alten Template auskommentiert, also schon heute nicht sichtbar:
   - Dokumente anfordern (`contact/sendReminder`)
   - Karte und PLZ-Vorschlag beim Weiterleiten (`distribution/lookup`)
   - Notiz-Timeline (`note-timeline/forContact`)
+- **Backend-Fund (Aufgaben):** Die Routen `api/todo*` und `api/tododentist*` liegen außerhalb jeder Anmeldeprüfung; die Controller haben keine Middleware. Anlegen, Ändern, Abhaken, Sortieren und Löschen von Aufgaben geht damit ohne Login (nur mit XSRF-Token, das jede öffentliche Seite ausgibt).
 - **Verschoben:** Der CSV-Export (`patients/export`) liegt im Bestand auf der Tools-Seite und kommt mit Schritt 6.
 
 ### 2 · Termine (M) ✓ erledigt

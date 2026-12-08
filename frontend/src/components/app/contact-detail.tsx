@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RING, phaseLabel } from '@/lib/phases';
 import {
   Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, Lock, MoreHorizontal, NotebookPen,
-  Pencil, Phone, Send, ShieldCheck, Trash2, Undo2, X,
+  Pencil, Phone, Printer, Send, ShieldCheck, Trash2, Undo2, X,
 } from 'lucide-react';
 import {
   releaseContactLock, useAccess, useChangePhase, useContact, useContactLock, useCurrentUser, useUpdateContact,
@@ -34,6 +34,7 @@ import { DeleteContactDialog } from './contact/delete-dialog';
 import { EditSheet } from './contact/edit-sheet';
 import { NotesSection, TimelineSection } from './contact/history';
 import { InternalSection, LabSection, PreferredTime } from './contact/info';
+import { ContactPrint } from './contact/print';
 import { MovebackDialog } from './contact/moveback-dialog';
 import { Questions } from './contact/questions';
 import { ReferDialog } from './contact/refer-dialog';
@@ -201,6 +202,10 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
             <DropdownMenuItem onSelect={toggleArchive}>
               {c.archived ? <ArchiveRestore /> : <Archive />}
               {c.archived ? 'Aus dem Archiv holen' : 'Archivieren'}
+            </DropdownMenuItem>
+            {/* nach dem Schließen des Menüs, sonst landet der Fokus-Rücksprung im Druckdialog */}
+            <DropdownMenuItem onSelect={() => setTimeout(() => window.print(), 50)}>
+              <Printer /> Drucken
             </DropdownMenuItem>
             {access.isAdmin && (
               <>
@@ -393,6 +398,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
         </div>
       </ScrollArea>
 
+      <ContactPrint c={c} isStaff={isStaff} canSeeEmail={canSeeEmail} />
       <DateDialog open={dialog === 'date'} onOpenChange={(o) => setDialog(o ? 'date' : null)} contactId={c.id} name={name} />
       <NoInterestDialog
         open={dialog === 'noInterest'}

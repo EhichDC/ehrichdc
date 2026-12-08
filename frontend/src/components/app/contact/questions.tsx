@@ -5,21 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { notify } from '@/components/ui/toaster';
-
-const QUESTIONS: { key: keyof PatientMeta; label: string }[] = [
-  { key: 'has_dentist', label: 'Hat bereits einen Zahnarzt' },
-  { key: 'has_fear', label: 'Hat Angst vor der Behandlung' },
-  { key: 'has_sdi', label: 'Hat eine Zahnzusatzversicherung' },
-  { key: 'is_satisfied', label: 'Ist zufrieden mit dem Zahnarzt' },
-  { key: 'has_financing', label: 'Interessiert an Finanzierung' },
-  { key: 'has_tacs', label: 'Hat einen Heil- und Kostenplan' },
-];
-
-const OPTIONS = [
-  { value: 'yes', label: 'Ja' },
-  { value: 'no', label: 'Nein' },
-  { value: 'ns', label: 'k.A.' },
-] as const;
+import { ANSWER_OPTIONS as OPTIONS, CONTACT_QUESTIONS as QUESTIONS } from '@/lib/questions';
 
 /** Fragen aus dem Erstgespräch. Jede Antwort speichert sofort. */
 export function Questions({ c }: { c: ContactDetail }) {

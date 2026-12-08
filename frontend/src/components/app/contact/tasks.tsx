@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { DragHandle, SortableList, type HandleProps } from '@/components/ui/sortable-list';
 import { notify } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { Section } from './section';
@@ -15,7 +16,7 @@ import { Section } from './section';
 const LIMIT = 5;
 
 export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: number; tasks: Task[] }; canDelete: boolean; kind?: RecordKind }) {
-  const { create, update, toggle, remove } = useTaskActions(c.id, kind);
+  const { create, update, toggle, remove, sort } = useTaskActions(c.id, kind);
   const [title, setTitle] = useState('');
   const [editing, setEditing] = useState<{ id: number; title: string } | null>(null);
   const tasks = [...c.tasks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -52,10 +53,21 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
     }
   }
 
+  // Eingeklappt ist nur ein Teil sichtbar: die verschobenen Aufgaben nehmen die Plätze der sichtbaren ein, der Rest bleibt stehen
+  function reorder(next: Task[]) {
+    const slots = shown.map((t) => openTasks.indexOf(t));
+    const all = [...openTasks];
+    slots.forEach((slot, i) => (all[slot] = next[i]));
+    sort.mutate(
+      [...all, ...doneTasks].map((t) => t.id),
+      { onError: () => notify.error('Reihenfolge nicht gespeichert', 'Bitte erneut versuchen.') },
+    );
+  }
+
   // Automatisch angelegte Aufgaben sind oft mehrzeilige Anleitungen: zwei Zeilen zeigen, Rest auf Wunsch
-  const row = (t: Task) =>
+  const row = (t: Task, handle?: HandleProps) =>
     editing?.id === t.id ? (
-      <li key={t.id}>
+      <div>
         <form onSubmit={saveEdit} className="flex items-center gap-2 py-1">
           <Input
             autoFocus
@@ -71,9 +83,9 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
             <X />
           </Button>
         </form>
-      </li>
+      </div>
     ) : (
-      <li key={t.id} className="group flex items-start gap-2.5 py-1.5">
+      <div className="group flex items-start gap-2.5 py-1.5">
         <span className="flex h-5 shrink-0 items-center">
           <Checkbox
             id={`task-${t.id}`}
@@ -104,6 +116,7 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
           )}
         </div>
         <div className="-my-1 flex opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          {handle && <DragHandle handle={handle} label={`„${t.title}“ verschieben`} className="size-7" />}
           <Button variant="ghost" size="icon-sm" aria-label={`„${t.title}“ bearbeiten`} onClick={() => setEditing({ id: t.id, title: t.title })}>
             <Pencil />
           </Button>
@@ -118,7 +131,7 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
             </Button>
           )}
         </div>
-      </li>
+      </div>
     );
 
   return (
@@ -129,7 +142,21 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
           {create.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
         </Button>
       </form>
-      <ul className="mt-2 grid">{shown.map(row)}</ul>
+      {shown.length > 1 ? (
+        <SortableList
+          label="Offene Aufgaben, sortierbar"
+          className="mt-2 grid"
+          items={shown}
+          onReorder={(_ids, next) => reorder(next)}
+          renderItem={(t, handle) => row(t, handle)}
+        />
+      ) : (
+        <ul className="mt-2 grid">
+          {shown.map((t) => (
+            <li key={t.id}>{row(t)}</li>
+          ))}
+        </ul>
+      )}
       {(hidden > 0 || (expanded && openTasks.length > LIMIT)) && (
         <Button variant="ghost" size="sm" className="-ml-2 mt-1 text-muted-foreground" onClick={() => setExpanded((x) => !x)}>
           {expanded ? 'Weniger anzeigen' : `${hidden} weitere anzeigen`}
@@ -144,7 +171,11 @@ export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: numb
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <ul className="grid">{doneTasks.map(row)}</ul>
+            <ul className="grid">
+              {doneTasks.map((t) => (
+                <li key={t.id}>{row(t)}</li>
+              ))}
+            </ul>
           </CollapsibleContent>
         </Collapsible>
       )}

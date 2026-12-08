@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, ExternalLink, FileText, Loader2, Lock, MoreHorizontal,
-  NotebookPen, Paperclip, Pencil, Phone, Trash2, Upload, X,
+  NotebookPen, Paperclip, Pencil, Phone, Printer, Trash2, Upload, X,
 } from 'lucide-react';
 import {
   releaseDentistLock, realBirthday, useAccess, useChangeDentistPhase, useCurrentUser, useDentist, useDentistListActions, useDentistLock,
@@ -31,12 +31,14 @@ import { formatDate, formatTime, parseDate } from '@/lib/format';
 import { useHotkeys } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { DENTIST_NO_INTEREST, DENTIST_PHASES, dentistPhaseLabel } from '@/lib/phases';
+import { ANSWER_OPTIONS as OPTIONS, DENTIST_QUESTIONS as QUESTIONS } from '@/lib/questions';
 import { useQueryClient } from '@tanstack/react-query';
 import { CallbackSection } from './contact/callback';
 import { DatesSection } from './contact/dates';
 import { NotesSection, TimelineSection } from './contact/history';
 import { Section } from './contact/section';
 import { TasksSection } from './contact/tasks';
+import { DentistPrint } from './contact/print';
 import { DateDialog } from './date-dialog';
 
 const STEPS = DENTIST_PHASES.slice(0, 6).map((label, i) => ({ id: i + 1, label }));
@@ -165,6 +167,9 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
                 <DropdownMenuItem onSelect={toggleArchive}>
                   {archived ? <ArchiveRestore /> : <Archive />}
                   {archived ? 'Aus dem Archiv holen' : 'Archivieren'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setTimeout(() => window.print(), 50)}>
+                  <Printer /> Drucken
                 </DropdownMenuItem>
                 {canDelete && (
                   <>
@@ -325,6 +330,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
         </div>
       </ScrollArea>
 
+      <DentistPrint d={d} isStaff={isStaff} canSeeEmail={canSeeEmail} showCallback={showCallback} showDocuments={isStaff || access.isLab} />
       {showDates && (
         <DateDialog
           open={dialog === 'date'}
@@ -480,20 +486,6 @@ function Documents({ d }: { d: Detail }) {
     </Section>
   );
 }
-
-const QUESTIONS: { key: keyof DentistMetaFull; label: string }[] = [
-  { key: 'has_dentist', label: 'Praxislabor vorhanden' },
-  { key: 'has_fear', label: 'Macht Auslandszahnersatz' },
-  { key: 'has_sdi', label: 'Ist eine Gemeinschaftspraxis' },
-  { key: 'is_satisfied', label: 'Praxis ist im MVZ' },
-  { key: 'has_financing', label: 'Mehr als 20 Kilometer entfernt' },
-  { key: 'has_tacs', label: 'Scanner vorhanden' },
-];
-const OPTIONS = [
-  { value: 'yes', label: 'Ja' },
-  { value: 'no', label: 'Nein' },
-  { value: 'ns', label: 'k.A.' },
-] as const;
 
 function Questions({ d }: { d: Detail }) {
   const update = useUpdateDentist(d);

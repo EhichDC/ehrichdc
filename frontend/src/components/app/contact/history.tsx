@@ -14,7 +14,7 @@ import { formatDate, formatTime, htmlToText, parseDate } from '@/lib/format';
 import { Section } from './section';
 
 /** Notizen: Labore zeigen den Namen der Kontaktperson statt des Kontonamens (wie im Bestand). */
-const author = (n: Note) => n.user?.lab?.[0]?.labmeta?.contact_person || n.user?.name || 'Unbekannt';
+export const noteAuthor = (n: Note) => n.user?.lab?.[0]?.labmeta?.contact_person || n.user?.name || 'Unbekannt';
 
 export function NotesSection({
   c,
@@ -71,11 +71,11 @@ export function NotesSection({
           const at = parseDate(n.created_at);
           return (
             <li key={n.id} className="group flex gap-2.5">
-              <Avatar name={author(n)} className="mt-0.5 size-7 text-[11px]" />
+              <Avatar name={noteAuthor(n)} className="mt-0.5 size-7 text-[11px]" />
               <div className="min-w-0 flex-1 rounded-[14px] rounded-tl-[4px] bg-accent/60 px-3.5 py-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="num text-[13px] leading-[18px] text-muted-foreground">
-                  <span className="font-medium text-foreground">{author(n)}</span>
+                  <span className="font-medium text-foreground">{noteAuthor(n)}</span>
                   {at && ` · ${formatDate(at)}, ${formatTime(at)}`}
                 </p>
                 {canDelete && (
@@ -114,7 +114,7 @@ export function NotesSection({
           }
         }}
       >
-        <p>Die Notiz von {confirm && author(confirm)} wird für alle entfernt.</p>
+        <p>Die Notiz von {confirm && noteAuthor(confirm)} wird für alle entfernt.</p>
       </ConfirmDialog>
     </Section>
   );

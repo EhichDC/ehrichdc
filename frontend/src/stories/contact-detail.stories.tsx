@@ -5,6 +5,7 @@ import type { ContactDetail as Detail, ContactLock, CurrentUser, LabListItem, Ti
 import { ContactDetail } from '@/components/app/contact-detail';
 import { DeleteContactDialog } from '@/components/app/contact/delete-dialog';
 import { MovebackDialog } from '@/components/app/contact/moveback-dialog';
+import { ContactPrint } from '@/components/app/contact/print';
 import { ReferDialog } from '@/components/app/contact/refer-dialog';
 import { TasksSection } from '@/components/app/contact/tasks';
 import { NewContactDialog } from '@/components/app/new-contact-dialog';
@@ -95,6 +96,16 @@ export const Admin: Story = { render: () => <Panel me={users.Admin!} c={detail()
 export const Unbestaetigt: Story = {
   name: 'Unbestätigt, Schleife, zurückgeleitet',
   render: () => <Panel me={users.Admin!} c={detail({ confirmed: 0, queued: 1, movedback: 1, dates: [] })} />,
+};
+
+/** Druckblatt am Bildschirm, so wie es auf A4 erscheint (im Browser über „Drucken“ im Menü). */
+export const Druckansicht: Story = {
+  render: () => (
+    <Seeded me={users.Admin!} c={detail()}>
+      <style>{'.print-sheet{display:block!important;width:210mm;min-height:297mm;margin:24px auto;padding:14mm 16mm;background:#fff;box-shadow:0 2px 24px rgba(0,0,0,.12)}'}</style>
+      <ContactPrint c={detail()} isStaff canSeeEmail />
+    </Seeded>
+  ),
 };
 
 export const Archiviert: Story = { render: () => <Panel me={users.Admin!} c={detail({ archived: 1, phase: 6 })} /> };
