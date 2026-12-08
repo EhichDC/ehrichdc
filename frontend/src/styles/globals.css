@@ -77,13 +77,13 @@
 @property --glass-a {
   syntax: "<number>";
   inherits: false;
-  initial-value: 0.42;
+  initial-value: 0.45;
 }
 
 /* Bereichsfarbe je Seite (data-area am <html>, gesetzt vom Seitenkopf) */
 :root {
   --area: var(--area-contacts);
-  --glow-strength: 26%;
+  --glow-strength: 30%;
   /* Feines Korn für Glasflächen: macht sie stofflich und verhindert Streifen in Verläufen unter starker Unschärfe.
      Graues Rauschen mit geringer Deckkraft, wirkt hell wie dunkel. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -130,6 +130,7 @@
       radial-gradient(1000px 560px at 8% -10%, color-mix(in oklab, var(--area) var(--glow-strength), transparent), transparent 70%),
       radial-gradient(820px 520px at 96% -6%, color-mix(in oklab, var(--area-dentists) calc(var(--glow-strength) * 0.7), transparent), transparent 70%),
       radial-gradient(900px 600px at 70% 112%, color-mix(in oklab, var(--area-labs) calc(var(--glow-strength) * 0.45), transparent), transparent 70%),
+      radial-gradient(900px 700px at 42% 58%, color-mix(in oklab, var(--area-stats) calc(var(--glow-strength) * 0.4), transparent), transparent 70%),
       linear-gradient(to bottom, var(--background-tint), var(--background) 420px),
       var(--background);
     background-attachment: fixed;
@@ -270,32 +271,35 @@
   }
 }
 
-/* Zweitaktion (Outline-Button): klares Glas ohne Verlauf. Die Fläche ist durchsichtig und nimmt die Farbe des
-   Untergrunds an; Form geben Lichtkante oben, eine kaum sichtbare Außenkante und getönte Schatten. Hover hebt an. */
+/* Zweitaktion (Outline-Button): Glas wie die Glasfelder, ohne Verlauf. Heller Innenrand und Glanzkante oben,
+   nur ein Hauch Schatten. Hover macht das Glas dichter und hebt einen Pixel an. */
 @utility glass-btn {
-  --glass-a: 0.42;
+  --glass-a: 0.45;
   --lift: 0px;
   background: rgb(255 255 255 / var(--glass-a));
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
   translate: 0 var(--lift);
   box-shadow:
     inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
     0 0 0 1px var(--plate-edge),
-    0 1px 2px rgb(var(--shadow-tint) / 0.06),
-    0 8px 18px -10px rgb(var(--shadow-tint) / 0.32);
+    0 8px 20px -16px rgb(var(--shadow-tint) / 0.3);
   &:hover {
     --glass-a: 0.85;
     --lift: -1px;
     box-shadow:
       inset 0 1px 0 var(--rim-hi),
+      inset 0 0 0 1px var(--glass-edge),
       0 0 0 1px var(--plate-edge),
-      0 2px 4px rgb(var(--shadow-tint) / 0.07),
-      0 14px 26px -12px rgb(var(--shadow-tint) / 0.38);
+      0 12px 24px -16px rgb(var(--shadow-tint) / 0.36);
   }
   &:active {
-    --glass-a: 0.3;
+    --glass-a: 0.32;
     --lift: 0px;
     box-shadow:
-      inset 0 1px 2px rgb(var(--shadow-tint) / 0.12),
+      inset 0 1px 2px rgb(var(--shadow-tint) / 0.1),
+      inset 0 0 0 1px var(--glass-edge),
       0 0 0 1px var(--plate-edge);
   }
   :where([data-theme="dark"]) & {
@@ -306,35 +310,64 @@
   }
 }
 
-/* Platte: halbdurchsichtige Fläche für Daten (Tabelle, Kennzahlen). Ohne Rand und ohne Unschärfe, denn darunter liegt
-   nur der ruhige Grund; Form geben Lichtkante oben und weiche, getönte Schatten. */
+/* Platte: Glas für Daten (Tabelle, Kennzahlen). Durchsichtig mit Unschärfe und Farbverstärkung, damit das Farblicht
+   des Grundes durchkommt. Glas statt weicher Kunststofffläche: heller, scharfer Innenrand und Glanzkante oben tragen
+   die Form, der Schatten ist nur ein großer, kaum sichtbarer Hauch. */
 @utility plate {
   background: var(--plate);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
   box-shadow:
     inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
     0 0 0 1px var(--plate-edge),
-    0 1px 2px rgb(var(--shadow-tint) / 0.05),
-    0 16px 36px -20px rgb(var(--shadow-tint) / 0.32);
+    0 24px 48px -32px rgb(var(--shadow-tint) / 0.22);
 }
 
-/* Glasfeld: Suche und Filter in Werkzeugleisten. Wie die Platte, nur kleiner und mit eigenem Schatten.
-   data-active: gesetzter Filter, leicht in Petrol getönt mit farbiger Kante statt Linie. */
-@utility glass-field {
-  background: var(--field-glass);
+/* Kennzahl-Kachel: Platte, die auf Zeiger und Auswahl reagiert. Hover macht das Glas dichter, die Auswahl
+   färbt die Kante in der Bereichsfarbe und lässt sie leicht leuchten. */
+@utility plate-tile {
+  background: var(--plate);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
   box-shadow:
     inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
     0 0 0 1px var(--plate-edge),
-    0 1px 2px rgb(var(--shadow-tint) / 0.05),
-    0 6px 16px -10px rgb(var(--shadow-tint) / 0.3);
+    0 18px 36px -28px rgb(var(--shadow-tint) / 0.2);
+  &:hover {
+    background: color-mix(in oklab, var(--plate-hi) 70%, var(--plate));
+  }
+  &[aria-selected="true"] {
+    background: var(--plate-hi);
+    box-shadow:
+      inset 0 1px 0 var(--rim-hi),
+      inset 0 0 0 1px color-mix(in oklab, var(--area) 45%, var(--glass-edge)),
+      0 0 0 1px color-mix(in oklab, var(--area) 20%, transparent),
+      0 16px 36px -22px color-mix(in oklab, var(--area) 55%, transparent);
+  }
+}
+
+/* Glasfeld: Suche und Filter in Werkzeugleisten. Gleiches Glas wie die Platte, kleiner.
+   data-active: gesetzter Filter, leicht in Petrol getönt mit farbigem Innenrand. */
+@utility glass-field {
+  background: var(--field-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
+    0 0 0 1px var(--plate-edge),
+    0 8px 20px -16px rgb(var(--shadow-tint) / 0.25);
   &:hover {
     background: var(--plate-hi);
   }
   &[data-active] {
-    background: color-mix(in oklab, var(--primary) 10%, var(--plate-hi));
+    background: color-mix(in oklab, var(--primary) 12%, var(--plate-hi));
     box-shadow:
       inset 0 1px 0 var(--rim-hi),
-      0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
-      0 6px 16px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+      inset 0 0 0 1px color-mix(in oklab, var(--primary) 45%, var(--glass-edge)),
+      0 8px 20px -14px color-mix(in oklab, var(--primary) 50%, transparent);
   }
 }
 

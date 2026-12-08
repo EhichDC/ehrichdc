@@ -157,9 +157,9 @@ export function DataTable<T>({
             className={cn(
               'relative mx-1.5 grid items-center gap-3 rounded-[10px] pl-2.5 pr-1.5 outline-none transition-[background-color,box-shadow] duration-150',
               interactive &&
-                'cursor-pointer hover:z-[1] hover:bg-[var(--plate-hi)] hover:shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.06),0_8px_18px_-10px_rgb(var(--shadow-tint)/0.3)] focus-visible:z-[1] focus-visible:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]',
+                'cursor-pointer hover:z-[1] hover:bg-[var(--plate-hi)] hover:shadow-[inset_0_0_0_1px_var(--glass-edge),0_1px_2px_rgb(var(--shadow-tint)/0.04),0_8px_18px_-14px_rgb(var(--shadow-tint)/0.25)] focus-visible:z-[1] focus-visible:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]',
               sel &&
-                'z-[1] bg-[var(--plate-hi)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--area)_40%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)] hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--area)_40%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)]',
+                'z-[1] bg-[var(--plate-hi)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--area)_40%,var(--glass-edge)),0_10px_24px_-16px_color-mix(in_oklab,var(--area)_55%,transparent)] hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--area)_40%,var(--glass-edge)),0_10px_24px_-16px_color-mix(in_oklab,var(--area)_55%,transparent)]',
             )}
           >
             {columns.map((c) => (
