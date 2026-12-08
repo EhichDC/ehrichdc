@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/api/hooks';
 import { accessFor, navFor, roleLabel } from '@/lib/access';
 import { logout } from '@/api/client';
 import { AppSidebar } from '@/components/app/app-sidebar';
+import { CommandPalette, useCommandPaletteHotkey } from '@/components/app/command-palette';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/toaster';
 import { ContactsPage } from '@/pages/contacts';
@@ -35,6 +36,8 @@ export function App() {
   const { data: me, isLoading } = useCurrentUser();
   const access = useMemo(() => (me ? accessFor(me) : null), [me]);
   const nav = useMemo(() => (access ? navFor(access) : []), [access]);
+  const [palette, setPalette] = useState(false);
+  useCommandPaletteHotkey(setPalette);
 
   // Abgelaufene Session (401/419 aus der API) -> zurück zum Login
   useEffect(() => {
@@ -76,7 +79,7 @@ export function App() {
     <BrowserRouter basename="/neu">
       <TooltipProvider delayDuration={300}>
         <div className="flex h-full">
-          <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} />
+          <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} onSearch={() => setPalette(true)} />
           <Routes>
             {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
             {has('dentists') && <Route path="/zahnaerzte/:id?" element={<DentistsPage />} />}
@@ -106,6 +109,7 @@ export function App() {
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
         </div>
+        <CommandPalette open={palette} onOpenChange={setPalette} nav={nav} access={access} onLogout={signOut} />
         <Toaster />
       </TooltipProvider>
     </BrowserRouter>

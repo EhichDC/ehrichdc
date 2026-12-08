@@ -27,9 +27,10 @@ function body(f: ContactFilters, page: number, perPage: number, sort?: ContactsQ
   };
 }
 
-export function useContacts(q: ContactsQuery) {
+export function useContacts(q: ContactsQuery, enabled = true) {
   return useQuery({
     queryKey: ['contacts', q],
+    enabled,
     // Laravel-Paginator liest die Seite aus ?page=
     queryFn: () => post<ContactsResponse>(`/api/allcontacts?page=${q.page}`, body(q, q.page, q.perPage, q.sort)),
     placeholderData: keepPreviousData,

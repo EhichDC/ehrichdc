@@ -4,7 +4,7 @@ import {
   ArrowUpRight, BookOpen, CalendarCheck, CalendarClock, CalendarDays, ChartColumn, ChartSpline, Clapperboard,
   ClipboardCheck, Download, FileText, FlaskConical, Globe, Handshake, History, LayoutDashboard, Link2, ListTodo, LogOut,
   Mail, MailOpen, Map, MapPinned, Moon, PanelLeftClose, PanelLeftOpen, Phone, ScrollText, Settings, Settings2,
-  Stethoscope, Store, Sun, UserCog, Users, UsersRound, Wrench, type LucideIcon,
+  Search, Stethoscope, Store, Sun, UserCog, Users, UsersRound, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -12,7 +12,7 @@ import { useTheme } from '@/lib/theme';
 import { Logo } from '@/components/edc/logo';
 import { NAV_GROUP_LABEL, type NavGroup, type NavId, type NavItem } from '@/lib/access';
 
-const ICON: Record<NavId, LucideIcon> = {
+export const NAV_ICON: Record<NavId, LucideIcon> = {
   overview: LayoutDashboard, contacts: Users, dates: CalendarDays, dentists: Stethoscope, dentistDates: CalendarClock,
   labs: FlaskConical, stats: ChartColumn, dentistStats: ChartSpline, labProfile: Store, labPublic: Globe,
   labSettings: Settings2, labUsers: UsersRound, users: UserCog, mails: Mail, settings: Settings, logs: History, zip: MapPinned,
@@ -23,13 +23,14 @@ const ICON: Record<NavId, LucideIcon> = {
 
 const GROUPS: NavGroup[] = ['arbeit', 'auswertung', 'labor', 'verwaltung', 'hilfe'];
 const STORE_KEY = 'edc-nav-collapsed';
+const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg+';
 
 const row =
   'group/item flex h-9 items-center gap-3 rounded-md px-2.5 text-[13.5px] font-[450] text-white/78 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 [&>svg:first-child]:size-[18px] [&>svg:first-child]:shrink-0';
 const active = 'bg-white/16 text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,.18)]';
 
 function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
-  const Icon = ICON[item.id];
+  const Icon = NAV_ICON[item.id];
   const leaves = !item.to;
   const hint = item.newTab ? 'öffnet in neuem Tab' : 'im bisherigen CRM';
   const body = (
@@ -66,12 +67,15 @@ export function AppSidebar({
   userName,
   userContext,
   onLogout,
+  onSearch,
   defaultCollapsed,
 }: {
   items: NavItem[];
   userName: string;
   userContext: string;
   onLogout: () => void;
+  /** Öffnet die Befehlspalette (⌘K). */
+  onSearch?: () => void;
   /** Startzustand erzwingen (Storybook); sonst gespeicherte Wahl bzw. Fensterbreite. */
   defaultCollapsed?: boolean;
 }) {
@@ -97,6 +101,29 @@ export function AppSidebar({
       <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
         <Logo className="h-8 w-11 bg-white" position={collapsed ? 'center' : 'left'} />
       </div>
+
+      {onSearch && (
+        <div className={cn('shrink-0 px-3 pb-1', collapsed && 'flex justify-center')}>
+          {collapsed ? (
+            <Tooltip content={`Suchen · ${MOD}K`} side="right">
+              <button type="button" onClick={onSearch} className={iconBtn}>
+                <Search strokeWidth={1.75} />
+                <span className="sr-only">Suchen</span>
+              </button>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={onSearch}
+              className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-full bg-white/10 pl-3 pr-1.5 text-[13.5px] text-white/70 shadow-[inset_0_0_0_1px_rgba(255,255,255,.12)] outline-none transition-colors hover:bg-white/14 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <Search className="size-4" strokeWidth={1.75} />
+              <span className="flex-1 text-left">Suchen</span>
+              <kbd className="rounded-full bg-white/12 px-2 py-0.5 font-sans text-[11px] font-medium text-white/70">{MOD}K</kbd>
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-color:rgba(255,255,255,.25)_transparent] [scrollbar-width:thin]">
         {GROUPS.map((g) => {

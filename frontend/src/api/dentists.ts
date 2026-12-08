@@ -53,9 +53,10 @@ const body = (f: DentistFilters, page: number, perPage: number, sort?: { name: s
 });
 
 /** Zahnärzte-Liste (`POST /api/alldentists`). Der Server begrenzt Labore auf das eigene Labor. */
-export function useDentists(f: DentistFilters & { page: number; perPage: number; sort: { name: string; dir: 'asc' | 'desc' } }) {
+export function useDentists(f: DentistFilters & { page: number; perPage: number; sort: { name: string; dir: 'asc' | 'desc' } }, enabled = true) {
   return useQuery({
     queryKey: ['dentists', f],
+    enabled,
     queryFn: () => post<DentistList>('/api/alldentists', body(f, f.page, f.perPage, f.sort)),
     placeholderData: keepPreviousData,
   });

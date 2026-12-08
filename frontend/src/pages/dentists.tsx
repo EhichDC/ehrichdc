@@ -84,7 +84,7 @@ export function DentistsPage() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inField = e.target instanceof HTMLElement && (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable);
-      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !inField)) {
+      if (e.key === '/' && !inField) {
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -202,7 +202,7 @@ export function DentistsPage() {
                 type="search"
                 className="w-[340px]"
                 icon={<Search />}
-                end={<><Kbd>⌘</Kbd><Kbd>K</Kbd></>}
+                end={<Kbd>/</Kbd>}
                 placeholder="Praxis, Name, Ort oder Telefon"
                 aria-label="Zahnärzte durchsuchen"
                 value={search}

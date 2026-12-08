@@ -65,9 +65,10 @@ export const LAB_SORT: Record<string, string> = {
 export const count = (c: Count | undefined) => c?.[0]?.aggregate ?? 0;
 
 /** Laborliste für Admin und Mitarbeiter (`GET /api/labs`, Parameter wie das alte Vue-Formular). */
-export function useLabs(f: LabListFilters) {
+export function useLabs(f: LabListFilters, enabled = true) {
   return useQuery({
     queryKey: ['labs', f],
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: () => {
       const p = new URLSearchParams({

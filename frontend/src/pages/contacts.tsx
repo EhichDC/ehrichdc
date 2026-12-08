@@ -90,11 +90,11 @@ export function ContactsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  // ⌘K oder / fokussiert die Suche
+  // / fokussiert die Listensuche (⌘K öffnet die globale Palette)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inField = e.target instanceof HTMLElement && (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable);
-      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !inField)) {
+      if (e.key === '/' && !inField) {
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -146,6 +146,13 @@ export function ContactsPage() {
   const layout = useDefaultLayout({ id: 'kontakte-detail', panelIds: selectedId && wide ? ['liste', 'detail'] : ['liste'] });
 
   const [creating, setCreating] = useState(false);
+  // „Neuer Kontakt“ aus der Befehlspalette
+  useEffect(() => {
+    if (params.get('neu') !== '1') return;
+    if (canCreate) setCreating(true);
+    update({ neu: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
   const anyFilter = status !== 'reset' || lab !== 'reset' || queued !== 'reset' || documents !== 'reset';
@@ -177,7 +184,7 @@ export function ContactsPage() {
                 type="search"
                 className="w-[340px]"
                 icon={<Search />}
-                end={<><Kbd>⌘</Kbd><Kbd>K</Kbd></>}
+                end={<Kbd>/</Kbd>}
                 placeholder="Name, Ort oder Telefon suchen"
                 aria-label="Kontakte durchsuchen"
                 value={search}
