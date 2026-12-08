@@ -18,10 +18,42 @@ class UserController extends Controller
     public function index()
     {
         if (Auth::user()->hasRole('admin')) {
-            return User::with('labs')->with('roles')->get();
+            // Nur Name und ID der Labore: die Relationen laden sonst Einstellungen und Zeitfenster mit.
+            return User::with([
+                'roles',
+                'labs' => fn ($q) => $q->without(['settings', 'timeframes'])->select('labs.id', 'labs.name'),
+                'lab'  => fn ($q) => $q->without(['settings', 'timeframes'])->select('id', 'user_id', 'name'),
+            ])->get();
         }
 
         return response()->json(['status' => '403', 'message' => 'you are not allowed to do that']);
+    }
+
+    /**
+     * Neuer Zugang mit genau einer Rolle (nur Admin). Labore samt Inhaber entstehen weiter über
+     * die Labor-Registrierung, weitere Laborzugänge über die Laborbenutzer.
+     */
+    public function store(Request $request)
+    {
+        if (!Auth::user()->hasRole('admin')) {
+            return response()->json(['status' => '403', 'message' => 'you are not allowed to do that']);
+        }
+
+        $this->validate($request, [
+            'name'     => 'required|max:255',
+            'email'    => 'required|email|max:255|unique:users,email',
+            'password' => 'required|min:8',
+            'role'     => 'required|exists:roles,id',
+        ]);
+
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'password' => bcrypt($request->password),
+        ]);
+        $user->roles()->attach($request->role);
+
+        return $user->load('roles');
     }
 
     public function view($id)

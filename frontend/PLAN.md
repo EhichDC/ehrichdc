@@ -125,12 +125,14 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 
 ### 6 · Admin (M)
 
-- **Nutzer:**
-  - Liste und Suche
-  - Bearbeiten, Rolle setzen, Passwort setzen
-  - Aktivieren und Deaktivieren
-  - Labor zuordnen, neuer Nutzer
-  - Löschen mit Bestätigung
+- **Nutzer** ✓ erledigt (`/nutzer/:id?`)
+  - Liste mit Suche, Filter Rolle und Status, Sortierung, 50 je Seite; Panel mit Zugang, Stammdaten, Rolle, Laboren, Passwort, Löschen
+  - Backend: `users/all` lädt jetzt auch das eigene Labor (`lab`) und nur ID und Name der Labore. Neues `POST api/users` (nur Admin) legt Nutzer mit einer Rolle an; das alte „Neuer Nutzer“ schickte an `/register` und konnte nie funktionieren
+  - Befund: `user/{id}/role/{role}` ersetzt alle Rollen (`sync`). Bei mehreren Rollen startet die Auswahl leer und warnt
+  - Befund: Der Status sperrt die Anmeldung nur bei der Rolle `user`; bei Labor-Zugängen zählt `allowlogin` (im Labor)
+  - Befund: Ein gelöschter Nutzer nimmt per FK-Cascade Labore, Termine, Mitarbeitertermine und Zahnärzte mit. Löschen nur ohne eigenes Labor und nicht für sich selbst
+  - Befund: `allocatelab` prüft keine Rolle; eine Zuordnung lässt sich nicht wieder entfernen
+  - Passwortfelder erst auf Klick, sonst bieten Passwort-Manager das eigene Passwort an
 - **E-Mail-Vorlagen:** Editor mit Testmail an sich selbst (`settings/email`, `send/test-mail`)
 - **Einstellungen und Patienten-Eigenschaften** (`settings/all`, `settings/property/*`)
 - **Logs** (`api/logs`)

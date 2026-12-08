@@ -208,6 +208,7 @@ Route::group(['prefix' => 'api', 'namespace' => 'API'], function () {
 
     // User
     Route::get('users/all', 'UserController@index')->name('api.all.users');
+    Route::post('users', 'UserController@store')->name('api.new.user');
     Route::get('user/{id}', 'UserController@view')->name('api.single.user');
     Route::post('user/{id}', 'UserController@update')->name('api.single.user');
     Route::delete('user/{id}/delete', 'UserController@delete')->name('api.single.user');

@@ -37,3 +37,4 @@ export function useAccess() {
   return useMemo(() => (me ? accessFor(me) : null), [me]);
 }
 export * from './lab-users';
+export * from './users';

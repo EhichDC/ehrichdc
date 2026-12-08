@@ -22,6 +22,7 @@ import { LabDetailPage } from '@/pages/lab-detail';
 import { LabSettingsPage } from '@/pages/lab-settings';
 import { LabUsersPage } from '@/pages/lab-users';
 import { DentistsPage } from '@/pages/dentists';
+import { UsersPage } from '@/pages/users';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -94,6 +95,7 @@ export function App() {
             {has('labProfile') && <Route path="/profil" element={<LabDetailPage mode="self" />} />}
             {has('labSettings') && <Route path="/termin-einstellungen" element={<LabSettingsPage />} />}
             {has('labUsers') && <Route path="/laborbenutzer" element={<LabUsersPage />} />}
+            {has('users') && <Route path="/nutzer/:id?" element={<UsersPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
