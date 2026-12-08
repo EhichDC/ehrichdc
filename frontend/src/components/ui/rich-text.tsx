@@ -93,7 +93,7 @@ export function RichText({
   return (
     <div
       className={cn(
-        'frost overflow-hidden rounded-[12px] focus-within:shadow-[0_0_0_1.5px_var(--primary),0_0_0_5px_color-mix(in_oklab,var(--primary)_14%,transparent)]',
+        'well overflow-hidden rounded-[12px] focus-within:shadow-[0_0_0_1.5px_var(--primary),0_0_0_5px_color-mix(in_oklab,var(--primary)_14%,transparent)]',
         invalid && 'shadow-[0_0_0_1px_var(--destructive)]',
         className,
       )}

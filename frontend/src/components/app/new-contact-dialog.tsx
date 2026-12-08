@@ -97,7 +97,7 @@ export function NewContactDialog({
               </Select>
             </FormField>
             <FormField label="Name" required error={show('name')}>
-              <Input value={f.name} onChange={set('name')} placeholder="Vorname Nachname" autoComplete="off" />
+              <Input value={f.name} onChange={set('name')} placeholder="Vorname Nachname" autoComplete="off" autoFocus />
             </FormField>
           </div>
           <div className="grid grid-cols-[112px_1fr] gap-3">

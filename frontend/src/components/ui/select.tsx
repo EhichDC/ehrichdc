@@ -36,9 +36,9 @@ export function SelectTrigger({
       aria-invalid={field['aria-invalid']}
       aria-describedby={field['aria-describedby']}
       className={cn(
-        look === 'glass' ? 'glass-field rounded-full' : 'frost rounded-md',
+        look === 'glass' ? 'glass-field rounded-full' : 'well rounded-md',
         'flex h-9 w-full cursor-pointer items-center justify-between gap-2 px-3 text-sm outline-none transition-[box-shadow,background-color]',
-        'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)]',
+        'focus-visible:shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_55%,transparent),0_0_0_4px_color-mix(in_oklab,var(--ring)_14%,transparent)] data-[state=open]:shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_55%,transparent),0_0_0_4px_color-mix(in_oklab,var(--ring)_14%,transparent)]',
         'disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span]:truncate',
         className,
       )}
