@@ -5,7 +5,7 @@ import { DsgvoNote } from '@/components/edc/dsgvo-note';
 import { NextStep } from '@/components/edc/next-step';
 import { PhaseChip } from '@/components/edc/phase-chip';
 
-const meta = { title: 'Status/Badges' } satisfies Meta;
+const meta = { title: 'Bausteine/Badges' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

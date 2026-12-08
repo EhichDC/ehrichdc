@@ -6,7 +6,7 @@ import { PhaseRing } from '@/components/edc/phase-ring';
 import type { PhaseId } from '@/lib/phases';
 import { counts } from './fixtures';
 
-const meta = { title: 'Zahnfarbring/Phasen' } satisfies Meta;
+const meta = { title: 'EDC/Zahnfarbring' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

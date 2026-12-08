@@ -39,6 +39,16 @@ const preview: Preview = {
     layout: 'fullscreen',
     controls: { expanded: true },
     backgrounds: { disable: true },
+    options: {
+      storySort: { order: ['Brand', 'Bausteine', 'EDC', 'Muster', 'Seiten'] },
+    },
+    viewport: {
+      options: {
+        laptop: { name: 'Laptop 1280', styles: { width: '1280px', height: '800px' } },
+        desktop: { name: 'Desktop 1440', styles: { width: '1440px', height: '900px' } },
+        wide: { name: 'Breit 1920', styles: { width: '1920px', height: '1080px' } },
+      },
+    },
   },
 };
 export default preview;

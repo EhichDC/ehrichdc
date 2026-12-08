@@ -86,7 +86,7 @@ function Demo({ loading, empty }: { loading?: boolean; empty?: boolean }) {
   );
 }
 
-const meta = { title: 'Daten/Tabelle', component: Demo } satisfies Meta<typeof Demo>;
+const meta = { title: 'Bausteine/Tabelle', component: Demo } satisfies Meta<typeof Demo>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

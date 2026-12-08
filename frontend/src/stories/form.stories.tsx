@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { PhaseSwatch } from '@/components/edc/phase-chip';
 import { RING } from '@/lib/phases';
 
-const meta = { title: 'Bedienelemente/Formular' } satisfies Meta;
+const meta = { title: 'Bausteine/Formular' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

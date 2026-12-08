@@ -17,7 +17,7 @@ function SidebarDemo({ rolle, eingeklappt }: { rolle: keyof typeof users; eingek
 }
 
 const meta = {
-  title: 'App/Seitenleiste',
+  title: 'Muster/Seitenleiste',
   component: SidebarDemo,
   parameters: { bare: true, route: '/kontakte' },
   argTypes: { rolle: { control: 'select', options: Object.keys(users) } },

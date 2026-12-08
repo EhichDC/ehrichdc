@@ -48,7 +48,7 @@ const upcoming = [
   appt(0, at(4, 11, 0), null),
 ];
 
-const meta = { title: 'Termine/Agenda', parameters: { layout: 'fullscreen' } } satisfies Meta;
+const meta = { title: 'Seiten/Termine', parameters: { layout: 'fullscreen' } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

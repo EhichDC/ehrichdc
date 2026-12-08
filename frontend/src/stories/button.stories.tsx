@@ -3,7 +3,7 @@ import { CalendarPlus, Loader2, MoreHorizontal, NotebookPen, Phone, Trash2 } fro
 import { Button, Kbd } from '@/components/ui/button';
 
 const meta = {
-  title: 'Bedienelemente/Button',
+  title: 'Bausteine/Button',
   component: Button,
   args: { children: 'Termin eintragen', variant: 'default', size: 'md' },
   argTypes: {

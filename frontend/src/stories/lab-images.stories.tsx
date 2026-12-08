@@ -18,7 +18,7 @@ function Seeded({ data, children }: { data: { bilder: LabImage[]; zert: LabImage
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
 }
 
-const meta = { title: 'Labore/Bilder und Zertifikate', parameters: { layout: 'padded' } } satisfies Meta;
+const meta = { title: 'Seiten/Labor-Detail/Bilder und Zertifikate', parameters: { layout: 'padded' } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

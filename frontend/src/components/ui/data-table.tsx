@@ -66,7 +66,7 @@ export function DataTable<T>({
       <div
         role="row"
         style={grid}
-        className="sticky top-0 z-[5] grid h-[42px] items-center gap-3 rounded-t-[22px] border-b border-border/80 bg-[color-mix(in_oklab,var(--card)_72%,transparent)] pl-5 pr-3 text-xs font-medium text-muted-foreground backdrop-blur-xl"
+        className="sticky top-0 z-[5] grid h-[42px] items-center gap-3 rounded-t-[21px] border-b border-border/80 bg-[color-mix(in_oklab,var(--card)_72%,transparent)] pl-5 pr-3 text-xs font-medium text-muted-foreground backdrop-blur-xl"
       >
         {columns.map((c) => {
           const active = sort?.id === c.id;
@@ -136,7 +136,7 @@ export function DataTable<T>({
             }
             style={{ ...grid, height: rowHeight }}
             className={cn(
-              'grid items-center gap-3 pl-5 pr-3 outline-none transition-colors last:rounded-b-[22px]',
+              'grid items-center gap-3 pl-5 pr-3 outline-none transition-colors last:rounded-b-[21px]',
               i > 0 && 'border-t border-border/80',
               interactive && 'cursor-pointer hover:bg-primary/4 focus-visible:bg-primary/6',
               sel && 'bg-primary/9 hover:bg-primary/9',

@@ -8,8 +8,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Pill nur für die Hauptaktion: so liest sie sich wie der Button auf rainerehrich.de und hebt sich von allem anderen ab
         default:
-          'bg-gradient-to-b from-primary-hi to-primary text-primary-foreground shadow-[var(--shadow-primary),inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_80%,#000_10%)] hover:brightness-106 hover:-translate-y-px active:translate-y-0 [&_kbd]:bg-white/20 [&_kbd]:text-current [&_kbd]:shadow-[inset_0_0_0_1px_rgba(255,255,255,.2)]',
+          'cta rounded-full font-semibold text-primary-foreground hover:brightness-110 hover:-translate-y-px active:translate-y-0 [&_kbd]:bg-white/20 [&_kbd]:text-current [&_kbd]:shadow-[inset_0_0_0_1px_rgba(255,255,255,.2)]',
         outline: 'frost text-foreground hover:bg-[var(--surface-glass-hi)]',
         ghost: 'text-muted-foreground hover:bg-primary/8 hover:text-foreground',
         destructive:
@@ -18,7 +19,7 @@ export const buttonVariants = cva(
       size: {
         sm: 'h-8 px-3 text-[13px]',
         md: 'h-9 px-4',
-        lg: 'h-10 px-5',
+        lg: 'h-11 px-6 text-[15px]',
         icon: 'size-9',
         'icon-sm': 'size-8',
       },

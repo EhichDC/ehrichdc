@@ -18,7 +18,7 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="min-w-0">
-        <h1 className="text-[26px] font-[650] leading-8 tracking-[-0.02em]">{title}</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[34px] tracking-[-0.01em]">{title}</h1>
         {description && (
           <p className="num mt-0.5 text-muted-foreground" aria-live="polite">
             {description}

@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { notify } from '@/components/ui/toaster';
 
-const meta = { title: 'Rückmeldung/Dialoge und Meldungen' } satisfies Meta;
+const meta = { title: 'Muster/Dialoge und Meldungen' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

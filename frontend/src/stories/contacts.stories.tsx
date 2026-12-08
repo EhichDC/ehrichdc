@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ContactsTable } from '@/components/app/contacts-table';
 import { contacts } from './fixtures';
 
-const meta = { title: 'Kontakte/Tabelle', parameters: { layout: 'fullscreen' } } satisfies Meta;
+const meta = { title: 'Seiten/Kontakte/Tabelle', parameters: { layout: 'fullscreen' } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

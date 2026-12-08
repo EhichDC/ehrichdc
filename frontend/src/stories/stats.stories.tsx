@@ -8,7 +8,7 @@ const months = ['Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
   counts: [12 + i * 3, 9 + (i % 3) * 4, 6 + i, 3 + (i % 2) * 2, 1 + (i % 3), 5 + (i % 4)],
 }));
 
-const meta = { title: 'Auswertung/Statistik', parameters: { layout: 'fullscreen' } } satisfies Meta;
+const meta = { title: 'Seiten/Statistik', parameters: { layout: 'fullscreen' } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

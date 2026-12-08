@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const meta = { title: 'Bedienelemente/Auswahl und Felder' } satisfies Meta;
+const meta = { title: 'Bausteine/Auswahl und Felder' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

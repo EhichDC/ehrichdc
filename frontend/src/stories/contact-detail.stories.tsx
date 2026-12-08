@@ -78,7 +78,7 @@ function Seeded({ me, c, lock = null, children }: { me: CurrentUser; c: Detail; 
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
 }
 
-const meta = { title: 'Kontakte/Detail', parameters: { layout: 'fullscreen', bare: true } } satisfies Meta;
+const meta = { title: 'Seiten/Kontakte/Detail', parameters: { layout: 'fullscreen', bare: true } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

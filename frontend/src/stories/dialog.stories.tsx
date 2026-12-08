@@ -4,7 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const meta = { title: 'Bedienelemente/Dialog' } satisfies Meta;
+const meta = { title: 'Bausteine/Dialog' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
