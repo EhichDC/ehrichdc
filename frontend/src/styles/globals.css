@@ -4,8 +4,6 @@
 @import "./tokens.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-/* Systemeinstellung „Transparenz reduzieren“: Glas wird deckend */
-@custom-variant opaque (@media (prefers-reduced-transparency: reduce));
 
 /* Tokens -> Tailwind-Utilities (bg-primary, text-muted-foreground, shadow-card, rounded-lg …) */
 @theme inline {
@@ -66,6 +64,23 @@
   --shadow-solid: var(--shadow-solid);
   --shadow-cta: var(--shadow-cta);
   --shadow-lift: var(--shadow-lift);
+}
+
+/* Registriert, damit Glanz und Glasdichte der Buttons weich überblenden statt zu springen */
+@property --sheen {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.26;
+}
+@property --glass-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+@property --glass-b {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.14;
 }
 
 /* Bereichsfarbe je Seite (data-area am <html>, gesetzt vom Seitenkopf) */
@@ -138,8 +153,7 @@
 
 /* Schwebende Ebenen (Popover, Menüs, Dialoge, ⌘K, Toasts): Glas mit Unschärfe, feinem Korn und einem Rand mit
    Verlauf (oben Licht, unten Schatten), gezeichnet von ::before. Die Ebene muss positioniert sein (fixed, absolute
-   oder relative). Den Schatten (shadow-float) setzt sie selbst. Ohne backdrop-filter oder bei „Transparenz
-   reduzieren“ deckend. */
+   oder relative). Den Schatten (shadow-float) setzt sie selbst. Ohne backdrop-filter fast deckend. */
 @utility glass {
   background: var(--grain), var(--surface-glass);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
@@ -160,11 +174,6 @@
   }
   @supports not (backdrop-filter: blur(1px)) {
     background: var(--surface-glass-hi);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--card);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -189,11 +198,6 @@
       linear-gradient(#000 0 0);
     pointer-events: none;
   }
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--card);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* Angedockte Leisten (Tabellenkopf, Speichern-Leisten): Unschärfe nach Josh Comeau. Die Glasfläche reicht
@@ -215,13 +219,6 @@
     mask-image: linear-gradient(to bottom, #000 calc(100% - var(--dock-reach)), transparent 0);
     pointer-events: none;
   }
-  @media (prefers-reduced-transparency: reduce) {
-    &::before {
-      background: var(--card);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
 }
 @utility glass-dock-bottom {
   --dock-reach: 56px;
@@ -237,13 +234,6 @@
     backdrop-filter: blur(20px) saturate(1.7);
     mask-image: linear-gradient(to top, #000 calc(100% - var(--dock-reach)), transparent 0);
     pointer-events: none;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    &::before {
-      background: var(--card);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
 }
 
@@ -265,51 +255,77 @@
     var(--shadow-cta),
     inset 0 0 0 1px rgb(255 255 255 / 0.12);
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+  translate: 0 var(--lift, 0px);
   &:hover {
     --sheen: 0.36;
+    --lift: -1px;
   }
   &:active {
     --sheen: 0.14;
+    --lift: 0px;
   }
 }
 
-/* Zweitaktion (Outline-Button): Glas ohne Unschärfe. Buttons liegen auf Karten oder ruhigem Grund, dort gibt es
-   nichts zu verwischen; der Glaseindruck kommt aus Verlauf, Lichtkante oben, dunklerer Kante unten und Schatten. */
+/* Zweitaktion (Outline-Button): klares Glas. Die Fläche ist weitgehend durchsichtig und nimmt die Farbe des
+   Untergrunds an (Karte, getönter Drawer, Farblicht). Form geben ihr eine Haarlinie, eine Lichtkante oben, ein
+   innerer Glanzring und geschichtete, leicht petrol-getönte Schatten. Hover hebt sie einen Pixel an. */
 @utility glass-btn {
-  --glass-a: 0.72;
-  --glass-b: 0.42;
+  --glass-a: 0.5;
+  --glass-b: 0.14;
+  --lift: 0px;
   background: linear-gradient(to bottom, rgb(255 255 255 / var(--glass-a)), rgb(255 255 255 / var(--glass-b)));
+  translate: 0 var(--lift);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 -1px 0 rgb(16 32 40 / 0.05),
-    0 0 0 1px rgb(16 32 40 / 0.1),
-    0 1px 2px rgb(16 32 40 / 0.06),
-    0 4px 12px -4px rgb(16 32 40 / 0.12);
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(16 40 50 / 0.04),
+    0 0 0 1px rgb(16 40 50 / 0.085),
+    0 1px 1px rgb(16 40 50 / 0.04),
+    0 2px 5px -1px rgb(16 40 50 / 0.06),
+    0 10px 18px -10px rgb(22 78 96 / 0.26);
   &:hover {
-    --glass-a: 0.95;
-    --glass-b: 0.7;
+    --glass-a: 0.78;
+    --glass-b: 0.34;
+    --lift: -1px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      inset 0 -1px 0 rgb(16 40 50 / 0.04),
+      0 0 0 1px rgb(16 40 50 / 0.1),
+      0 1px 1px rgb(16 40 50 / 0.04),
+      0 4px 8px -2px rgb(16 40 50 / 0.08),
+      0 14px 24px -12px rgb(22 78 96 / 0.34);
   }
   &:active {
-    --glass-a: 0.6;
-    --glass-b: 0.5;
-    box-shadow: inset 0 1px 2px rgb(16 32 40 / 0.08), 0 0 0 1px rgb(16 32 40 / 0.12);
+    --glass-a: 0.4;
+    --glass-b: 0.24;
+    --lift: 0px;
+    box-shadow:
+      inset 0 1px 2px rgb(16 40 50 / 0.08),
+      0 0 0 1px rgb(16 40 50 / 0.1),
+      0 1px 1px rgb(16 40 50 / 0.04);
   }
   :where([data-theme="dark"]) & {
-    --glass-a: 0.1;
-    --glass-b: 0.04;
+    --glass-a: 0.09;
+    --glass-b: 0.02;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
       inset 0 -1px 0 rgb(0 0 0 / 0.25),
-      0 0 0 1px rgb(255 255 255 / 0.09),
-      0 1px 2px rgb(0 0 0 / 0.4),
-      0 6px 14px -6px rgb(0 0 0 / 0.5);
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.35),
+      0 10px 20px -10px rgb(0 0 0 / 0.6);
   }
   :where([data-theme="dark"]) &:hover {
-    --glass-a: 0.15;
-    --glass-b: 0.07;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--card);
+    --glass-a: 0.14;
+    --glass-b: 0.05;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
+      0 0 0 1px rgb(255 255 255 / 0.11),
+      0 2px 4px rgb(0 0 0 / 0.35),
+      0 14px 26px -12px rgb(0 0 0 / 0.7);
   }
 }
 
