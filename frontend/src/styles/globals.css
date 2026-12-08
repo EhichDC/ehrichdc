@@ -72,23 +72,18 @@
 @property --sheen {
   syntax: "<number>";
   inherits: false;
-  initial-value: 0.26;
+  initial-value: 0;
 }
 @property --glass-a {
   syntax: "<number>";
   inherits: false;
-  initial-value: 0.5;
-}
-@property --glass-b {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0.14;
+  initial-value: 0.42;
 }
 
 /* Bereichsfarbe je Seite (data-area am <html>, gesetzt vom Seitenkopf) */
 :root {
   --area: var(--area-contacts);
-  --glow-strength: 17%;
+  --glow-strength: 26%;
   /* Feines Korn für Glasflächen: macht sie stofflich und verhindert Streifen in Verläufen unter starker Unschärfe.
      Graues Rauschen mit geringer Deckkraft, wirkt hell wie dunkel. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -246,88 +241,100 @@
   box-shadow: var(--shadow-card);
 }
 
-/* Hauptaktion: Petrol wie poliertes Glas. Glanzschicht oben (heller, zur Mitte auslaufend), feine helle
-   Innenkante, dunklere Unterkante und farbiger Schatten. Hover hebt den Glanz an. */
+/* Hauptaktion: klare Petrol-Fläche ohne Verlauf. Glanz kommt aus der Lichtkante oben und dem hellen Innenring,
+   Tiefe aus dem getönten Schatten. Hover hellt leicht auf (--sheen) und hebt einen Pixel an. */
 @utility cta {
-  --sheen: 0.26;
-  background:
-    linear-gradient(to bottom, rgb(255 255 255 / var(--sheen)), rgb(255 255 255 / 0.04) 48%, transparent 52%),
-    linear-gradient(to bottom, var(--cta-from), var(--cta-to));
+  --sheen: 0;
+  background: color-mix(in oklab, var(--cta-from), white calc(var(--sheen) * 100%));
   box-shadow:
-    var(--shadow-cta),
-    inset 0 0 0 1px rgb(255 255 255 / 0.12);
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 1px 2px rgb(var(--shadow-tint) / 0.25),
+    0 10px 22px -12px color-mix(in oklab, var(--cta-from) 80%, transparent);
   translate: 0 var(--lift, 0px);
   &:hover {
-    --sheen: 0.36;
+    --sheen: 0.08;
     --lift: -1px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 2px 4px rgb(var(--shadow-tint) / 0.22),
+      0 14px 26px -12px color-mix(in oklab, var(--cta-from) 85%, transparent);
   }
   &:active {
-    --sheen: 0.14;
+    --sheen: 0;
     --lift: 0px;
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.18),
+      0 1px 2px rgb(var(--shadow-tint) / 0.2);
   }
 }
 
-/* Zweitaktion (Outline-Button): klares Glas. Die Fläche ist weitgehend durchsichtig und nimmt die Farbe des
-   Untergrunds an (Karte, getönter Drawer, Farblicht). Form geben ihr eine Haarlinie, eine Lichtkante oben, ein
-   innerer Glanzring und geschichtete, leicht petrol-getönte Schatten. Hover hebt sie einen Pixel an. */
+/* Zweitaktion (Outline-Button): klares Glas ohne Verlauf. Die Fläche ist durchsichtig und nimmt die Farbe des
+   Untergrunds an; Form geben Lichtkante oben, eine kaum sichtbare Außenkante und getönte Schatten. Hover hebt an. */
 @utility glass-btn {
-  --glass-a: 0.5;
-  --glass-b: 0.14;
+  --glass-a: 0.42;
   --lift: 0px;
-  background: linear-gradient(to bottom, rgb(255 255 255 / var(--glass-a)), rgb(255 255 255 / var(--glass-b)));
+  background: rgb(255 255 255 / var(--glass-a));
   translate: 0 var(--lift);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 0 1px rgb(255 255 255 / 0.4),
-    inset 0 -1px 0 rgb(16 40 50 / 0.04),
-    0 0 0 1px rgb(16 40 50 / 0.085),
-    0 1px 1px rgb(16 40 50 / 0.04),
-    0 2px 5px -1px rgb(16 40 50 / 0.06),
-    0 10px 18px -10px rgb(22 78 96 / 0.26);
+    inset 0 1px 0 var(--rim-hi),
+    0 0 0 1px var(--plate-edge),
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 8px 18px -10px rgb(var(--shadow-tint) / 0.32);
   &:hover {
-    --glass-a: 0.78;
-    --glass-b: 0.34;
+    --glass-a: 0.85;
     --lift: -1px;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 1),
-      inset 0 0 0 1px rgb(255 255 255 / 0.5),
-      inset 0 -1px 0 rgb(16 40 50 / 0.04),
-      0 0 0 1px rgb(16 40 50 / 0.1),
-      0 1px 1px rgb(16 40 50 / 0.04),
-      0 4px 8px -2px rgb(16 40 50 / 0.08),
-      0 14px 24px -12px rgb(22 78 96 / 0.34);
+      inset 0 1px 0 var(--rim-hi),
+      0 0 0 1px var(--plate-edge),
+      0 2px 4px rgb(var(--shadow-tint) / 0.07),
+      0 14px 26px -12px rgb(var(--shadow-tint) / 0.38);
   }
   &:active {
-    --glass-a: 0.4;
-    --glass-b: 0.24;
+    --glass-a: 0.3;
     --lift: 0px;
     box-shadow:
-      inset 0 1px 2px rgb(16 40 50 / 0.08),
-      0 0 0 1px rgb(16 40 50 / 0.1),
-      0 1px 1px rgb(16 40 50 / 0.04);
+      inset 0 1px 2px rgb(var(--shadow-tint) / 0.12),
+      0 0 0 1px var(--plate-edge);
   }
   :where([data-theme="dark"]) & {
-    --glass-a: 0.09;
-    --glass-b: 0.02;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      inset 0 0 0 1px rgb(255 255 255 / 0.04),
-      inset 0 -1px 0 rgb(0 0 0 / 0.25),
-      0 0 0 1px rgb(255 255 255 / 0.08),
-      0 1px 2px rgb(0 0 0 / 0.35),
-      0 10px 20px -10px rgb(0 0 0 / 0.6);
+    --glass-a: 0.06;
   }
   :where([data-theme="dark"]) &:hover {
-    --glass-a: 0.14;
-    --glass-b: 0.05;
+    --glass-a: 0.11;
+  }
+}
+
+/* Platte: halbdurchsichtige Fläche für Daten (Tabelle, Kennzahlen). Ohne Rand und ohne Unschärfe, denn darunter liegt
+   nur der ruhige Grund; Form geben Lichtkante oben und weiche, getönte Schatten. */
+@utility plate {
+  background: var(--plate);
+  box-shadow:
+    inset 0 1px 0 var(--rim-hi),
+    0 0 0 1px var(--plate-edge),
+    0 1px 2px rgb(var(--shadow-tint) / 0.05),
+    0 16px 36px -20px rgb(var(--shadow-tint) / 0.32);
+}
+
+/* Glasfeld: Suche und Filter in Werkzeugleisten. Wie die Platte, nur kleiner und mit eigenem Schatten.
+   data-active: gesetzter Filter, leicht in Petrol getönt mit farbiger Kante statt Linie. */
+@utility glass-field {
+  background: var(--field-glass);
+  box-shadow:
+    inset 0 1px 0 var(--rim-hi),
+    0 0 0 1px var(--plate-edge),
+    0 1px 2px rgb(var(--shadow-tint) / 0.05),
+    0 6px 16px -10px rgb(var(--shadow-tint) / 0.3);
+  &:hover {
+    background: var(--plate-hi);
+  }
+  &[data-active] {
+    background: color-mix(in oklab, var(--primary) 10%, var(--plate-hi));
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      inset 0 0 0 1px rgb(255 255 255 / 0.06),
-      inset 0 -1px 0 rgb(0 0 0 / 0.25),
-      0 0 0 1px rgb(255 255 255 / 0.11),
-      0 2px 4px rgb(0 0 0 / 0.35),
-      0 14px 26px -12px rgb(0 0 0 / 0.7);
+      inset 0 1px 0 var(--rim-hi),
+      0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
+      0 6px 16px -10px color-mix(in oklab, var(--primary) 55%, transparent);
   }
 }
 
@@ -337,16 +344,14 @@
   box-shadow: inset 0 1px 2px rgba(16, 32, 40, 0.05), 0 1px 1px rgba(16, 32, 40, 0.03), 0 0 0 1px var(--control-line);
 }
 
-/* Bereichs-Kachel im Seitenkopf: Verlauf in der Bereichsfarbe, Lichtkante, farbiger Schatten */
+/* Bereichs-Kachel im Seitenkopf: klare Bereichsfarbe, Lichtkante, farbiger Schatten */
 @utility area-tile {
-  background:
-    radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, white 34%, transparent), transparent 60%),
-    linear-gradient(145deg, color-mix(in oklab, var(--area) 78%, white), var(--area) 55%, color-mix(in oklab, var(--area) 80%, black));
+  background: var(--area);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
-    0 8px 20px -8px color-mix(in oklab, var(--area) 70%, transparent),
-    0 2px 4px -1px color-mix(in oklab, var(--area) 40%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 22px -10px color-mix(in oklab, var(--area) 70%, transparent),
+    0 2px 4px -1px color-mix(in oklab, var(--area) 35%, transparent);
 }
 
 /* Avatar: eigener Farbton je Name (--h), weicher Verlauf, Lichtkante */

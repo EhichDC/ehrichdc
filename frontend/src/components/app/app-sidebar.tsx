@@ -27,11 +27,11 @@ const STORE_KEY = 'edc-nav-collapsed';
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg+';
 
 const row =
-  'group/item flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-foreground/75 outline-none transition-[color,background-color,box-shadow] hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg:first-child]:size-4 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted-foreground';
+  'group/item flex h-8 items-center gap-2.5 rounded-[10px] px-2 text-sm text-foreground/75 outline-none transition-[color,background-color,box-shadow] hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg:first-child]:size-4 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted-foreground';
 // Aktiv über aria-current (setzt NavLink selbst): className bleibt ein String. Eine className-Funktion würde der
 // Tooltip-Slot (asChild) beim Zusammenführen zu Text machen, die Zeile verlöre im eingeklappten Zustand alle Klassen.
 const active =
-  'aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[var(--shadow-xs),0_0_0_1px_var(--surface-edge)] aria-[current=page]:[&>svg:first-child]:text-[var(--area)]';
+  'aria-[current=page]:bg-[var(--plate-hi)] aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[inset_0_1px_0_var(--rim-hi),0_1px_2px_rgb(var(--shadow-tint)/0.06),0_6px_14px_-8px_rgb(var(--shadow-tint)/0.32)] aria-[current=page]:[&>svg:first-child]:text-[var(--area)]';
 
 function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const Icon = NAV_ICON[item.id];
@@ -98,7 +98,8 @@ export function AppSidebar({
     <nav
       aria-label="Hauptnavigation"
       className={cn(
-        'relative z-10 flex shrink-0 flex-col bg-[var(--surface-glass)] text-foreground shadow-[1px_0_0_var(--surface-edge),12px_0_32px_-20px_rgba(16,32,40,0.25)] transition-[width] duration-200',
+        // Schwebende Glasplatte mit Abstand zum Fensterrand, ohne Kante zum Inhalt
+        'glass relative z-10 m-2 mr-0 flex shrink-0 flex-col rounded-[18px] text-foreground shadow-float transition-[width] duration-200',
         collapsed ? 'w-[64px]' : 'w-[240px]',
       )}
     >
@@ -119,7 +120,7 @@ export function AppSidebar({
             <button
               type="button"
               onClick={onSearch}
-              className="frost flex h-8 w-full cursor-pointer items-center gap-2 rounded-md pl-2.5 pr-1.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="glass-field flex h-8 w-full cursor-pointer items-center gap-2 rounded-[10px] pl-2.5 pr-1.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Search className="size-4" strokeWidth={1.75} />
               <span className="flex-1 text-left">Suchen</span>
@@ -136,7 +137,7 @@ export function AppSidebar({
           return (
             <div key={g} className="mt-3 first:mt-1">
               {collapsed ? (
-                <div className="mx-auto my-2 h-px w-6 bg-border first:hidden" aria-hidden />
+                <div className="h-2 first:hidden" aria-hidden />
               ) : (
                 <div className="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">{NAV_GROUP_LABEL[g]}</div>
               )}
@@ -153,12 +154,12 @@ export function AppSidebar({
       </div>
 
       {!collapsed && (
-        <div className="shrink-0 border-t border-border px-4 pt-3">
+        <div className="shrink-0 px-4 pt-3">
           <div className="truncate text-sm font-medium">{userName}</div>
           <div className="truncate text-xs text-muted-foreground">{userContext}</div>
         </div>
       )}
-      <div className={cn('flex shrink-0 gap-1 px-3 pb-3', collapsed ? 'flex-col items-center border-t border-border pt-3' : 'pt-1.5')}>
+      <div className={cn('flex shrink-0 gap-1 px-3 pb-3', collapsed ? 'flex-col items-center pt-3' : 'pt-1.5')}>
         <Tooltip content={theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} side={collapsed ? 'right' : 'top'}>
           <button type="button" onClick={toggle} className={iconBtn}>
             {theme === 'dark' ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}

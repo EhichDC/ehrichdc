@@ -27,6 +27,8 @@ export function Combobox({
   disabled,
   id,
   className,
+  look = 'field',
+  active,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedby,
 }: {
@@ -43,6 +45,9 @@ export function Combobox({
   className?: string;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
+  /** "glass": Glasfeld für Werkzeugleisten */
+  look?: 'field' | 'glass';
+  active?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const selected = options.find((o) => o.value === value);
@@ -57,8 +62,10 @@ export function Combobox({
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedby}
           disabled={disabled}
+          data-active={active || undefined}
           className={cn(
-            'frost flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-left text-sm outline-none transition-shadow disabled:opacity-60',
+            look === 'glass' ? 'glass-field rounded-full' : 'frost rounded-md',
+            'flex h-9 w-full cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm outline-none transition-[box-shadow,background-color] disabled:opacity-60',
             'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)]',
             'aria-invalid:shadow-[0_0_0_1px_var(--destructive),0_0_0_5px_color-mix(in_oklab,var(--destructive)_12%,transparent)]',
             className,

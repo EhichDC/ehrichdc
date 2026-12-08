@@ -31,6 +31,12 @@ export interface PhaseRingProps<T extends number = number> {
 
 const fmt = new Intl.NumberFormat('de-DE');
 
+// Platte (halbdurchsichtig, ohne Rand) und angehoben; aktiv: weiß mit Schein in der Bereichsfarbe
+const REST = 'bg-[var(--plate)] shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge),0_1px_2px_rgb(var(--shadow-tint)/0.05),0_14px_30px_-18px_rgb(var(--shadow-tint)/0.32)]';
+const LIFT = 'hover:-translate-y-px hover:bg-[var(--plate-hi)] hover:shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge),0_2px_4px_rgb(var(--shadow-tint)/0.06),0_18px_34px_-16px_rgb(var(--shadow-tint)/0.4)]';
+const ON =
+  'bg-[var(--plate-hi)] shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_color-mix(in_oklab,var(--area)_45%,transparent),0_12px_28px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)] hover:shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_color-mix(in_oklab,var(--area)_45%,transparent),0_12px_28px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)]';
+
 /**
  * Der Zahnfarbring als Filter: fünf Reiter von hell nach Petrol, "Kein Interesse" abgesetzt.
  * Ein zweiter Klick auf den aktiven Reiter hebt den Filter auf.
@@ -48,9 +54,8 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
         aria-selected={on}
         onClick={() => onChange(on ? null : id)}
         className={cn(
-          'flex min-w-0 cursor-pointer flex-col justify-between rounded-xl bg-card px-3.5 text-left shadow-[var(--shadow-card)] outline-none transition-[box-shadow,background-color,transform] hover:-translate-y-px hover:shadow-[var(--shadow-lift)]',
-          'hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50',
-          on && 'bg-[color-mix(in_oklab,var(--area)_8%,var(--card))] shadow-[0_0_0_1.5px_var(--area),0_8px_20px_-10px_color-mix(in_oklab,var(--area)_60%,transparent)] hover:bg-[color-mix(in_oklab,var(--area)_8%,var(--card))] hover:shadow-[0_0_0_1.5px_var(--area),0_8px_20px_-10px_color-mix(in_oklab,var(--area)_60%,transparent)]',
+          'flex min-w-0 cursor-pointer flex-col justify-between rounded-xl px-3.5 text-left outline-none transition-[box-shadow,background-color,translate] duration-150 focus-visible:ring-2 focus-visible:ring-ring/50',
+          on ? ON : cn(REST, LIFT),
           compact ? 'h-[60px] py-2' : 'h-[76px] py-2.5',
           extra,
         )}

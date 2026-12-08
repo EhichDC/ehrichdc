@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 
 /** Kompakter Filter in der Werkzeugleiste. Die erste Option ist „kein Filter“; weicht der Wert ab, wird er hervorgehoben. */
 export function FilterSelect<V extends string>({
@@ -16,7 +15,7 @@ export function FilterSelect<V extends string>({
   const active = value !== options[0]!.value;
   return (
     <Select value={value} onValueChange={(v) => onChange(v as V)}>
-      <SelectTrigger aria-label={label} className={cn('h-8 w-auto gap-1.5 text-[13px]', active && 'shadow-[0_0_0_1.5px_var(--primary)]')}>
+      <SelectTrigger look="glass" active={active} aria-label={label} className="h-8 w-auto gap-1.5 text-[13px]">
         <span className="text-muted-foreground">{label}:</span>
         <SelectValue />
       </SelectTrigger>

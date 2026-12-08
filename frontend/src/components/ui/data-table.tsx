@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Card } from './card';
 import { Skeleton } from './skeleton';
 
 export interface Column<T> {
@@ -73,7 +72,9 @@ export function DataTable<T>({
   }, []);
 
   return (
-    <Card role="table" aria-label={label} aria-busy={loading} aria-rowcount={rows.length + 1} className={cn('relative', className)}>
+    // Platte statt Karte: halbdurchsichtig, ohne Rand und ohne Linien zwischen den Zeilen. Zeilen trennt der Abstand;
+    // die Zeile unter dem Zeiger und die ausgewählte heben sich weiß mit Schatten heraus.
+    <div role="table" aria-label={label} aria-busy={loading} aria-rowcount={rows.length + 1} className={cn('plate relative rounded-card pb-1.5', className)}>
       <div ref={sentinel} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px" />
       {/* -top-7: Chrome heftet unterhalb des Innenabstands des Scrollbereichs an; die Seiten haben oben pt-7.
           So dockt der Kopf bündig am oberen Rand an statt 28px tiefer mit durchscrollenden Zeilen darüber. */}
@@ -82,8 +83,8 @@ export function DataTable<T>({
         style={grid}
         data-stuck={stuck || undefined}
         className={cn(
-          'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow,background-color] duration-150',
-          stuck && 'glass-dock-top rounded-none bg-transparent shadow-[0_8px_16px_-12px_rgba(16,32,40,0.25)]',
+          'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow] duration-150',
+          stuck && 'glass-dock-top rounded-none shadow-[0_10px_20px_-14px_rgb(var(--shadow-tint)/0.35)]',
         )}
       >
         {columns.map((c) => {
@@ -122,7 +123,7 @@ export function DataTable<T>({
 
       {showSkeleton &&
         Array.from({ length: 8 }, (_, i) => (
-          <div key={i} style={{ ...grid, height: rowHeight }} className="grid items-center gap-3 border-t border-foreground/[0.05] pl-4 pr-3 first-of-type:border-t-0" aria-hidden>
+          <div key={i} style={{ ...grid, height: rowHeight }} className="mx-1.5 grid items-center gap-3 pl-2.5 pr-1.5" aria-hidden>
             {columns.map((c, j) => (
               <Skeleton key={c.id} className={cn('h-3.5', j === 0 ? 'w-3/4' : 'w-1/2')} />
             ))}
@@ -154,10 +155,11 @@ export function DataTable<T>({
             }
             style={{ ...grid, height: rowHeight }}
             className={cn(
-              'grid items-center gap-3 pl-4 pr-3 outline-none transition-colors last:rounded-b-[inherit]',
-              i > 0 && 'border-t border-foreground/[0.05]',
-              interactive && 'cursor-pointer hover:bg-[color-mix(in_oklab,var(--area)_5%,var(--card))] focus-visible:bg-[color-mix(in_oklab,var(--area)_7%,var(--card))]',
-              sel && 'bg-[color-mix(in_oklab,var(--area)_10%,var(--card))] shadow-[inset_3px_0_0_var(--area)] hover:bg-[color-mix(in_oklab,var(--area)_10%,var(--card))]',
+              'relative mx-1.5 grid items-center gap-3 rounded-[10px] pl-2.5 pr-1.5 outline-none transition-[background-color,box-shadow] duration-150',
+              interactive &&
+                'cursor-pointer hover:z-[1] hover:bg-[var(--plate-hi)] hover:shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.06),0_8px_18px_-10px_rgb(var(--shadow-tint)/0.3)] focus-visible:z-[1] focus-visible:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]',
+              sel &&
+                'z-[1] bg-[var(--plate-hi)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--area)_40%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)] hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--area)_40%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--area)_60%,transparent)]',
             )}
           >
             {columns.map((c) => (
@@ -175,6 +177,6 @@ export function DataTable<T>({
       })}
 
       {!loading && rows.length === 0 && (empty ?? <div className="px-5 py-12 text-center text-muted-foreground">Keine Einträge.</div>)}
-    </Card>
+    </div>
   );
 }

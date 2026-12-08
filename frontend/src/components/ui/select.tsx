@@ -21,7 +21,14 @@ export function Select({ id, 'aria-invalid': invalid, 'aria-describedby': descri
 export const SelectValue = SelectPrimitive.Value;
 export const SelectGroup = SelectPrimitive.Group;
 
-export function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
+/** look="glass": Glasfeld für Werkzeugleisten (Filter, Pro Seite), rund; active hebt den gesetzten Filter hervor. */
+export function SelectTrigger({
+  className,
+  children,
+  look = 'field',
+  active,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Trigger> & { look?: 'field' | 'glass'; active?: boolean }) {
   const field = React.useContext(FieldContext);
   return (
     <SelectPrimitive.Trigger
@@ -29,11 +36,13 @@ export function SelectTrigger({ className, children, ...props }: React.Component
       aria-invalid={field['aria-invalid']}
       aria-describedby={field['aria-describedby']}
       className={cn(
-        'frost flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-sm outline-none transition-shadow',
+        look === 'glass' ? 'glass-field rounded-full' : 'frost rounded-md',
+        'flex h-9 w-full cursor-pointer items-center justify-between gap-2 px-3 text-sm outline-none transition-[box-shadow,background-color]',
         'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)]',
         'disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span]:truncate',
         className,
       )}
+      data-active={active || undefined}
       {...props}
     >
       {children}
