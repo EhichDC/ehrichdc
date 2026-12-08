@@ -213,6 +213,34 @@
   box-shadow: var(--shadow-card);
 }
 
+/* Erfolgs-Schimmer über dem Stufenbalken: ein Lichtstreifen läuft einmal durch, die Segmente leuchten kurz auf */
+@utility phase-shine {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 4px 0 auto;
+    height: 12px;
+    pointer-events: none;
+    border-radius: 999px;
+    background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, white 85%, var(--area)) 50%, transparent 80%);
+    mix-blend-mode: soft-light;
+    animation: phase-sweep 1.2s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  & .phase-seg {
+    animation: phase-glow 1.4s ease-out both;
+  }
+}
+@keyframes phase-sweep {
+  from { transform: translateX(-60%); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translateX(60%); opacity: 0; }
+}
+@keyframes phase-glow {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent); }
+  35% { box-shadow: 0 0 12px 1px color-mix(in oklab, var(--primary) 55%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent); }
+}
+
 @utility num {
   font-variant-numeric: tabular-nums;
 }

@@ -1,4 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { PhaseProgress } from '@/components/edc/phase-progress';
+import { Button } from '@/components/ui/button';
+import { notify } from '@/components/ui/toaster';
+import { DENTIST_PHASES } from '@/lib/phases';
 import { Illustration, type IllustrationName } from '@/components/edc/illustrations';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -48,3 +53,28 @@ export const Leerzustaende: Story = {
     </div>
   ),
 };
+
+const STEPS = DENTIST_PHASES.slice(0, 6).map((label, i) => ({ id: i + 1, label }));
+
+function Moment() {
+  const [phase, setPhase] = useState(5);
+  const [celebrate, setCelebrate] = useState(0);
+  const reach = () => {
+    setPhase(6);
+    setCelebrate((n) => n + 1);
+    notify.celebrate('Praxis Dr. Albers ist jetzt A-Kunde', 'Stufe 6 von 6 erreicht.');
+  };
+  return (
+    <Card className="grid max-w-[480px] gap-5 p-6">
+      <PhaseProgress phase={phase} steps={STEPS} labelOf={(p) => DENTIST_PHASES[p - 1] ?? ''} celebrate={celebrate} onSelect={(p) => (p === 6 ? reach() : setPhase(p))} />
+      <div className="flex gap-2">
+        <Button onClick={reach}>A-Kunde erreichen</Button>
+        <Button variant="outline" onClick={() => setPhase(5)}>
+          Zurück auf B-Kunde
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+export const Erfolgsmoment: Story = { render: () => <Moment /> };

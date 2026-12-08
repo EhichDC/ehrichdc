@@ -84,6 +84,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
   const canSeeEmail = confirmed || isStaff;
 
   const changePhase = useChangeDentistPhase(d.id);
+  const [celebrate, setCelebrate] = useState(0);
   const update = useUpdateDentist(d);
   const { remove } = useDentistListActions();
   const [dialog, setDialog] = useState<DialogName>(null);
@@ -114,7 +115,17 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
 
   const fail = () => notify.error('Nicht gespeichert', 'Bitte erneut versuchen.');
   const selectPhase = (p: number) =>
-    p !== d.phase && changePhase.mutate(p, { onSuccess: () => notify.success('Stufe geändert', dentistPhaseLabel(p)), onError: fail });
+    p !== d.phase &&
+    changePhase.mutate(p, {
+      onSuccess: () => {
+        // Letzte Stufe: kleiner Erfolgsmoment statt der üblichen Bestätigung
+        if (p === STEPS[STEPS.length - 1]!.id) {
+          setCelebrate((n) => n + 1);
+          notify.celebrate(`${praxis} ist jetzt ${dentistPhaseLabel(p)}`, `Stufe ${STEPS.length} von ${STEPS.length} erreicht.`);
+        } else notify.success('Stufe geändert', dentistPhaseLabel(p));
+      },
+      onError: fail,
+    });
 
   function toggleArchive() {
     const to = archived ? 0 : 1;
@@ -238,6 +249,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
                 steps={STEPS}
                 labelOf={dentistPhaseLabel}
                 onSelect={selectPhase}
+                celebrate={celebrate}
                 disabled={changePhase.isPending}
                 aside={
                   changePhase.isPending ? (

@@ -1,4 +1,5 @@
 import { Toaster as Sonner, toast } from 'sonner';
+import { Illustration } from '@/components/edc/illustrations';
 import { useTheme } from '@/lib/theme';
 
 /** Kurze Rückmeldungen nach Aktionen. Fehler bleiben stehen, bis man sie schließt. */
@@ -33,6 +34,24 @@ export const notify = {
   success: (title: string, description?: string) => toast.success(title, { description }),
   info: (title: string, description?: string) => toast(title, { description }),
   error: (title: string, description?: string) => toast.error(title, { description, duration: Infinity }),
+  /** Seltene Erfolge (A-Kunde, Auftrag erhalten): Krone mit Glanz und Farblicht, etwas länger sichtbar. */
+  celebrate: (title: string, description?: string) =>
+    toast.custom(
+      () => (
+        <div
+          role="status"
+          // Sonner legt seine Glaskarte (px-4 py-3) schon außen herum: Inhalt füllt sie bis zum Rand
+          className="relative isolate -mx-4 -my-3 flex flex-1 items-center gap-3 overflow-hidden rounded-[16px] py-3 pl-2 pr-4 before:absolute before:inset-0 before:-z-10 before:bg-[radial-gradient(80%_120%_at_0%_50%,color-mix(in_oklab,var(--area)_20%,transparent),transparent_70%)]"
+        >
+          <Illustration name="success" className="w-20 animate-in zoom-in-75 fade-in-0 duration-500" />
+          <div className="min-w-0">
+            <p className="font-semibold">{title}</p>
+            {description && <p className="mt-0.5 text-muted-foreground">{description}</p>}
+          </div>
+        </div>
+      ),
+      { duration: 6000 },
+    ),
 };
 
 export { toast };

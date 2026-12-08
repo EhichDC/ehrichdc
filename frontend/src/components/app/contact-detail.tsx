@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RING, phaseLabel } from '@/lib/phases';
 import {
   Archive, ArchiveRestore, BadgeCheck, CalendarPlus, CheckCircle2, Copy, Lock, MoreHorizontal, NotebookPen,
   Pencil, Phone, Send, ShieldCheck, Trash2, Undo2, X,
@@ -91,6 +92,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
     (isStaff || access.isLab) && !c.queued && (c.movedback ?? 0) < 2 && [1, 4].includes(c.lab?.membership ?? -1);
 
   const changePhase = useChangePhase(c.id);
+  const [celebrate, setCelebrate] = useState(0);
   const update = useUpdateContact(c);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [tab, setTab] = useState('overview');
@@ -126,7 +128,16 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
   useHotkeys(keys, dialog === null && (!lockedBy || override));
 
   function selectPhase(p: number) {
-    if (p !== c.phase) changePhase.mutate(p, { onError: () => notify.error('Phase nicht gespeichert', 'Bitte erneut versuchen.') });
+    if (p === c.phase) return;
+    changePhase.mutate(p, {
+      // „Auftrag erhalten“ ist das Ziel des Rings: kleiner Erfolgsmoment
+      onSuccess: () => {
+        if (p !== RING[RING.length - 1]!.id) return;
+        setCelebrate((n) => n + 1);
+        notify.celebrate(`${name}: ${phaseLabel(p)}`, 'Der Kontakt hat die letzte Phase erreicht.');
+      },
+      onError: () => notify.error('Phase nicht gespeichert', 'Bitte erneut versuchen.'),
+    });
   }
 
   function toggleArchive() {
@@ -277,6 +288,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               <PhaseProgress
                 phase={c.phase}
                 onSelect={selectPhase}
+                celebrate={celebrate}
                 disabled={changePhase.isPending}
                 aside={
                   changePhase.isPending ? (
