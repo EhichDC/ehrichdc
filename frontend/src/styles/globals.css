@@ -4,6 +4,8 @@
 @import "./tokens.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Systemeinstellung „Transparenz reduzieren“: Glas wird deckend */
+@custom-variant opaque (@media (prefers-reduced-transparency: reduce));
 
 /* Tokens -> Tailwind-Utilities (bg-primary, text-muted-foreground, shadow-card, rounded-lg …) */
 @theme inline {
@@ -70,6 +72,12 @@
 :root {
   --area: var(--area-contacts);
   --glow-strength: 17%;
+  /* Feines Korn für Glasflächen: macht sie stofflich und verhindert Streifen in Verläufen unter starker Unschärfe.
+     Graues Rauschen mit geringer Deckkraft, wirkt hell wie dunkel. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Rand mit Verlauf: oben Lichtkante, an den Seiten nur die feine Kante, unten etwas dunkler */
+  --rim: linear-gradient(172deg, var(--rim-hi), transparent 28%, transparent 72%, var(--rim-lo)),
+    linear-gradient(var(--surface-edge), var(--surface-edge));
 }
 [data-theme="dark"] {
   --glow-strength: 12%;
@@ -128,28 +136,115 @@
   }
 }
 
-/* Schwebende Ebenen (Drawer, Popover, Menüs, Dialoge, ⌘K): echtes Glas mit Unschärfe, feiner Kante und Lichtkante oben.
-   Den Schatten (shadow-float) setzt die Ebene selbst. Ohne backdrop-filter-Unterstützung fast deckend. */
+/* Schwebende Ebenen (Popover, Menüs, Dialoge, ⌘K, Toasts): Glas mit Unschärfe, feinem Korn und einem Rand mit
+   Verlauf (oben Licht, unten Schatten), gezeichnet von ::before. Die Ebene muss positioniert sein (fixed, absolute
+   oder relative). Den Schatten (shadow-float) setzt sie selbst. Ohne backdrop-filter oder bei „Transparenz
+   reduzieren“ deckend. */
 @utility glass {
-  background:
-    linear-gradient(to bottom, var(--surface-highlight), transparent 1.5px) border-box,
-    var(--surface-glass);
-  border: 1px solid var(--surface-edge);
+  background: var(--grain), var(--surface-glass);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
+  /* Sonner nutzt ::before selbst (Wischgeste); Toasts bekommen ihre Kante im Toaster */
+  &:not([data-sonner-toast])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--rim);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
   @supports not (backdrop-filter: blur(1px)) {
     background: var(--surface-glass-hi);
   }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
-/* Drawer: dichteres Glas (Daten stehen darauf), stärkere Unschärfe */
+/* Drawer: dichteres Glas (Daten stehen darauf), stärkere Unschärfe, ein Hauch der Bereichsfarbe */
 @utility sheet-glass {
   background:
-    linear-gradient(to bottom, var(--surface-highlight), transparent 1.5px) border-box,
+    var(--grain),
+    linear-gradient(color-mix(in oklab, var(--area) 4%, transparent), color-mix(in oklab, var(--area) 4%, transparent)),
     var(--surface-glass-hi);
-  border: 1px solid var(--surface-edge);
   -webkit-backdrop-filter: blur(32px) saturate(1.8);
   backdrop-filter: blur(32px) saturate(1.8);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--rim);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Angedockte Leisten (Tabellenkopf, Speichern-Leisten): Unschärfe nach Josh Comeau. Die Glasfläche reicht
+   unsichtbar über die Leiste hinaus (--dock-reach), damit Inhalt kurz vor der Kante schon ins Glas schimmert;
+   die Maske schneidet sie auf die Leiste zurück. Die Leiste selbst bleibt ohne Hintergrund und muss positioniert
+   sein (sticky). glass-dock-top für oben, glass-dock-bottom für unten angedockte Leisten. Tönung über --dock-bg. */
+@utility glass-dock-top {
+  --dock-reach: 56px;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--dock-reach));
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--grain), var(--dock-bg, var(--surface-glass));
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--dock-reach)), transparent 0);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      background: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+@utility glass-dock-bottom {
+  --dock-reach: 56px;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--dock-reach)) 0 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--grain), var(--dock-bg, var(--surface-glass));
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    mask-image: linear-gradient(to top, #000 calc(100% - var(--dock-reach)), transparent 0);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      background: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
 }
 
 /* Feste Arbeitsfläche für Daten (Karten, Tabellen, Kennzahlen): massiv, mehrschichtiger Schatten statt Rahmen.
@@ -178,16 +273,15 @@
   }
 }
 
-/* Zweitaktion (Outline-Button): Glas mit Unschärfe, Lichtkante oben, feiner Kante und weichem Schatten.
-   Liegt auf Karten wie auf dem farbigen Grund gleich gut. */
+/* Zweitaktion (Outline-Button): Glas ohne Unschärfe. Buttons liegen auf Karten oder ruhigem Grund, dort gibt es
+   nichts zu verwischen; der Glaseindruck kommt aus Verlauf, Lichtkante oben, dunklerer Kante unten und Schatten. */
 @utility glass-btn {
   --glass-a: 0.72;
   --glass-b: 0.42;
   background: linear-gradient(to bottom, rgb(255 255 255 / var(--glass-a)), rgb(255 255 255 / var(--glass-b)));
-  -webkit-backdrop-filter: blur(12px) saturate(1.6);
-  backdrop-filter: blur(12px) saturate(1.6);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(16 32 40 / 0.05),
     0 0 0 1px rgb(16 32 40 / 0.1),
     0 1px 2px rgb(16 32 40 / 0.06),
     0 4px 12px -4px rgb(16 32 40 / 0.12);
@@ -205,6 +299,7 @@
     --glass-b: 0.04;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
       0 0 0 1px rgb(255 255 255 / 0.09),
       0 1px 2px rgb(0 0 0 / 0.4),
       0 6px 14px -6px rgb(0 0 0 / 0.5);
@@ -212,6 +307,9 @@
   :where([data-theme="dark"]) &:hover {
     --glass-a: 0.15;
     --glass-b: 0.07;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card);
   }
 }
 

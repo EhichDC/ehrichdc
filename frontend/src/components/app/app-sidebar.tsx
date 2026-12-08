@@ -98,7 +98,7 @@ export function AppSidebar({
     <nav
       aria-label="Hauptnavigation"
       className={cn(
-        'relative z-10 flex shrink-0 flex-col bg-[var(--surface-glass)] text-foreground shadow-[1px_0_0_var(--surface-edge),12px_0_32px_-20px_rgba(16,32,40,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-200',
+        'relative z-10 flex shrink-0 flex-col bg-[var(--surface-glass)] text-foreground shadow-[1px_0_0_var(--surface-edge),12px_0_32px_-20px_rgba(16,32,40,0.25)] opaque:bg-card transition-[width] duration-200',
         collapsed ? 'w-[64px]' : 'w-[240px]',
       )}
     >

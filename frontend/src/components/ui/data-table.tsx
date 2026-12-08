@@ -83,7 +83,7 @@ export function DataTable<T>({
         data-stuck={stuck || undefined}
         className={cn(
           'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow,background-color] duration-150',
-          stuck && 'rounded-none bg-[var(--surface-glass-hi)] shadow-[0_8px_16px_-12px_rgba(16,32,40,0.25)] backdrop-blur-xl backdrop-saturate-150',
+          stuck && 'glass-dock-top rounded-none bg-transparent shadow-[0_8px_16px_-12px_rgba(16,32,40,0.25)]',
         )}
       >
         {columns.map((c) => {

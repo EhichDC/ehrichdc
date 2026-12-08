@@ -262,7 +262,7 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
       </Tabs>
 
       {/* -bottom-8: main hat pb-8, Chrome heftet sonst 32px über dem Rand an und Inhalt scrollt darunter durch */}
-      <div className="sticky -bottom-8 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-[inherit] bg-[var(--surface-glass-hi)] px-6 py-3 shadow-[0_-10px_24px_-16px_rgba(16,32,40,0.3)] backdrop-blur-xl backdrop-saturate-150">
+      <div className="sticky -bottom-8 z-10 flex flex-wrap items-center justify-between gap-3 glass-dock-bottom rounded-b-[inherit] px-6 py-3 shadow-[0_-10px_24px_-16px_rgba(16,32,40,0.3)]">
         <span className="text-[13px] text-muted-foreground" aria-live="polite">
           {dirty ? 'Ungespeicherte Änderungen' : 'Alles gespeichert'}
         </span>

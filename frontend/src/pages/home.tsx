@@ -20,7 +20,7 @@ export function HomePage({ items, name }: { items: NavItem[]; name: string }) {
               </span>
             </>
           );
-          const cls = 'glass shadow-card flex flex-col rounded-lg px-5 py-4 transition-shadow hover:shadow-float focus-visible:outline-2 focus-visible:outline-ring';
+          const cls = 'glass shadow-card relative flex flex-col rounded-lg px-5 py-4 transition-shadow hover:shadow-float focus-visible:outline-2 focus-visible:outline-ring';
           return (
             <li key={i.id}>
               {i.to ? (

@@ -328,7 +328,7 @@ function LabDetailView({ lab, mode }: { lab: LabDetail; mode: 'staff' | 'self' }
       </div>
 
       {canEdit && (dirty || save.isPending) && (
-        <div className="sticky -bottom-10 z-10 -mx-8 flex items-center justify-end gap-3 border-t border-edge bg-background/70 px-8 py-3 backdrop-blur-xl backdrop-saturate-150" role="region" aria-label="Änderungen speichern">
+        <div className="sticky -bottom-10 z-10 -mx-8 flex items-center justify-end gap-3 glass-dock-bottom [--dock-bg:color-mix(in_oklab,var(--background)_72%,transparent)] shadow-[0_-10px_24px_-18px_rgba(16,32,40,0.3)] px-8 py-3" role="region" aria-label="Änderungen speichern">
           <span className="mr-auto text-[13px] text-muted-foreground">Ungespeicherte Änderungen</span>
           <Button variant="ghost" onClick={() => (setF(start), setTouched(false), setSlugServerError(null))} disabled={save.isPending}>
             Verwerfen

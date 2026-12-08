@@ -16,7 +16,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            'glass shadow-float flex w-[360px] items-start gap-3 rounded-[16px] px-4 py-3 text-sm text-foreground [&_[data-icon]]:mt-0.5 [&_[data-icon]_svg]:size-4',
+            'glass shadow-float ring-1 ring-[var(--surface-edge)] inset-shadow-[0_1px_0_var(--rim-hi)] flex w-[360px] items-start gap-3 rounded-[16px] px-4 py-3 text-sm text-foreground [&_[data-icon]]:mt-0.5 [&_[data-icon]_svg]:size-4',
           title: 'font-medium',
           description: 'mt-0.5 text-muted-foreground',
           success: '[&_[data-icon]]:text-success',

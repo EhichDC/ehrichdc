@@ -24,7 +24,7 @@ export function Pagination({ page, lastPage, total, from, to, onPage, sticky, cl
       className={cn(
         'flex items-center justify-between',
         sticky
-          ? 'sticky bottom-0 z-10 -mx-8 -mt-3 border-t border-edge bg-background/70 px-8 py-3 backdrop-blur-xl backdrop-saturate-150'
+          ? 'sticky bottom-0 z-10 -mx-8 -mt-3 glass-dock-bottom [--dock-bg:color-mix(in_oklab,var(--background)_72%,transparent)] shadow-[0_-10px_24px_-18px_rgba(16,32,40,0.3)] px-8 py-3'
           : 'mt-4',
         className,
       )}

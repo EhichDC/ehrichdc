@@ -10,7 +10,7 @@ export function Card({ className, variant = 'solid', ...props }: React.Component
     <div
       data-slot="card"
       data-variant={variant}
-      className={cn(variant === 'solid' ? 'surface rounded-card' : 'glass rounded-lg shadow-card', className)}
+      className={cn(variant === 'solid' ? 'surface rounded-card' : 'glass relative rounded-lg shadow-card', className)}
       {...props}
     />
   );
