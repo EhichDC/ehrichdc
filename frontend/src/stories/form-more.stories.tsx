@@ -11,6 +11,7 @@ import { DateField, TimeSelect } from '@/components/ui/date-time-picker';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { notify } from '@/components/ui/toaster';
 
 const meta = { title: 'Bausteine/Auswahl und Felder' } satisfies Meta;
 export default meta;
@@ -84,7 +85,7 @@ export const Seitenpanel: Story = {
         footer={
           <>
             <SheetClose asChild><Button variant="outline">Abbrechen</Button></SheetClose>
-            <Button>Speichern</Button>
+            <Button onClick={() => notify.success('Kontakt gespeichert', 'Renate Kowalski')}>Speichern</Button>
           </>
         }
       >

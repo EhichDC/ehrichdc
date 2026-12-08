@@ -9,7 +9,7 @@ export function Toaster() {
     <Sonner
       theme={theme}
       position="bottom-right"
-      // Seiten mit klebender Speicherleiste heben Toasts an (globals.css, glass-dock-bottom)
+      // Speicherleisten und Drawer-Footer heben Toasts an (globals.css, glass-dock-bottom / data-dock-bottom)
       offset={{ right: 24, bottom: 24 }}
       closeButton
       toastOptions={{
@@ -56,5 +56,10 @@ export const notify = {
       { duration: 6000 },
     ),
 };
+
+/** Für Radix-Dialoge und Drawer: Ein Klick auf einen Toast (z. B. sein Kreuz) zählt nicht als Klick daneben. */
+export function ignoreToastClicks(e: { target: EventTarget | null; preventDefault: () => void }) {
+  if (e.target instanceof Element && e.target.closest('[data-sonner-toaster]')) e.preventDefault();
+}
 
 export { toast };

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ignoreToastClicks } from './toaster';
 import { Button } from './button';
 
 export const Dialog = DialogPrimitive.Root;
@@ -19,6 +20,10 @@ export function DialogContent({ className, children, ...props }: React.Component
           className,
         )}
         {...props}
+        onPointerDownOutside={(e) => {
+          ignoreToastClicks(e);
+          props.onPointerDownOutside?.(e);
+        }}
       >
         {children}
         <DialogPrimitive.Close asChild>

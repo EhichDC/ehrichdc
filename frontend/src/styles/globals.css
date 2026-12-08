@@ -541,7 +541,12 @@
   }
 }
 
-/* Toasts sitzen unten rechts; liegt dort eine klebende Speicherleiste, weichen sie darüber aus. */
-body:has(.glass-dock-bottom) [data-sonner-toaster][data-y-position='bottom'] {
-  bottom: calc(var(--offset-bottom) + 52px);
+/* Toasts sitzen unten rechts; liegt dort eine Speicherleiste oder ein Drawer-Footer, weichen sie darüber aus. */
+body:has(.glass-dock-bottom, [data-dock-bottom]) [data-sonner-toaster][data-y-position='bottom'] {
+  bottom: calc(var(--offset-bottom) + 64px);
+}
+
+/* Offene Dialoge setzen pointer-events:none auf body; Toasts müssen trotzdem klickbar bleiben (Kreuz, Aktion). */
+[data-sonner-toaster] {
+  pointer-events: auto;
 }

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ignoreToastClicks } from './toaster';
 import { Button } from './button';
 
 /** Seitenpanel von rechts für längere Formulare (Kontakt bearbeiten, Nutzer anlegen …). */
@@ -31,6 +32,10 @@ export function SheetContent({
           className,
         )}
         {...props}
+        onPointerDownOutside={(e) => {
+          ignoreToastClicks(e);
+          props.onPointerDownOutside?.(e);
+        }}
       >
         <div className="shrink-0 px-6 pb-4 pt-5 pr-14">
           <DialogPrimitive.Title className="text-lg font-semibold leading-6 tracking-[-0.015em]">{title}</DialogPrimitive.Title>
@@ -41,7 +46,7 @@ export function SheetContent({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex shrink-0 justify-end gap-2 px-6 py-4">{footer}</div>}
+        {footer && <div data-dock-bottom className="flex shrink-0 justify-end gap-2 px-6 py-4">{footer}</div>}
         <DialogPrimitive.Close asChild>
           <Button variant="ghost" size="icon-sm" className="absolute right-4 top-4" aria-label="Schließen">
             <X />
