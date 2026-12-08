@@ -127,7 +127,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 
 ### 7 · Pflegeseiten (M)
 
-- ToDo-Verwaltung (Vorlagen, Sortierung, Warte-Status)
+- ✓ ToDo-Vorlagen (`/todo-vorlagen`): zwei Listen mit und ohne Telefonservice, Hinzufügen, Bearbeiten direkt in der Zeile, Sortieren, Löschen mit Bestätigung. Vorlagen werden beim Anlegen eines Kontakts kopiert (`Patient::createToDos`), bestehende Kontakte ändern sich nicht.
 - Postleitzahlen und Länder (`countries`, `zipcode`)
 - ✓ Links (`/links`): Liste mit Suche, Anlegen und Bearbeiten mit übergeordnetem Link, Sortieren per Ziehen oder Tastatur (`@dnd-kit`), Löschen mit Bestätigung. Backend-Fund: `LinkController` prüft keine Rolle, jeder angemeldete Nutzer kann Links ändern.
 - Tools: Verteilung nach PLZ prüfen, CSV-Export aller Kontakte (`patients/export`)

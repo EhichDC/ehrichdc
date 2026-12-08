@@ -14,6 +14,7 @@ import { OverviewPage } from '@/pages/overview';
 import { StatsPage } from '@/pages/stats';
 import { DownloadsPage, GuidePage, PartnerPage } from '@/pages/material';
 import { LinksPage } from '@/pages/links';
+import { TodoTemplatesPage } from '@/pages/todo-templates';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -75,6 +76,7 @@ export function App() {
             {has('downloads') && <Route path="/downloads-material" element={<DownloadsPage />} />}
             {has('partner') && <Route path="/partner" element={<PartnerPage />} />}
             {has('links') && <Route path="/links" element={<LinksPage />} />}
+            {has('todo') && <Route path="/todo-vorlagen" element={<TodoTemplatesPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
