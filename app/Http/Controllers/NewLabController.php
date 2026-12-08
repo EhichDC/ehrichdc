@@ -101,7 +101,7 @@ class NewLabController extends Controller
             'status'      => 'inaktiv',
             'google_city' => $google_city,
             'slug'        => \Illuminate\Support\Str::slug($lab['lab']['name'], '-'),
-            'directtoken' => UUid::generate('4'),
+            'directtoken' => (string) \Illuminate\Support\Str::uuid(),
             'membership'  => 6,
             'lat'         => $geo['latitude'],
             'lon'         => $geo['longitude'],
