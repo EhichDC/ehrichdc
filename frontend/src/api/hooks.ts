@@ -38,3 +38,4 @@ export function useAccess() {
 }
 export * from './lab-users';
 export * from './users';
+export * from './emails';

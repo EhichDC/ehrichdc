@@ -133,7 +133,10 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
   - Befund: Ein gelöschter Nutzer nimmt per FK-Cascade Labore, Termine, Mitarbeitertermine und Zahnärzte mit. Löschen nur ohne eigenes Labor und nicht für sich selbst
   - Befund: `allocatelab` prüft keine Rolle; eine Zuordnung lässt sich nicht wieder entfernen
   - Passwortfelder erst auf Klick, sonst bieten Passwort-Manager das eigene Passwort an
-- **E-Mail-Vorlagen:** Editor mit Testmail an sich selbst (`settings/email`, `send/test-mail`)
+- **E-Mail-Vorlagen** ✓ erledigt (`/email-vorlagen/:id?`)
+  - Liste nach Zielgruppe, Editor für Betreff, Text und Fußzeile (HTML bleibt erhalten, mit Quelltext-Ansicht), Platzhalter per Klick, Vorschau mit Beispieldaten, Warnung bei ungespeicherten Änderungen
+  - Befund (Sicherheit): `send/test-mail` war ohne Login erreichbar und schickte beliebigen Text an beliebige Adressen. Jetzt nur Admin und nur an die eigene Adresse; funktioniert für alle Vorlagen (vorher nur für IDs 1, 3, 4)
+  - Befund: Die Test-Views riefen `\Padento\Helper` auf, die Klasse heißt `App\Padento\Helper` (PSR-4 passt nicht zum Namespace). Testmails waren seit dem Upgrade kaputt
 - **Einstellungen und Patienten-Eigenschaften** (`settings/all`, `settings/property/*`)
 - **Logs** (`api/logs`)
 
