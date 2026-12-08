@@ -98,7 +98,7 @@ export function UsersPage() {
       header: 'Rolle',
       width: 'minmax(0,1.2fr)',
       cell: (u) => (
-        <span className="flex min-w-0 gap-1 overflow-hidden">
+        <span className="-m-1 flex min-w-0 gap-1 overflow-hidden p-1">
           {u.roles.map((r) => (
             <Badge key={r.id} variant="outline">
               {roleName(r)}

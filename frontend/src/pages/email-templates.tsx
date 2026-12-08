@@ -60,7 +60,7 @@ export function EmailTemplatesPage() {
   };
 
   return (
-    <main className="min-w-0 flex-1 overflow-y-auto px-8 pt-7">
+    <main className="min-w-0 flex-1 overflow-y-auto px-8 pb-8 pt-7">
       <PageHeader title="E-Mail-Vorlagen" description="Texte der E-Mails, die das CRM automatisch an Kontakte und Labore schickt." />
 
       {isError ? (
@@ -69,7 +69,7 @@ export function EmailTemplatesPage() {
         </Card>
       ) : (
         <div className="mt-6 grid max-w-[1320px] items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <Card className="p-2 lg:sticky lg:top-0">
+          <Card className="p-2 lg:sticky lg:top-4">
             <nav aria-label="Vorlagen">
               {isLoading
                 ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="m-2 h-11" />)
