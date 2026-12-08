@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Utils\NewFrontend;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,6 +29,9 @@ class AuthController extends Controller
 
     public function showLoginForm()
     {
+        if (NewFrontend::enabled()) {
+            return NewFrontend::redirect('/neu/');
+        }
         return view('auth.login');
     }
 
@@ -67,7 +71,7 @@ class AuthController extends Controller
             session()->put('is_admin', $user->id);
         }
 
-        return redirect()->intended($this->redirectTo);
+        return redirect()->intended(NewFrontend::enabled() ? '/neu/' : $this->redirectTo);
     }
 
     public function logout()

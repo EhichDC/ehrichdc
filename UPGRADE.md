@@ -83,11 +83,15 @@ Kein Refactoring über das hinaus, was der neue Stack erzwingt.
 $CREATE_RELEASE()
 cd $FORGE_RELEASE_DIRECTORY
 $FORGE_COMPOSER install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# Neues Frontend (ab Branch redesign): Build nach public/neu, braucht Node >= 20.19
+cd frontend && npm ci && npm run build && cd ..
 $FORGE_PHP artisan config:cache
 $FORGE_PHP artisan view:cache
 # $FORGE_PHP artisan migrate --force   # erst nach erstem erfolgreichen Test
 $ACTIVATE_RELEASE()
 ```
+
+**Umstellung auf das neue Frontend:** `NEW_FRONTEND=true` in der Umgebung setzen und neu deployen (siehe `frontend/PLAN.md`, Schritt 9).
 
 **Kein `route:cache` / `optimize`:** Die Routen haben doppelte Namen (`direct.link`, `api.single.user` …), `route:cache` bricht daran ab. Umbenennen würde die `route()`-Auflösung ändern; 5.2 hat Routen nie gecacht.
 

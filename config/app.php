@@ -68,6 +68,12 @@ return [
     'timezone' => 'Europe/Berlin',
 
     /*
+    | Umstellung auf das neue Frontend unter /neu: /app, Login, Passwort-Link und
+    | „Als … anmelden“ leiten dorthin. Aus = altes Vue-CRM wie bisher.
+    */
+    'new_frontend' => (bool) env('NEW_FRONTEND', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

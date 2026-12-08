@@ -102,9 +102,18 @@ Route::get('password/reset/{token?}', 'Auth\PasswordController@showResetForm')->
 Route::post('password/email', 'Auth\PasswordController@sendResetLinkEmail');
 Route::post('password/reset', 'Auth\PasswordController@reset');
 
-Route::get('app/{vue_capture?}', function () {
+Route::get('app/{vue_capture?}', function ($vue_capture = null) {
+    // Nach der Umstellung: alte Deep-Links (Mails, Lesezeichen) auf die neuen Pfade übersetzen.
+    // Ohne auth, das neue Frontend zeigt selbst den Login.
+    if (\App\Utils\NewFrontend::enabled()) {
+        return \App\Utils\NewFrontend::redirect(\App\Utils\NewFrontend::path($vue_capture));
+    }
+    if (!Auth::check()) {
+        return redirect()->guest('login');
+    }
+
     return View::make('backend.admin.dashboard');
-})->where('vue_capture', '[\/\w\.-]*')->middleware('auth');
+})->where('vue_capture', '[\/\w\.-]*');
 
 // Neues React-Frontend (frontend/, Build nach public/neu). Läuft bis zum Cutover parallel zu /app.
 // Login prüft die App selbst über /api/whoami, daher ohne auth-Middleware.
@@ -390,8 +399,8 @@ Route::get('fl/{id}', function ($id = 1) {
         Auth::loginUsingId($id);
         // Aus dem neuen Frontend: dort wählt die App selbst den Startbereich der Rolle.
         // Relativer Location-Header, damit es auch hinter Proxys (Vite lokal) auf demselben Host bleibt.
-        if (request('ziel') === 'neu') {
-            return response('', 302, ['Location' => '/neu/']);
+        if (request('ziel') === 'neu' || \App\Utils\NewFrontend::enabled()) {
+            return \App\Utils\NewFrontend::redirect('/neu/');
         }
         //todo;check if the user lab hast membership 5
         $labs = User::find($id)->load('lab')->lab;

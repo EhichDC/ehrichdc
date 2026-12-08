@@ -103,6 +103,8 @@ export function App() {
               {has('labs') && <Route path="/labore" element={<LabsPage />} />}
               {has('labs') && <Route path="/labore/:id" element={<LabDetailPage mode="staff" />} />}
               {has('labProfile') && <Route path="/profil" element={<LabDetailPage mode="self" />} />}
+              {/* Alte Links aufs eigene Labor (/app/labore/:id) landen für Labor-Rollen im Profil */}
+              {!has('labs') && has('labProfile') && <Route path="/labore/:id" element={<Navigate to="/profil" replace />} />}
               {has('labSettings') && <Route path="/termin-einstellungen" element={<LabSettingsPage />} />}
               {has('labUsers') && <Route path="/laborbenutzer" element={<LabUsersPage />} />}
               {has('users') && <Route path="/nutzer/:id?" element={<UsersPage />} />}

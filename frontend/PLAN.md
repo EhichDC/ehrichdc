@@ -171,12 +171,21 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 
 ### 9 · Umstellung (M)
 
-- Forge-Deploy-Skript um den Build erweitern (`cd frontend && npm ci && npm run build`)
-- `/app/*` auf das neue Frontend umleiten. Alte Deep-Links wie `/app/kontakt/123` werden auf neue Pfade übersetzt. Mail-Links prüfen.
+Deploy läuft über Forge (Entscheidung 08.12.). Die Umstellung ist ein Schalter, damit erst deployt und dann umgeschaltet werden kann.
+
+- ✓ **Schalter `NEW_FRONTEND`** (`config('app.new_frontend')`, Standard aus; Logik in `App\Utils\NewFrontend`). Eingeschaltet:
+  - `/app/*` leitet auf `/neu/…` um, alte Deep-Links werden übersetzt (`/app/kontakt/123` → `/neu/kontakte/123`, `/app/dentist/7` → `/neu/zahnaerzte/7`, `/app/settings/users/4/edit` → `/neu/nutzer/4` usw.; Unbekanntes → Startbereich der Rolle). Ohne Login zeigt das neue Frontend selbst die Anmeldung.
+  - `GET /login` → `/neu/`; nach dem Login `intended` oder `/neu/`.
+  - Passwort-Link aus der Mail (`/password/reset/{token}?email=…`) → `/neu/passwort-neu/{token}?email=…`; `/password/reset` ohne Token → `/neu/passwort-vergessen`.
+  - `/fl/{id}` landet immer in `/neu/`.
+  - Labor-Rollen mit einem alten Link aufs eigene Labor (`/app/labore/{id}`) landen im Profil.
+  - Ausgeschaltet bleibt alles wie bisher (geprüft: `/app` ohne Login → `/login`, Login-Seite 200).
+- ✓ **Mail-Links geprüft:** Platzhalter und Mails zeigen auf `/app/kontakt/{id}`, `/app/labore/`, `/app/zahnartze-termine` (Vorlage 22, auf `padento.de`) u. a.; alle werden übersetzt. Befund und Fix: `[kontaktlink]` in Zahnarzt-Mails zeigte auf `/app/kontakt/{Zahnarzt-ID}`, öffnete also den *Patienten* mit derselben ID. Jetzt `/app/dentist/{id}`.
+- **Forge-Deploy-Skript** (in Forge eintragen, steht auch in `UPGRADE.md`): nach `composer install` den Build `cd frontend && npm ci && npm run build && cd ..`. Braucht Node ≥ 20.19 auf dem Server (Vite 8). `public/neu` ist nicht im Repo.
+- **Umschalten:** `NEW_FRONTEND=true` in der Forge-Umgebung, danach neu deployen (das Deploy-Skript ruft `config:cache` auf). Zurück: Zeile entfernen, neu deployen.
 - Altes Vue-Bundle und Blade-Layout erst entfernen, wenn alles eine Weile läuft
 - Öffentliche Seiten (`/labor/{name}`, Landingpages, Registrierung) sind nicht Teil dieses Plans
-- ✓ **„Als … anmelden“** aus dem neuen Frontend: `/fl/{id}?ziel=neu` leitet nach `/neu/`, dort wählt die App den Startbereich der Rolle (Zahnarzt-Labor → Zahnärzte). `whoami` liefert `admin_return`, solange ein Admin als jemand anderes angemeldet ist; eine Leiste oben zeigt das und führt mit „Zurück zur Administration“ zurück. `/fl` ohne `ziel` verhält sich wie bisher; beim Umstellen wird `/neu/` der Standard. Befund: `/fl` erlaubt mit `is_admin` in der Session jede Ziel-ID, nicht nur die Admin-ID.
-- **Passwort-Link in der Mail:** zeigt heute auf `/password/reset/{token}` (Blade). Beim Umstellen auf `/app/passwort-neu/{token}?email=…` umleiten; die neue Seite ist fertig.
+- ✓ **„Als … anmelden“** aus dem neuen Frontend: `/fl/{id}?ziel=neu` leitet nach `/neu/`, dort wählt die App den Startbereich der Rolle (Zahnarzt-Labor → Zahnärzte). `whoami` liefert `admin_return`, solange ein Admin als jemand anderes angemeldet ist; eine Leiste oben zeigt das und führt mit „Zurück zur Administration“ zurück. `/fl` ohne `ziel` verhält sich wie bisher; mit `NEW_FRONTEND` immer `/neu/`. Befund: `/fl` erlaubt mit `is_admin` in der Session jede Ziel-ID, nicht nur die Admin-ID.
 
 ## Reihenfolge
 

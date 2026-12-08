@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Utils\NewFrontend;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -25,6 +26,11 @@ class PasswordController extends Controller
 
     public function showResetForm(Request $request, $token = null)
     {
+        if (NewFrontend::enabled()) {
+            $path = is_null($token) ? '/neu/passwort-vergessen' : '/neu/passwort-neu/'.rawurlencode($token).'?email='.rawurlencode((string) $request->input('email'));
+
+            return NewFrontend::redirect($path);
+        }
         if (is_null($token)) {
             return view('auth.passwords.email');
         }
