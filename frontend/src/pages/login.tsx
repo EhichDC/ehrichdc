@@ -3,13 +3,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { login } from '@/api/client';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FieldHint, Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { CurrentUser } from '@/api/types';
 import { get } from '@/api/client';
-import { Logo } from '@/components/edc/logo';
+import { Link } from 'react-router';
+import { AuthShell } from '@/components/app/auth-shell';
 
 export function LoginPage() {
   const qc = useQueryClient();
@@ -39,12 +39,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-full place-items-center p-6">
-      <Card className="w-full max-w-[400px] p-8">
-        <Logo position="left" className="mb-7 h-10 w-16 bg-[var(--logo-violet)] dark:bg-white" />
-        <h1 className="text-[26px] font-[650] leading-8 tracking-[-0.02em]">Anmelden</h1>
-        <p className="mt-1 text-muted-foreground">Kontakte, Termine und Labore von Padento.</p>
-
+    <AuthShell title="Anmelden" description="Kontakte, Termine und Labore von Padento.">
         <form onSubmit={submit} className="mt-7 grid gap-4" noValidate>
           <div>
             <Label htmlFor="email">E-Mail</Label>
@@ -53,7 +48,9 @@ export function LoginPage() {
           <div>
             <div className="flex items-baseline justify-between">
               <Label htmlFor="password">Passwort</Label>
-              <a href="/password/reset" className="text-[13px] text-primary-dark hover:underline">Passwort vergessen?</a>
+              <Link to="/passwort-vergessen" className="text-[13px] text-primary-dark hover:underline">
+                Passwort vergessen?
+              </Link>
             </div>
             <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!error} />
             {error && <FieldHint error role="alert">{error}</FieldHint>}
@@ -67,7 +64,6 @@ export function LoginPage() {
             Anmelden
           </Button>
         </form>
-      </Card>
-    </main>
+    </AuthShell>
   );
 }

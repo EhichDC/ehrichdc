@@ -14,6 +14,7 @@ import { OverviewPage } from '@/pages/overview';
 import { StatsPage } from '@/pages/stats';
 import { DownloadsPage, GuidePage, PartnerPage } from '@/pages/material';
 import { LoginPage } from '@/pages/login';
+import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
 
 export function App() {
@@ -36,7 +37,17 @@ export function App() {
       </div>
     );
   }
-  if (!me || !access) return <LoginPage />;
+  if (!me || !access) {
+    return (
+      <BrowserRouter basename="/neu">
+        <Routes>
+          <Route path="/passwort-vergessen" element={<ForgotPasswordPage />} />
+          <Route path="/passwort-neu/:token" element={<ResetPasswordPage />} />
+          <Route path="*" element={<LoginPage />} />
+        </Routes>
+      </BrowserRouter>
+    );
+  }
 
   const has = (id: string) => nav.some((i) => i.id === id && i.to);
   // Startpunkt: erster neu gebauter Bereich, sonst Übersicht der Bereiche im bisherigen CRM.

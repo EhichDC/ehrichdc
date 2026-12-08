@@ -140,7 +140,8 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
   - Alte Zahnarzt-Ansicht `/app/zahnaerzte/*` (Rolle `dent`)
   - Padento-Karte
 - **Was bleibt,** wird schlicht neu gebaut. Was tot ist, entfällt.
-- **Login-Umfeld:** Passwort vergessen und zurücksetzen (`password/email`, `password/reset`) im neuen Look.
+- **Login-Umfeld:** ✓ Passwort vergessen (`/passwort-vergessen`) und neues Passwort (`/passwort-neu/:token`) im neuen Look. Die Antwort verrät nicht, ob ein Konto existiert.
+- ✓ Guide, Downloads, Partner als Linklisten (die alten Seiten zeigen fehlende Bilder).
 
 ### 9 · Umstellung (M)
 
@@ -148,6 +149,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - `/app/*` auf das neue Frontend umleiten. Alte Deep-Links wie `/app/kontakt/123` werden auf neue Pfade übersetzt. Mail-Links prüfen.
 - Altes Vue-Bundle und Blade-Layout erst entfernen, wenn alles eine Weile läuft
 - Öffentliche Seiten (`/labor/{name}`, Landingpages, Registrierung) sind nicht Teil dieses Plans
+- **Passwort-Link in der Mail:** zeigt heute auf `/password/reset/{token}` (Blade). Beim Umstellen auf `/app/passwort-neu/{token}?email=…` umleiten; die neue Seite ist fertig.
 
 ## Reihenfolge
 

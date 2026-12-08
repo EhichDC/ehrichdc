@@ -93,3 +93,44 @@ export async function login(email: string, password: string, remember: boolean) 
 export async function logout() {
   await fetch('/logout', { credentials: 'same-origin', redirect: 'manual' });
 }
+
+/** Laravel-Validierungsfehler (422) als Feld → erste Meldung. */
+async function validationErrors(res: Response): Promise<Record<string, string> | null> {
+  if (res.status !== 422) return null;
+  const j = (await res.json().catch(() => ({}))) as { errors?: Record<string, string[]> };
+  return Object.fromEntries(Object.entries(j.errors ?? {}).map(([k, v]) => [k, v[0] ?? '']));
+}
+
+/**
+ * Link zum Zurücksetzen anfordern (`password/email`). Der Server antwortet in jedem Fall mit einem Redirect,
+ * auch wenn es die Adresse nicht gibt; die Oberfläche verrät deshalb nicht, ob ein Konto existiert.
+ */
+export async function requestPasswordReset(email: string) {
+  await ensureXsrf();
+  const res = await fetch('/password/email', {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'manual',
+    headers: headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ email }),
+  });
+  if (res.type === 'opaqueredirect' || res.ok) return { ok: true as const };
+  const errors = await validationErrors(res);
+  if (errors) return { ok: false as const, errors };
+  throw new ApiError(res.status, `Server antwortet mit ${res.status}.`);
+}
+
+/** Neues Passwort setzen (`password/reset`). Bei Erfolg meldet Laravel den Nutzer gleich an. */
+export async function resetPassword(v: { token: string; email: string; password: string; password_confirmation: string }) {
+  await ensureXsrf();
+  const res = await fetch('/password/reset', {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'manual',
+    headers: headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(v),
+  });
+  const errors = await validationErrors(res);
+  if (errors) return { errors };
+  return { errors: null };
+}
