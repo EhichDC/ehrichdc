@@ -13,6 +13,7 @@ import {
   type LabSave,
   type LabStatus,
 } from '@/api/hooks';
+import { LabImages } from '@/components/app/lab-images';
 import { PageHeader } from '@/components/app/page-header';
 import { StatTile } from '@/components/app/stats/charts';
 import { Badge } from '@/components/ui/badge';
@@ -258,6 +259,8 @@ function LabDetailView({ lab, mode }: { lab: LabDetail; mode: 'staff' | 'self' }
           </Card>
 
           <Credentials lab={lab} self={mode === 'self'} />
+
+          {canEdit && <LabImages labId={lab.id} />}
 
           {staff && lab.users.length > 0 && <ExtraUsers lab={lab} canLoginAs={isAdmin} />}
 

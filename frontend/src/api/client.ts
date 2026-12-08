@@ -59,6 +59,16 @@ export async function post<T>(url: string, body: unknown): Promise<T> {
   );
 }
 
+/**
+ * Datei-Upload (multipart) auf Routen, die bei Erfolg mit `redirect()->back()` antworten.
+ * Mit `Accept: application/json` liefert Laravel Validierungsfehler als 422 statt als Redirect.
+ */
+export async function upload(url: string, form: FormData): Promise<void> {
+  const res = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: headers(), body: form, redirect: 'manual' });
+  if (res.type === 'opaqueredirect') return;
+  await handle<unknown>(res);
+}
+
 /** PATCH/PUT/DELETE für Laravel-Ressourcen-Routen. */
 export async function send<T>(method: 'PATCH' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
   return handle<T>(

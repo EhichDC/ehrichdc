@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, get, post } from './client';
+import { ApiError, get, post, send, upload } from './client';
 
 export type LabStatus = 'aktiv' | 'inaktiv';
 type Count = { lab_id: number; aggregate: number }[];
@@ -193,6 +193,61 @@ export function useLabActions(id: number) {
     remove: useMutation({
       mutationFn: () => guarded(get(`/api/lab/${id}/delete`)),
       onSuccess: () => qc.invalidateQueries({ queryKey: ['labs'] }),
+    }),
+  };
+}
+
+/* ---------- Bilder und Zertifikate ---------- */
+
+export type ImageKind = 'bilder' | 'zert';
+export interface LabImage {
+  id: number;
+  type: string;
+  order: number;
+  url: string;
+  thumbnail_url: string;
+  title?: string | null;
+}
+
+export function useLabImages(labId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['lab-images', labId],
+    enabled,
+    queryFn: async () => {
+      const r = await get<Partial<Record<string, LabImage[]>> | []>(`/api/labs/${labId}/images`);
+      // Leere Gruppierung kommt als [] zurück
+      const g = Array.isArray(r) ? {} : r;
+      const sorted = (k: ImageKind) => [...(g[k] ?? [])].sort((a, b) => a.order - b.order);
+      return { bilder: sorted('bilder'), zert: sorted('zert') };
+    },
+  });
+}
+
+export function useLabImageActions(labId: number) {
+  const qc = useQueryClient();
+  const key = ['lab-images', labId];
+  const done = () => qc.invalidateQueries({ queryKey: key });
+  type Groups = { bilder: LabImage[]; zert: LabImage[] };
+  return {
+    upload: useMutation({
+      mutationFn: ({ kind, files }: { kind: ImageKind; files: File[] }) => {
+        const form = new FormData();
+        form.set('lab_id', String(labId));
+        for (const f of files) form.append(`${kind}[]`, f);
+        return upload('/api/fileUpload', form);
+      },
+      onSettled: done,
+    }),
+    remove: useMutation({ mutationFn: (id: number) => send('DELETE', `/api/images/${id}`), onSettled: done }),
+    sort: useMutation({
+      mutationFn: ({ ids }: { kind: ImageKind; ids: number[] }) => post('/api/images/sort', { ids }),
+      onMutate: ({ kind, ids }) => {
+        const prev = qc.getQueryData<Groups>(key);
+        if (prev) qc.setQueryData<Groups>(key, { ...prev, [kind]: ids.map((id) => prev[kind].find((i) => i.id === id)!).filter(Boolean) });
+        return { prev };
+      },
+      onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
+      onSettled: done,
     }),
   };
 }

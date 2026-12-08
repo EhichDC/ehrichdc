@@ -107,7 +107,7 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
   - `POST /api/lab/{id}`: Der Inhaber kann Gruppe, Status und Login selbst setzen; der Server prüft nur Inhaber oder Admin.
   - `POST /api/user/{id}` prüft E-Mail-Adressen weder auf Format noch auf Dubletten.
   - Zeitfenster sind Teil der Termin-Einstellungen (unten).
-- **Laborbilder:** Upload, Sortieren per Drag & Drop, Löschen
+- ✓ **Bilder und Zertifikate** als Abschnitt im Labor-Detail (Admin und Inhaber; die alte Seite `/app/labor-bilder/:id` war nirgends verlinkt): Hochladen per Button oder Ziehen, JPEG/PNG bis 1 MB (wie der alte Hinweis), Sortieren per Ziehen oder Tastatur, Löschen mit Bestätigung. Logo und Kontaktfoto waren im alten CRM schon ausgeblendet und fehlen auch hier. Backend-Fund: `DELETE /api/images/{id}` und `POST /api/images/sort` prüfen keine Rolle.
 - **Selbstverwaltung fürs Labor:** Mein Labor, Termin-Einstellungen (`settings/lab`, Ausschlusstage)
 
 ### 5 · Zahnarzt-CRM (L)
