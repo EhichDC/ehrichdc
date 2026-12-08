@@ -1,0 +1,198 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError, get, post } from './client';
+
+export type LabStatus = 'aktiv' | 'inaktiv';
+type Count = { lab_id: number; aggregate: number }[];
+
+export interface LabMeta {
+  id?: number;
+  lab_id?: number;
+  contact_person?: string | null;
+  street?: string | null;
+  zip?: string | null;
+  city?: string | null;
+  tel?: string | null;
+  country_code?: string | null;
+  contact_email?: string | null;
+  /** Aufrufe der öffentlichen Laborseite */
+  count?: number | null;
+  [key: string]: unknown;
+}
+
+export interface LabRow {
+  id: number;
+  name: string;
+  slug: string | null;
+  status: LabStatus;
+  membership: number | null;
+  user_id: number;
+  created_at: string;
+  updated_at?: string;
+  user: { id: number; name: string; email: string; allowlogin: string | null; status: string | null } | null;
+  labmeta: LabMeta | null;
+  all_patient_count: Count;
+  thirty_days_patient_count: Count;
+  seven_days_patient_count: Count;
+}
+
+export interface LabListFilters {
+  search: string;
+  status: 'reset' | LabStatus;
+  membership: string;
+  crm: boolean;
+  dentistCrm: boolean;
+  page: number;
+  perPage: number;
+  sort: { name: string; dir: 'asc' | 'desc' };
+}
+
+export interface LabList {
+  pagination: { total: number; per_page: number; current_page: number; last_page: number; from: number | null; to: number | null };
+  data: { data: LabRow[] };
+  stats: { countLabs: number; countContactPastThirtyDays: number };
+}
+
+/** Sortierbare Spalten → Spaltenname für `orderby[name]` (Server sortiert ohne Whitelist). */
+export const LAB_SORT: Record<string, string> = {
+  name: 'labs.name',
+  contact: 'labmeta.contact_person',
+  place: 'labmeta.zip',
+  membership: 'labs.membership',
+  views: 'labmeta.count',
+  created: 'labs.created_at',
+};
+
+export const count = (c: Count | undefined) => c?.[0]?.aggregate ?? 0;
+
+/** Laborliste für Admin und Mitarbeiter (`GET /api/labs`, Parameter wie das alte Vue-Formular). */
+export function useLabs(f: LabListFilters) {
+  return useQuery({
+    queryKey: ['labs', f],
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const p = new URLSearchParams({
+        page: String(f.page),
+        'pagination[per_page]': String(f.perPage),
+        'orderby[name]': LAB_SORT[f.sort.name] ?? LAB_SORT.created!,
+        'orderby[sort]': f.sort.dir,
+        // Mit `filter` liefert der Server alle Labore, ohne nur aktive
+        'filter[status][selected]': f.status,
+        'filter[membership][selected]': f.membership,
+        'filter[isCRM]': String(f.crm),
+        'filter[isDentistCRM]': String(f.dentistCrm),
+      });
+      if (f.search) p.set('searchfor', f.search);
+      return get<LabList>(`/api/labs?${p}`);
+    },
+  });
+}
+
+/* ---------- Einzelnes Labor ---------- */
+
+export interface LabUser {
+  id: number;
+  name: string;
+  email: string;
+  allowlogin: string | null;
+  status: string | null;
+}
+
+export interface LabDetail extends Omit<LabRow, 'all_patient_count' | 'thirty_days_patient_count' | 'seven_days_patient_count'> {
+  user: LabUser | null;
+  /** Zusätzliche Nutzer (Pivot `lab_user`) */
+  users: LabUser[];
+  /** Nur für Admin/Mitarbeiter sinnvoll: alle Kontakte des Labors (für die Kennzahlen) */
+  patients?: { id: number; confirmed: string | number | null; phase: string | number | null }[];
+}
+
+export interface LabStats {
+  all: number;
+  month: number;
+  thirtydays: number;
+  sevendays: number;
+  dates: number;
+}
+
+/** Der Server antwortet bei fehlender Berechtigung mit HTTP 200 und `{status:'403'}`. */
+function forbidden(r: unknown) {
+  return !!r && typeof r === 'object' && (r as { status?: unknown }).status === '403';
+}
+export class ForbiddenError extends Error {
+  constructor() {
+    super('Keine Berechtigung');
+  }
+}
+async function guarded<T>(p: Promise<T>) {
+  const r = await p;
+  if (forbidden(r)) throw new ForbiddenError();
+  return r;
+}
+
+/** Labor laden. Für Labor-Rollen liefert der Server immer das eigene Labor, egal welche ID. */
+export function useLab(id: number | null) {
+  return useQuery({ queryKey: ['lab', id], enabled: id != null, queryFn: () => get<LabDetail | ''>(`/api/lab/${id}`).then((r) => r || null) });
+}
+
+export function useLabStats(id: number | null, enabled: boolean) {
+  return useQuery({ queryKey: ['lab-stats', id], enabled: enabled && id != null, queryFn: () => guarded(get<LabStats>(`/api/lab/${id}/stats`)) });
+}
+
+export function useLabCrmAccess(id: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ['lab-crm', id],
+    enabled: enabled && id != null,
+    queryFn: async () => {
+      const [crm, dentist] = await Promise.all([
+        get<{ authorized: boolean }>(`/api/labs/${id}/check-crm-access`),
+        get<{ authorized: boolean }>(`/api/labs/${id}/check-dentist-crm-access`),
+      ]);
+      return { crm: crm.authorized, dentist: dentist.authorized };
+    },
+  });
+}
+
+/** Felder, die `POST /api/lab/{id}` übernimmt. Membership, Status und Login immer mitschicken: fehlen sie, setzt der Server sie zurück. */
+export interface LabSave {
+  name: string;
+  slug: string;
+  membership: number | string | null;
+  status: LabStatus;
+  user: { name: string; allowlogin: string | null };
+  labmeta: Partial<LabMeta>;
+}
+
+export class SlugError extends Error {}
+
+export function useLabActions(id: number) {
+  const qc = useQueryClient();
+  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['lab', id] }), qc.invalidateQueries({ queryKey: ['labs'] }), qc.invalidateQueries({ queryKey: ['whoami'] })]);
+  return {
+    save: useMutation({
+      mutationFn: async (body: LabSave) => {
+        try {
+          await guarded(post<unknown>(`/api/lab/${id}`, body));
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 422) throw new SlugError('Diese Adresse ist ungültig oder schon vergeben.');
+          throw e;
+        }
+      },
+      onSuccess: refresh,
+    }),
+    /** E-Mail-Adresse des Nutzers (`POST /api/user/{id}`, ohne Passwort) */
+    saveEmail: useMutation({
+      mutationFn: (u: { id: number; name: string; email: string }) => guarded(post(`/api/user/${u.id}`, { name: u.name, email: u.email })),
+      onSuccess: refresh,
+    }),
+    savePassword: useMutation({
+      mutationFn: (u: { id: number; name: string; email: string; password: string }) => guarded(post(`/api/userpassword/${u.id}`, u)),
+    }),
+    toggleCrm: useMutation({
+      mutationFn: (kind: 'crm' | 'dentist') => post<{ authorized: boolean }>(`/api/labs/${id}/${kind === 'crm' ? 'toggle-crm-access' : 'toggle-dentist-crm-access'}`, {}),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['lab-crm', id] }),
+    }),
+    remove: useMutation({
+      mutationFn: () => guarded(get(`/api/lab/${id}/delete`)),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['labs'] }),
+    }),
+  };
+}

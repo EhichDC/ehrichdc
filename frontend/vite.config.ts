@@ -7,7 +7,7 @@ import { fileURLToPath, URL } from 'node:url';
 // damit Session-Cookie und XSRF-Token auf localhost:5173 gelten.
 const backend = process.env.EDC_BACKEND ?? 'https://crm.ehrich-dc.test';
 const proxy = Object.fromEntries(
-  ['/api', '/login', '/logout', '/password', '/admin', '/images', '/danke', '/dankedentist', '/downloads'].map((p) => [p, { target: backend, changeOrigin: true, secure: false }]),
+  ['/api', '/login', '/logout', '/password', '/admin', '/images', '/danke', '/dankedentist', '/downloads', '/fl/', '/labor/', '/neues-labor', '/attachments', '/storage', '/img'].map((p) => [p, { target: backend, changeOrigin: true, secure: false }]),
 );
 
 export default defineConfig({

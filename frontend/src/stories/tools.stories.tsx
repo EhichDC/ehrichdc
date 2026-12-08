@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { MemoryRouter } from 'react-router';
 import { ToolsPage } from '@/pages/tools';
 
 function Seeded({ children }: { children: ReactNode }) {
@@ -14,11 +13,7 @@ function Seeded({ children }: { children: ReactNode }) {
     q.setQueryData(['circle-settings'], { radius_start: '5', radius_inc: '5', radius_max: '50' });
     return q;
   });
-  return (
-    <QueryClientProvider client={qc}>
-      <MemoryRouter>{children}</MemoryRouter>
-    </QueryClientProvider>
-  );
+  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
 }
 
 const meta = { title: 'Seiten/Tools', parameters: { layout: 'fullscreen' } } satisfies Meta;

@@ -16,6 +16,7 @@ export function ConfirmDialog({
   confirmLabel,
   destructive,
   pending,
+  confirmDisabled,
   onConfirm,
 }: {
   open: boolean;
@@ -25,6 +26,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   destructive?: boolean;
   pending?: boolean;
+  /** Bestätigen erst möglich, wenn z.B. ein Name eingetippt wurde */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
 }) {
   return (
@@ -47,7 +50,7 @@ export function ConfirmDialog({
             </A.Cancel>
             <Button
               variant={destructive ? 'destructive' : 'default'}
-              disabled={pending}
+              disabled={pending || confirmDisabled}
               onClick={(e) => {
                 e.preventDefault();
                 onConfirm();

@@ -31,7 +31,7 @@ export function SelectTrigger({ className, children, ...props }: React.Component
       className={cn(
         'frost flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-sm outline-none transition-shadow',
         'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)]',
-        'data-[placeholder]:text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span]:truncate',
+        'disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span]:truncate',
         className,
       )}
       {...props}

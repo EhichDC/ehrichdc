@@ -93,14 +93,20 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
 
 ### 4 · Labore (L)
 
-- **Liste** (Admin/crm-user): Filter nach Mitgliedschaft, CRM-Zugang und Zahnarzt-CRM, Suche
-- **Labor-Detail:**
-  - Stammdaten
-  - Zugänge als Schalter (CRM, Zahnarzt-CRM, Zusatznutzer)
-  - Statistik
-  - Zeitfenster (`lab/{id}/timeframes`)
-  - Löschen mit Bestätigung
-- **Neues Labor**
+- ✓ **Liste** (`/labore`, Admin und Mitarbeiter): Filter Status, Gruppe, Patienten-CRM, Zahnarzt-CRM; Suche; Sortierung; Kennzahlen im Kopf; Zeilenmenü mit Profil online, Kurzlink kopieren, „Als dieses Labor anmelden“ (`/fl/{id}`, Admin).
+- ✓ **Labor-Detail** (`/labore/:id`) und **eigenes Profil** (`/profil`, Labor-Rollen):
+  - Kennzahlen (Admin/Mitarbeiter), Kontaktdaten mit Speichern-Leiste, Adresse der Laborseite (nur Admin)
+  - Zugangsdaten: E-Mail ändern (doppelt eingeben), Passwort setzen (mindestens 8 Zeichen)
+  - Verwaltung (Admin): Gruppe, Status mit Hinweis auf die Archivierung, Anmeldung erlaubt; Zugänge Patienten-CRM und Zahnarzt-CRM sofort schaltbar
+  - Weitere Nutzer mit „Als Nutzer anmelden“; Löschen nur nach Eintippen des Labornamens
+  - Zusatznutzer eines Labors sehen die Stammdaten nur lesend (der Server lehnt ihre Änderungen ab)
+- **Neues Labor:** Das alte Formular `/app/labore/neues-labor` war nirgends verlinkt und entfällt. Neue EDC-Kunden kommen wie bisher über das öffentliche Formular `/neues-labor` („Neuer EDC-Kunde“ in der Liste).
+- **Backend-Funde (Labore):**
+  - `GET /api/lab/{id}/delete` prüft keine Rolle: Jeder Angemeldete kann per Link ein Labor samt Kontakten löschen.
+  - `toggle-crm-access`/`toggle-dentist-crm-access` prüfen keine Rolle. Patienten-CRM einschalten entzieht den weiteren Nutzern die Rolle, Zahnarzt-CRM gibt sie ihnen.
+  - `POST /api/lab/{id}`: Der Inhaber kann Gruppe, Status und Login selbst setzen; der Server prüft nur Inhaber oder Admin.
+  - `POST /api/user/{id}` prüft E-Mail-Adressen weder auf Format noch auf Dubletten.
+  - Zeitfenster sind Teil der Termin-Einstellungen (unten).
 - **Laborbilder:** Upload, Sortieren per Drag & Drop, Löschen
 - **Selbstverwaltung fürs Labor:** Mein Labor, Termin-Einstellungen (`settings/lab`, Ausschlusstage)
 
@@ -125,7 +131,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - **Einstellungen und Patienten-Eigenschaften** (`settings/all`, `settings/property/*`)
 - **Logs** (`api/logs`)
 
-### 7 · Pflegeseiten (M)
+### 7 · Pflegeseiten (M) ✓ erledigt
 
 - ✓ ToDo-Vorlagen (`/todo-vorlagen`): zwei Listen mit und ohne Telefonservice, Hinzufügen, Bearbeiten direkt in der Zeile, Sortieren, Löschen mit Bestätigung. Vorlagen werden beim Anlegen eines Kontakts kopiert (`Patient::createToDos`), bestehende Kontakte ändern sich nicht.
 - ✓ Postleitzahlen und Länder (`/postleitzahlen`): Länder anlegen, umbenennen, löschen; PLZ je Land suchen (Server liefert höchstens 10 Treffer), hinzufügen mit Dublettenprüfung, löschen. Die Tabelle `zip_codes` wird sonst nirgends im Code gelesen.
@@ -152,6 +158,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - `/app/*` auf das neue Frontend umleiten. Alte Deep-Links wie `/app/kontakt/123` werden auf neue Pfade übersetzt. Mail-Links prüfen.
 - Altes Vue-Bundle und Blade-Layout erst entfernen, wenn alles eine Weile läuft
 - Öffentliche Seiten (`/labor/{name}`, Landingpages, Registrierung) sind nicht Teil dieses Plans
+- **„Als Labor anmelden“** (`/fl/{id}`) leitet heute nach `/app` bzw. `/app/dentists` um; beim Umstellen auf die neuen Pfade ändern.
 - **Passwort-Link in der Mail:** zeigt heute auf `/password/reset/{token}` (Blade). Beim Umstellen auf `/app/passwort-neu/{token}?email=…` umleiten; die neue Seite ist fertig.
 
 ## Reihenfolge
