@@ -173,7 +173,9 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                 loading={labs.isLoading}
                 placeholder="Alle Labore"
                 searchPlaceholder="Labor suchen …"
-                className={cn('h-8 text-[13px]', lab && 'shadow-[0_0_0_1.5px_var(--primary)]')}
+                look="glass"
+                active={!!lab}
+                className="h-8 text-[13px]"
               />
             </div>
             {!dentist && (
@@ -307,7 +309,7 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
             <h2 className="px-6 pb-3 pt-5 text-[15px] font-semibold">Monate im Einzelnen</h2>
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-y border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] text-left text-xs text-muted-foreground">
+                <tr className="text-left text-xs text-muted-foreground">
                   <th scope="col" className="px-6 py-2.5 font-medium">Monat</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">{noun.many}</th>
                   {admin && !dentist && <th scope="col" className="px-3 py-2.5 text-right font-medium">Ohne Labor</th>}
@@ -322,7 +324,7 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                 {[...data.months].reverse().map((m) => {
                   const t = sum(m.counts);
                   return (
-                    <tr key={m.label} className="border-t border-border first:border-t-0 hover:bg-muted/50">
+                    <tr key={m.label} className="transition-colors hover:bg-[var(--plate-hi)]">
                       <th scope="row" className="px-6 py-2.5 text-left font-medium">
                         {m.label}
                       </th>
@@ -336,7 +338,7 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                     </tr>
                   );
                 })}
-                <tr className="border-t border-border bg-muted/40 font-semibold">
+                <tr className="bg-[color-mix(in_oklab,var(--primary)_6%,transparent)] font-semibold">
                   <th scope="row" className="px-6 py-2.5 text-left">
                     Gesamt
                   </th>
@@ -350,7 +352,7 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                 </tr>
               </tbody>
             </table>
-            <p className="border-t border-border px-6 py-3 text-[12px] text-muted-foreground">
+            <p className="px-6 py-4 text-[12px] text-muted-foreground">
               {dentist
                 ? 'Gezählt wird jeder Zahnarzt im Monat seiner Anlage, mit der Stufe, in der er heute steht. Zahnärzte mit „Kein Interesse“ sind nicht enthalten.'
                 : 'Gezählt wird jeder Kontakt im Monat seines Eingangs, mit der Phase, in der er heute steht. Kennzahlen und Anteile nur für Kontakte mit Labor.'}

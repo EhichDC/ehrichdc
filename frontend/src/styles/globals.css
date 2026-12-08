@@ -309,6 +309,14 @@
   :where([data-theme="dark"]) &:hover {
     --glass-a: 0.11;
   }
+  /* Eingeschalteter Filter-Schalter: getönt wie ein gesetztes Glasfeld. */
+  &[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--primary) 12%, var(--plate-hi));
+    box-shadow:
+      inset 0 1px 0 var(--rim-hi),
+      inset 0 0 0 1px color-mix(in oklab, var(--primary) 45%, var(--glass-edge)),
+      0 8px 20px -14px color-mix(in oklab, var(--primary) 50%, transparent);
+  }
 }
 
 /* Platte: Glas für Daten (Tabelle, Kennzahlen). Durchsichtig mit Unschärfe und Farbverstärkung, damit das Farblicht

@@ -224,6 +224,7 @@ export function DentistsPage() {
                 <>
                   <InputGroup
                     ref={searchRef}
+                    look="glass"
                     type="search"
                     className="w-[340px]"
                     icon={<Search />}
@@ -261,7 +262,9 @@ export function DentistsPage() {
                     loading={labs.isLoading}
                     placeholder="Alle Labore"
                     searchPlaceholder="Labor suchen …"
-                    className={cn('h-8 text-[13px]', lab !== 'reset' && 'shadow-[0_0_0_1.5px_var(--primary)]')}
+                    look="glass"
+                    active={lab !== 'reset'}
+                    className="h-8 text-[13px]"
                   />
                 </div>
               )}
@@ -273,7 +276,7 @@ export function DentistsPage() {
               <div className={cn('ml-auto items-center gap-2 text-[13px] text-muted-foreground', selectedId && wide ? 'hidden' : 'flex')}>
                 <span id="per-page">Pro Seite</span>
                 <Select value={String(perPage)} onValueChange={(v) => update({ pro: v === '50' ? null : v, seite: null })}>
-                  <SelectTrigger aria-labelledby="per-page" className="h-8 w-[76px] text-[13px]">
+                  <SelectTrigger look="glass" aria-labelledby="per-page" className="h-8 w-[76px] text-[13px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

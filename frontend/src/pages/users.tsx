@@ -129,6 +129,7 @@ export function UsersPage() {
         actions={
           <>
             <InputGroup
+              look="glass"
               type="search"
               className="w-[320px]"
               icon={<Search />}

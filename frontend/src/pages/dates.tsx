@@ -82,6 +82,7 @@ export function DatesPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
           }
           actions={
             <InputGroup
+              look="glass"
               icon={<Search />}
               placeholder="Name, Ort oder Telefon"
               aria-label={`${title} durchsuchen`}

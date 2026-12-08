@@ -100,7 +100,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        'surface relative isolate overflow-hidden rounded-card p-5',
+        'plate relative isolate overflow-hidden rounded-card p-5',
         hero &&
           'before:absolute before:inset-0 before:-z-10 before:bg-[radial-gradient(120%_120%_at_0%_0%,color-mix(in_oklab,var(--area)_16%,transparent),transparent_60%),radial-gradient(80%_100%_at_100%_100%,color-mix(in_oklab,var(--area-dentists)_10%,transparent),transparent_70%)]',
       )}

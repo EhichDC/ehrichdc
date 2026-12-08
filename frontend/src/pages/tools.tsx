@@ -110,7 +110,7 @@ function DistributionCard({ settings }: { settings?: NavItem }) {
       </form>
 
       {asked && !dist.isPending && (
-        <div className="mt-6 border-t border-[var(--control-line)] pt-5" aria-live="polite">
+        <div className="mt-7" aria-live="polite">
           {result === null ? (
             <EmptyState title={`${asked.zip} wird nicht verteilt`}>Die Postleitzahl steht nicht in der Verteilungsliste für {options.find((o) => o.value === asked.country)?.label ?? asked.country}.</EmptyState>
           ) : result ? (
@@ -171,7 +171,7 @@ function DistributionResultView({
           <table className="mt-3 w-full text-sm">
             <caption className="sr-only">Labore für {zip} in Verteilungsreihenfolge</caption>
             <thead>
-              <tr className="border-b border-[var(--control-line)] text-left text-[12px] font-medium text-muted-foreground">
+              <tr className="text-left text-[12px] font-medium text-muted-foreground">
                 <th scope="col" className="w-10 py-2 pr-3 text-right font-medium">
                   #
                 </th>
@@ -193,7 +193,7 @@ function DistributionResultView({
             </thead>
             <tbody>
               {result.labs.map((l, i) => (
-                <tr key={l.lab.id} className={i === 0 ? 'bg-primary/6' : 'border-b border-[var(--control-line)]/60 last:border-0'}>
+                <tr key={l.lab.id} className={i === 0 ? 'bg-primary/6' : undefined}>
                   <td className="py-2.5 pr-3 text-right tabular-nums text-muted-foreground">{i + 1}</td>
                   <td className="py-2.5 pr-3">
                     <span className="font-medium">{l.lab.name}</span>

@@ -60,6 +60,7 @@ export function LinksPage() {
         actions={
           <>
             <InputGroup
+              look="glass"
               icon={<Search />}
               placeholder="Titel oder Adresse"
               aria-label="Links durchsuchen"

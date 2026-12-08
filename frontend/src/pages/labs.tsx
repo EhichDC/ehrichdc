@@ -133,6 +133,7 @@ export function LabsPage() {
         actions={
           <>
             <InputGroup
+              look="glass"
               type="search"
               className="w-[340px]"
               icon={<Search />}
@@ -171,7 +172,7 @@ export function LabsPage() {
         <div className="ml-auto flex items-center gap-2 text-[13px] text-muted-foreground">
           <span id="labs-per-page">Pro Seite</span>
           <Select value={String(perPage)} onValueChange={(v) => update({ pro: v === '100' ? null : v, seite: null })}>
-            <SelectTrigger aria-labelledby="labs-per-page" className="h-8 w-[76px] text-[13px]">
+            <SelectTrigger look="glass" aria-labelledby="labs-per-page" className="h-8 w-[76px] text-[13px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -256,7 +257,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
       size="sm"
       aria-pressed={on}
       onClick={() => onChange(!on)}
-      className={cn('h-8 text-[13px]', on && 'shadow-[0_0_0_1.5px_var(--primary)]')}
+      className="h-8 text-[13px]"
     >
       {label}
     </Button>

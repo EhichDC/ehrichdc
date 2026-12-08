@@ -176,7 +176,7 @@ function ZipPanel({ country }: { country: Country }) {
         )}
       </form>
 
-      <div className="mt-5 border-t border-[var(--control-line)] pt-5">
+      <div className="mt-7">
         <InputGroup
           icon={isFetching && q ? <Loader2 className="animate-spin" /> : <Search />}
           placeholder="Postleitzahl suchen, z. B. 441"

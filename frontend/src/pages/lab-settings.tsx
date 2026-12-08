@@ -272,7 +272,7 @@ function ExcludedDays({ lab }: { lab: LabWithSettings }) {
         )}
       </form>
 
-      <div className="mt-5 border-t border-[var(--control-line)] pt-4">
+      <div className="mt-6">
         {upcoming.length ? (
           <ul aria-label="Freigehaltene Tage" className="grid gap-1">
             {upcoming.map((b) => (
