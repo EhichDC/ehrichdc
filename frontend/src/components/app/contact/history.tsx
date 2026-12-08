@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Archive, CalendarCheck, Circle, Mail, NotebookPen, Phone, Trash2, TrendingUp, Loader2, type LucideIcon } from 'lucide-react';
 import { useAddNote, useDeleteNote, useTimeline } from '@/api/hooks';
 import type { RecordKind } from '@/api/hooks';
 import type { Note } from '@/api/types';
@@ -120,6 +120,20 @@ export function NotesSection({
   );
 }
 
+/** Ereignisart aus dem Text des Verlaufs: Icon und Farbton. */
+const KINDS: [RegExp, LucideIcon, string][] = [
+  [/stufe|phase/i, TrendingUp, 'var(--area-dentists)'],
+  [/termin/i, CalendarCheck, 'var(--area-dates)'],
+  [/anruf|angerufen|telefon|rückruf/i, Phone, 'var(--area-contacts)'],
+  [/mail/i, Mail, 'var(--area-stats)'],
+  [/notiz/i, NotebookPen, 'var(--area-labs)'],
+  [/archiv|gelöscht|kein interesse/i, Archive, 'var(--area-coral)'],
+];
+function eventKind(text: string): [LucideIcon, string] {
+  const k = KINDS.find(([re]) => re.test(text));
+  return k ? [k[1], k[2]] : [Circle, 'var(--muted-foreground)'];
+}
+
 export function TimelineSection({ id, kind = 'contact' }: { id: number; kind?: RecordKind }) {
   const t = useTimeline(id, true, kind);
   return (
@@ -134,16 +148,25 @@ export function TimelineSection({ id, kind = 'contact' }: { id: number; kind?: R
       {t.isError && <p className="text-destructive">Verlauf konnte nicht geladen werden.</p>}
       {t.data && t.data.length === 0 && <p className="text-muted-foreground">Noch keine Einträge.</p>}
       {t.data && t.data.length > 0 && (
-        <ol className="relative grid gap-3 pl-5 before:absolute before:inset-y-1.5 before:left-[5px] before:w-px before:bg-border">
-          {t.data.map((e, i) => (
+        <ol className="relative grid gap-3.5 pl-9 before:absolute before:inset-y-3 before:left-[11px] before:w-px before:bg-foreground/[0.08]">
+          {t.data.map((e, i) => {
+            const [Icon, tone] = eventKind(e.text);
+            return (
             <li key={i} className="relative">
-              <span className="absolute -left-5 top-1.5 size-[11px] rounded-full border-2 border-card bg-primary/50" aria-hidden />
+              <span
+                className="tone-chip absolute -left-9 top-0 grid size-6 place-items-center rounded-full ring-4 ring-[var(--card)]"
+                style={{ '--tone': tone } as React.CSSProperties}
+                aria-hidden
+              >
+                <Icon className="size-3.5" strokeWidth={2} />
+              </span>
               <p>{e.text}</p>
               <p className="num text-[13px] leading-[18px] text-muted-foreground">
                 {[e.who, e.when].filter(Boolean).join(' · ')}
               </p>
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}
     </Section>

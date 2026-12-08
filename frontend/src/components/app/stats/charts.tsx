@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { DENTIST_PHASES, PHASES } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 
@@ -73,6 +74,9 @@ export function StatTile({
   hint,
   trend,
   formatTrend = fmt,
+  icon: Icon,
+  tone = 'var(--area)',
+  hero,
 }: {
   label: string;
   value: string;
@@ -83,13 +87,32 @@ export function StatTile({
   /** Verlauf je Monat (älteste zuerst); ab zwei Punkten als Sparkline rechts neben dem Wert. */
   trend?: TrendPoint[];
   formatTrend?: (n: number) => string;
+  /** Icon im farbigen Chip vor dem Label */
+  icon?: LucideIcon;
+  /** Farbton des Chips, z.B. `var(--area-dates)`; Standard: Bereichsfarbe */
+  tone?: string;
+  /** Wichtigste Kennzahl der Zeile: Farblicht der Bereichsfarbe in der Kachel */
+  hero?: boolean;
 }) {
   const good = delta && delta.dir !== 0 && (delta.dir === 1) === goodWhenUp;
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover !== null && trend?.[hover];
   return (
-    <div className="surface rounded-card p-5">
-      <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+    <div
+      className={cn(
+        'surface relative isolate overflow-hidden rounded-card p-5',
+        hero &&
+          'before:absolute before:inset-0 before:-z-10 before:bg-[radial-gradient(120%_120%_at_0%_0%,color-mix(in_oklab,var(--area)_16%,transparent),transparent_60%),radial-gradient(80%_100%_at_100%_100%,color-mix(in_oklab,var(--area-dentists)_10%,transparent),transparent_70%)]',
+      )}
+    >
+      <p className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+        {Icon && (
+          <span className="tone-chip grid size-7 place-items-center rounded-lg" style={{ '--tone': tone } as React.CSSProperties} aria-hidden>
+            <Icon className="size-4" strokeWidth={1.9} />
+          </span>
+        )}
+        {label}
+      </p>
       <div className="mt-1.5 flex items-end justify-between gap-3">
         <p className="num text-[28px] font-semibold leading-8 tracking-[-0.02em]">{value}</p>
         {trend && trend.length > 1 && <Sparkline points={trend} hover={hover} onHover={setHover} label={label} format={formatTrend} />}

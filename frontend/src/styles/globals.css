@@ -183,6 +183,30 @@
     0 2px 4px -1px color-mix(in oklab, var(--area) 40%, transparent);
 }
 
+/* Avatar: eigener Farbton je Name (--h), weicher Verlauf, Lichtkante */
+@utility avatar-tint {
+  background: linear-gradient(160deg, oklch(0.955 0.04 var(--h)), oklch(0.875 0.075 var(--h)));
+  color: oklch(0.42 0.1 var(--h));
+  box-shadow:
+    inset 0 0 0 1px oklch(0.5 0.1 var(--h) / 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(16, 32, 40, 0.08);
+  :where([data-theme="dark"]) & {
+    background: linear-gradient(160deg, oklch(0.42 0.07 var(--h)), oklch(0.32 0.06 var(--h)));
+    color: oklch(0.9 0.05 var(--h));
+    box-shadow:
+      inset 0 0 0 1px oklch(0.7 0.08 var(--h) / 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Farbiger Icon-Chip (--tone): Kennzahlen, Verlauf */
+@utility tone-chip {
+  background: color-mix(in oklab, var(--tone) 14%, var(--card));
+  color: color-mix(in oklab, var(--tone) 85%, var(--foreground));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 18%, transparent), inset 0 1px 0 var(--surface-highlight);
+}
+
 /* Abschnitt als erhabenes Kärtchen (statt Trennlinie), z.B. im Drawer */
 @utility raised {
   background: var(--card);

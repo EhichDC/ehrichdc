@@ -2,6 +2,13 @@ import { cn } from '@/lib/utils';
 import { PhaseMeter } from './phase-meter';
 import { DENTIST_NO_INTEREST, dentistBg, dentistPhaseLabel, phaseBg, phaseLabel, type PhaseId } from '@/lib/phases';
 
+/** Weiche Petrol-Tönung, die mit der Stufe kräftiger wird: der Fortschritt ist schon am Chip lesbar. */
+const tint = (phase: number, of: number) =>
+  ({
+    background: `color-mix(in oklab, var(--primary) ${4 + Math.round((phase - 1) * (14 / (of - 1)))}%, var(--card))`,
+    boxShadow: 'inset 0 1px 0 var(--surface-highlight), 0 1px 2px rgba(16,32,40,0.06)',
+  }) as const;
+
 /** Mini-Reiter als Swatch (10×13px) – auch in Select-Optionen verwendet. */
 export function PhaseSwatch({ phase, className }: { phase: number; className?: string }) {
   return (
@@ -22,9 +29,10 @@ export function PhaseSwatch({ phase, className }: { phase: number; className?: s
 export function PhaseChip({ phase, className }: { phase: number; className?: string }) {
   return (
     <span
+      style={phase !== 6 ? tint(phase, 5) : undefined}
       className={cn(
-        'frost inline-flex h-6 items-center gap-2 whitespace-nowrap rounded-full pl-2 pr-2.5 text-xs font-medium',
-        phase === 6 && 'text-muted-foreground',
+        'inline-flex h-6 items-center gap-2 whitespace-nowrap rounded-full pl-2 pr-2.5 text-xs font-medium',
+        phase === 6 ? 'bg-foreground/[0.05] text-muted-foreground' : 'text-foreground',
         className,
       )}
     >
@@ -38,9 +46,10 @@ export function PhaseChip({ phase, className }: { phase: number; className?: str
 export function DentistPhaseChip({ phase, className }: { phase: number; className?: string }) {
   return (
     <span
+      style={phase !== DENTIST_NO_INTEREST ? tint(phase, 6) : undefined}
       className={cn(
-        'frost inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs font-medium',
-        phase === DENTIST_NO_INTEREST && 'text-muted-foreground',
+        'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs font-medium',
+        phase === DENTIST_NO_INTEREST ? 'bg-foreground/[0.05] text-muted-foreground' : 'text-foreground',
         className,
       )}
     >

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Loader2 } from 'lucide-react';
+import { Ban, CalendarCheck, Handshake, Loader2, Medal, ReceiptText, TestTubeDiagonal, UserPlus } from 'lucide-react';
 import { useAccess, useContactStats, useDentistStats, useLabOptions, type StatsFilter } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
@@ -225,32 +225,38 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
         <div className={cn('mt-6 grid gap-4 transition-opacity', isFetching && 'opacity-60')}>
           {dentist ? (
             <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-              <StatTile label="Neue Zahnärzte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
+              <StatTile hero icon={UserPlus} label="Neue Zahnärzte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
               <StatTile
                 label="Beziehung oder weiter"
+                icon={Handshake}
+                tone="var(--area-dentists)"
                 value={pct(share(relation(cur), total))}
                 delta={points(share(relation(cur), total), share(relation(prev), prevTotal))}
                 hint={!prevTotal ? `${fmt(relation(cur))} Zahnärzte` : undefined}
                 trend={trendShare(relation)}
                 formatTrend={pct}
               />
-              <StatTile label="Testkunden" value={fmt(cur[3] ?? 0)} delta={change(cur[3] ?? 0, prev[3] ?? 0)} hint={`${pct(share(cur[3] ?? 0, total))} der neuen Zahnärzte`} trend={trend((xs) => xs[3] ?? 0)} />
-              <StatTile label="A- und B-Kunden" value={fmt(customers(cur))} delta={change(customers(cur), customers(prev))} hint={`${pct(share(customers(cur), total))} der neuen Zahnärzte`} trend={trend(customers)} />
+              <StatTile icon={TestTubeDiagonal} tone="var(--area-labs)" label="Testkunden" value={fmt(cur[3] ?? 0)} delta={change(cur[3] ?? 0, prev[3] ?? 0)} hint={`${pct(share(cur[3] ?? 0, total))} der neuen Zahnärzte`} trend={trend((xs) => xs[3] ?? 0)} />
+              <StatTile icon={Medal} tone="var(--area-dates)" label="A- und B-Kunden" value={fmt(customers(cur))} delta={change(customers(cur), customers(prev))} hint={`${pct(share(customers(cur), total))} der neuen Zahnärzte`} trend={trend(customers)} />
             </section>
           ) : (
           <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <StatTile label="Neue Kontakte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
+            <StatTile hero icon={UserPlus} label="Neue Kontakte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
             <StatTile
               label="Termin vereinbart oder weiter"
+              icon={CalendarCheck}
+              tone="var(--area-dates)"
               value={pct(share(advanced(cur), total))}
               delta={points(share(advanced(cur), total), share(advanced(prev), prevTotal))}
               hint={!prevTotal ? `${fmt(advanced(cur))} Kontakte` : undefined}
               trend={trendShare(advanced)}
               formatTrend={pct}
             />
-            <StatTile label="Auftrag erhalten" value={fmt(cur[4] ?? 0)} delta={change(cur[4] ?? 0, prev[4] ?? 0)} hint={`${pct(share(cur[4] ?? 0, total))} der neuen Kontakte`} trend={trend((xs) => xs[4] ?? 0)} />
+            <StatTile icon={ReceiptText} tone="var(--area-dentists)" label="Auftrag erhalten" value={fmt(cur[4] ?? 0)} delta={change(cur[4] ?? 0, prev[4] ?? 0)} hint={`${pct(share(cur[4] ?? 0, total))} der neuen Kontakte`} trend={trend((xs) => xs[4] ?? 0)} />
             <StatTile
               label="Kein Interesse"
+              icon={Ban}
+              tone="var(--area-coral)"
               value={pct(share(cur[5] ?? 0, total))}
               delta={points(share(cur[5] ?? 0, total), share(prev[5] ?? 0, prevTotal))}
               goodWhenUp={false}
