@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import {
   ArrowUpRight, BookOpen, CalendarCheck, CalendarClock, CalendarDays, ChartColumn, ChartSpline, Clapperboard,
   ClipboardCheck, Download, FileText, FlaskConical, Globe, Handshake, History, LayoutDashboard, Link2, ListTodo, LogOut,
@@ -91,6 +91,9 @@ export function AppSidebar({
   });
   useEffect(() => localStorage.setItem(STORE_KEY, collapsed ? '1' : '0'), [collapsed]);
 
+  const home = items.find((i) => i.to);
+  const logo = <Logo className="h-7 w-10 bg-[var(--logo-violet)] dark:bg-white" position={collapsed ? 'center' : 'left'} />;
+
   const iconBtn =
     'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4';
 
@@ -104,7 +107,18 @@ export function AppSidebar({
       )}
     >
       <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
-        <Logo className="h-7 w-10 bg-[var(--logo-violet)] dark:bg-white" position={collapsed ? 'center' : 'left'} />
+        {home?.to ? (
+          // Startseite wie in App.tsx: erster Eintrag mit eigener Route (meist die Übersicht)
+          <Link
+            to={home.to}
+            aria-label={`EDC – zur ${home.label}`}
+            className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            {logo}
+          </Link>
+        ) : (
+          logo
+        )}
       </div>
 
       {onSearch && (
