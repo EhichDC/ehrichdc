@@ -113,7 +113,7 @@ export function DatesPage() {
             <Agenda
               items={view === 'upcoming' ? upcoming : pastPage}
               selectedId={selectedId}
-              onSelect={open}
+              onSelect={(a) => open(a.contactId)}
               now={now}
               loading={isLoading}
               showBy

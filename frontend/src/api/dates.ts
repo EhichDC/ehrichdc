@@ -18,6 +18,8 @@ interface RawDate {
   phase?: number;
   patient_id: number;
   patient: { id: number; phase: number; patientmeta: PatientMeta | null } | null;
+  dentist_contact_id?: number | null;
+  dentist_contact?: { id: number; phase: number; dentistmeta: (PatientMeta & { praxisname?: string | null }) | null } | null;
   /** Name der Person, die den Termin angelegt hat. */
   user?: string | null;
 }
@@ -35,6 +37,8 @@ interface RawResponse {
 
 export interface Appointment {
   key: string;
+  /** Patientenkontakt oder Zahnarzt (nur in der Übersicht von Zahnarzt-Laboren). */
+  kind: 'contact' | 'dentist';
   contactId: number;
   name: string;
   tel: string | null;
@@ -55,21 +59,25 @@ function normalize(r: RawResponse): Appointment[] {
     for (const d of Object.values(pageData?.data ?? {})) {
       const at = parseDate(d.date);
       // Termine gelöschter Kontakte liefert der Bestand ohne Patient mit
-      if (!at || !d.patient) continue;
+      const owner = d.patient ?? d.dentist_contact;
+      if (!at || !owner) continue;
       const key = d.id ? `d${d.id}` : `e${d.patient_id}-${d.date}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const m = d.patient.patientmeta;
+      const dentist = !d.patient;
+      const m = d.patient ? d.patient.patientmeta : d.dentist_contact!.dentistmeta;
+      const practice = dentist ? (d.dentist_contact!.dentistmeta?.praxisname?.trim() ?? '') : '';
       const text = d.text?.trim();
       out.push({
         key,
-        contactId: d.patient_id,
-        name: m?.name?.trim() || 'Ohne Namen',
+        kind: dentist ? 'dentist' : 'contact',
+        contactId: owner.id,
+        name: practice || m?.name?.trim() || 'Ohne Namen',
         tel: m?.tel || m?.mobile || null,
         city: m?.city || null,
         at,
         until: parseDate(d.end ?? null),
-        phase: d.patient.phase ?? d.phase ?? 1,
+        phase: owner.phase ?? d.phase ?? 1,
         by: d.user ?? null,
         text: text && text !== '...' ? text : null,
       });
@@ -78,10 +86,20 @@ function normalize(r: RawResponse): Appointment[] {
   return out.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
-export function useMyDates() {
+/** `withDentists`: auch Zahnarzt-Termine (wie die alte Übersicht). */
+export function useMyDates(withDentists = false) {
   return useQuery({
-    queryKey: ['my-dates'],
-    queryFn: async () => normalize(await post<RawResponse>('/api/mydates', { oldDate: ALL, date: ALL, newOldDate: ALL, newNowDate: ALL, dashboard: false })),
+    queryKey: ['my-dates', withDentists],
+    queryFn: async () =>
+      normalize(
+        await post<RawResponse>(`/api/mydates${withDentists ? '?dentists=true' : ''}`, {
+          oldDate: ALL,
+          date: ALL,
+          newOldDate: ALL,
+          newNowDate: ALL,
+          dashboard: withDentists,
+        }),
+      ),
     refetchInterval: 5 * 60_000,
   });
 }

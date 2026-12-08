@@ -25,6 +25,7 @@ const appt = (i: number, d: Date, minutes: number | null, text: string | null = 
   const [name, tel, city, phase] = people[i % people.length]!;
   return {
     key: `k${i}-${d.getTime()}`,
+    kind: 'contact',
     contactId: i + 1,
     name,
     tel,
@@ -59,7 +60,7 @@ function Demo({ items }: { items: Appointment[] }) {
         items={items}
         now={now}
         selectedId={sel}
-        onSelect={setSel}
+        onSelect={(a) => setSel(a.contactId)}
         empty={
           <EmptyState icon={<CalendarClock />} title="Keine anstehenden Termine">
             Termine tragen Sie im Kontakt ein: Kontakt öffnen und „Termin eintragen“ wählen (Taste T).

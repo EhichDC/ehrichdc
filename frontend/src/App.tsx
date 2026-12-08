@@ -10,6 +10,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/toaster';
 import { ContactsPage } from '@/pages/contacts';
 import { DatesPage } from '@/pages/dates';
+import { OverviewPage } from '@/pages/overview';
+import { StatsPage } from '@/pages/stats';
 import { LoginPage } from '@/pages/login';
 import { HomePage } from '@/pages/home';
 
@@ -53,6 +55,9 @@ export function App() {
           <Routes>
             {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
             {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
+            {has('overview') && <Route path="/uebersicht" element={<OverviewPage nav={nav} name={me.name} />} />}
+            {/* Admin: im alten Menü nicht verlinkt, aber erreichbar (mit Labor-Filter) */}
+            {(has('stats') || access.isAdmin) && <Route path="/statistik" element={<StatsPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>

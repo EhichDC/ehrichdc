@@ -5,6 +5,7 @@ import { PhaseChip } from '@/components/edc/phase-chip';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, formatTime, isSameDay } from '@/lib/format';
+import { dentistPhaseLabel } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 
 const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'long' });
@@ -49,8 +50,9 @@ export function Agenda({
   empty,
 }: {
   items: Appointment[];
+  /** Ausgewählter Patientenkontakt */
   selectedId?: number | null;
-  onSelect: (contactId: number) => void;
+  onSelect: (a: Appointment) => void;
   now?: Date;
   /** Spalte „angelegt von“ (für Labore mit mehreren Nutzern und den Telefonservice). */
   showBy?: boolean;
@@ -87,7 +89,7 @@ export function Agenda({
                 {dayItems.map((a, i) => (
                   <Fragment key={a.key}>
                     {today && i === nowIndex && <NowLine now={now} />}
-                    <Row a={a} past={a.at.getTime() < now.getTime()} selected={selectedId === a.contactId} showBy={showBy} onSelect={onSelect} />
+                    <Row a={a} past={a.at.getTime() < now.getTime()} selected={a.kind === 'contact' && selectedId === a.contactId} showBy={showBy} onSelect={onSelect} />
                   </Fragment>
                 ))}
                 {today && nowIndex === -1 && <NowLine now={now} />}
@@ -109,12 +111,12 @@ function NowLine({ now }: { now: Date }) {
   );
 }
 
-function Row({ a, past, selected, showBy, onSelect }: { a: Appointment; past: boolean; selected: boolean; showBy: boolean; onSelect: (id: number) => void }) {
+function Row({ a, past, selected, showBy, onSelect }: { a: Appointment; past: boolean; selected: boolean; showBy: boolean; onSelect: (a: Appointment) => void }) {
   return (
     <li>
       <button
         type="button"
-        onClick={() => onSelect(a.contactId)}
+        onClick={() => onSelect(a)}
         aria-current={selected || undefined}
         className={cn(
           'grid w-full cursor-pointer grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] px-3 py-2.5 text-left outline-none transition-colors',
@@ -139,7 +141,13 @@ function Row({ a, past, selected, showBy, onSelect }: { a: Appointment; past: bo
         </span>
         <span className="flex items-center gap-3">
           {showBy && a.by && <span className="hidden max-w-[16ch] truncate text-[13px] text-muted-foreground xl:inline">von {a.by}</span>}
-          <PhaseChip phase={a.phase} className={cn(past && 'opacity-70')} />
+          {a.kind === 'dentist' ? (
+            <span className={cn('frost inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-medium', past && 'opacity-70')}>
+              Zahnarzt · {dentistPhaseLabel(a.phase)}
+            </span>
+          ) : (
+            <PhaseChip phase={a.phase} className={cn(past && 'opacity-70')} />
+          )}
         </span>
       </button>
     </li>

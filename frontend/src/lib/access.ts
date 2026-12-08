@@ -83,8 +83,10 @@ export interface NavItem {
  * bisherige CRM. Mit jedem fertigen Bereich wandert ein Eintrag hierher.
  */
 const BUILT: Partial<Record<NavId, string>> = {
+  overview: '/uebersicht',
   contacts: '/kontakte',
   dates: '/termine',
+  stats: '/statistik',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {

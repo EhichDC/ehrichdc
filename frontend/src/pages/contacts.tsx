@@ -7,6 +7,7 @@ import { ContactDetail } from '@/components/app/contact-detail';
 import { ContactsTable } from '@/components/app/contacts-table';
 import { DeleteContactDialog } from '@/components/app/contact/delete-dialog';
 import { NewContactDialog } from '@/components/app/new-contact-dialog';
+import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
 import { PhaseRing } from '@/components/edc/phase-ring';
 import { Button, Kbd } from '@/components/ui/button';
@@ -295,34 +296,5 @@ export function ContactsPage() {
         />
       )}
     </div>
-  );
-}
-
-function FilterSelect<V extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: V;
-  options: { value: V; label: string }[];
-  onChange: (v: V) => void;
-}) {
-  const active = value !== options[0]!.value;
-  return (
-    <Select value={value} onValueChange={(v) => onChange(v as V)}>
-      <SelectTrigger aria-label={label} className={cn('h-8 w-auto gap-1.5 text-[13px]', active && 'shadow-[0_0_0_1.5px_var(--primary)]')}>
-        <span className="text-muted-foreground">{label}:</span>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

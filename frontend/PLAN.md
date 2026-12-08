@@ -75,10 +75,21 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
 - **Admin-Kalender** (`/app/termine`): Im Bestand ist das Template leer, es gibt dort nichts nachzubauen.
 - Zahnarzt-Termine folgen mit Schritt 5.
 
-### 3 · Übersicht und Statistik (M)
+### 3 · Übersicht und Statistik (M) ✓ erledigt
 
-- Übersicht je Rolle (`latestcontacts`, `contact-stats`, `latestdates`, `feeds`)
-- Statistiken (`stats/contacts`), mit Diagrammen nach dem Diagramm-Leitfaden
+- **Übersicht** (`/uebersicht`):
+  - Phasen-Kacheln (Klick öffnet die Kontakte der Phase) und „Termine heute und morgen“. Für Admin/Telefonservice sind es die Rückrufe, bei Zahnarzt-Laboren kommen die Zahnarzt-Termine dazu.
+  - Neueste Kontakte und, wo erlaubt, zuletzt hinzugefügte Zahnärzte.
+  - Zahnarzt-Links führen bis Schritt 5 ins bisherige CRM.
+- **Statistiken** (`/statistik`):
+  - Zeitraum mit Voreinstellungen oder eigenem Zeitraum.
+  - Admin-Filter: Labor, Kontaktverwaltung, aktive oder inaktive Labore.
+  - Vier Kennzahlen mit Vergleich zum Vorzeitraum.
+  - Gestapelte Monatssäulen nach Phase mit Tooltip, Anteile je Zeitraum, Monatstabelle.
+  - Farben: eigene ordinale Diagramm-Rampe (`--chart-1…5`, `--chart-off`), mit dem dataviz-Validator hell und dunkel geprüft.
+- **Backend-Funde:**
+  - `resources/lang/de/months.php` übersetzte „May“ mit „Kann“. Korrigiert auf „Mai“.
+  - `/api/stats/contacts` grenzt nicht nach Rolle ein: Wer `lab_ids` leer lässt oder fremde IDs schickt, bekommt die Zahlen anderer Labore. Das neue Frontend schickt immer die eigene Labor-ID. Die Lücke ist offen (siehe Offene Fragen).
 
 ### 4 · Labore (L)
 
@@ -169,6 +180,8 @@ Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist d
 - **Hinweis aus der lokalen DB:** Nur 3 Standardlabore sind aktiv und nicht gelöscht. Mit Mitgliedschaft 1 (Kontaktverwaltung) ist keines mehr übrig.
 
 ## Offene Fragen
+
+- `/api/stats/contacts` für Nicht-Admins serverseitig auf das eigene Labor begrenzen? Kleine Backend-Änderung, schließt eine Datenlücke.
 
 - Welche Seiten aus Schritt 8 werden noch genutzt?
 - Testzugänge: Wir brauchen lokale Logins für Labor (Mitgliedschaft 0, 5, 6), dentist-crm-user und crm-user. Ich lege in der lokalen DB Test-Nutzer an, die echten bleiben unangetastet.

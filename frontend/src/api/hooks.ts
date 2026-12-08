@@ -22,6 +22,8 @@ export function useCurrentUser() {
 
 export * from './contacts';
 export * from './dates';
+export * from './dentists';
+export * from './stats';
 
 /** Rollen und Menü des angemeldeten Nutzers. Nur innerhalb des Login-Gates verwenden. */
 export function useAccess() {

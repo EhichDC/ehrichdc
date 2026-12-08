@@ -13,6 +13,10 @@ export const PHASES: { id: PhaseId; label: string; short: string }[] = [
 export const RING = PHASES.filter((p) => p.id !== 6);
 export const NO_INTEREST = PHASES[5];
 
+/** Zahnarzt-CRM: eigene Skala (dentist_phases im Bestand), 6 = bester Kunde. */
+export const DENTIST_PHASES = ['Fremd', 'Vertrauen', 'Beziehung', 'Testkunde', 'B-Kunde', 'A-Kunde'] as const;
+export const dentistPhaseLabel = (id: number) => DENTIST_PHASES[id - 1] ?? `Stufe ${id}`;
+
 export const phaseLabel = (id: number) => PHASES.find((p) => p.id === id)?.label ?? `Phase ${id}`;
 
 /** Grund je Stufe (Reiter, Swatches). */
