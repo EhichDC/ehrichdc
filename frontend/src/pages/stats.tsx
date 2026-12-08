@@ -1,17 +1,16 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { Loader2 } from 'lucide-react';
-import { useAccess, useContactStats, useLabOptions, type StatsFilter } from '@/api/hooks';
+import { useAccess, useContactStats, useDentistStats, useLabOptions, type StatsFilter } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
-import { MonthlyChart, PhaseLegend, ShareBar, StatTile, fmt, pct, share, sum } from '@/components/app/stats/charts';
+import { CONTACT_SCALE, DENTIST_SCALE, MonthlyChart, PhaseLegend, ShareBar, StatTile, fmt, pct, share, sum } from '@/components/app/stats/charts';
 import { Card } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/format';
-import { PHASES } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 
 type Range = 'monat' | '3m' | '6m' | '12m' | 'jahr' | 'vorjahr' | 'eigen';
@@ -64,9 +63,12 @@ function previousRange(from: string, to: string): [Date, Date] {
 
 const tri = (v: string | null) => (v === '1' ? true : v === '0' ? false : null);
 
-export function StatsPage() {
+export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }) {
   const access = useAccess()!;
   const admin = access.isAdmin;
+  const dentist = kind === 'dentist';
+  const scale = dentist ? DENTIST_SCALE : CONTACT_SCALE;
+  const noun = dentist ? { one: 'Zahnarzt', many: 'Zahnärzte', new: 'Neue Zahnärzte' } : { one: 'Kontakt', many: 'Kontakte', new: 'Neue Kontakte' };
   const [params, setParams] = useSearchParams();
   const set = (patch: Record<string, string | null>) =>
     setParams(
@@ -100,7 +102,9 @@ export function StatsPage() {
     queued: admin ? tri(queued) : null,
     activeLab: admin ? tri(active) : null,
   };
-  const { data, isLoading, isFetching, isError, refetch } = useContactStats(filter);
+  const contactStats = useContactStats(filter, !dentist);
+  const dentistStats = useDentistStats(filter, dentist);
+  const { data, isLoading, isFetching, isError, refetch } = dentist ? dentistStats : contactStats;
 
   const [pFrom, pTo] = previousRange(from, to);
   const vs = `ggü. ${formatDate(pFrom)}–${formatDate(pTo)}`;
@@ -109,6 +113,8 @@ export function StatsPage() {
   const total = sum(cur);
   const prevTotal = sum(prev);
   const advanced = (xs: number[]) => (xs[2] ?? 0) + (xs[3] ?? 0) + (xs[4] ?? 0);
+  const relation = (xs: number[]) => sum(xs.slice(2, 6));
+  const customers = (xs: number[]) => (xs[4] ?? 0) + (xs[5] ?? 0);
 
   const change = (a: number, b: number) => {
     if (!b) return null;
@@ -125,10 +131,10 @@ export function StatsPage() {
   return (
     <main className="min-w-0 flex-1 overflow-y-auto px-8 pb-10 pt-7">
       <PageHeader
-        title="Statistiken"
+        title={dentist ? 'Zahnarzt-Statistik' : 'Statistiken'}
         description={
           <>
-            Neue Kontakte nach Eingangsdatum, {formatDate(fromIso(from))}–{formatDate(fromIso(to))}
+            {dentist ? 'Neue Zahnärzte nach Anlagedatum' : 'Neue Kontakte nach Eingangsdatum'}, {formatDate(fromIso(from))}–{formatDate(fromIso(to))}
             {isFetching && !isLoading && <Loader2 className="ml-2 inline size-3.5 animate-spin align-[-2px]" />}
           </>
         }
@@ -156,6 +162,8 @@ export function StatsPage() {
                 className={cn('h-8 text-[13px]', lab && 'shadow-[0_0_0_1.5px_var(--primary)]')}
               />
             </div>
+            {!dentist && (
+              <>
             <FilterSelect
               label="Kontaktverwaltung"
               value={queued ?? 'reset'}
@@ -176,6 +184,8 @@ export function StatsPage() {
               ]}
               onChange={(v) => set({ aktiv: v === 'reset' ? null : v })}
             />
+              </>
+            )}
           </>
         )}
       </div>
@@ -199,6 +209,19 @@ export function StatsPage() {
         </div>
       ) : (
         <div className={cn('mt-6 grid gap-4 transition-opacity', isFetching && 'opacity-60')}>
+          {dentist ? (
+            <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+              <StatTile label="Neue Zahnärzte" value={fmt(total)} delta={change(total, prevTotal)} />
+              <StatTile
+                label="Beziehung oder weiter"
+                value={pct(share(relation(cur), total))}
+                delta={points(share(relation(cur), total), share(relation(prev), prevTotal))}
+                hint={!prevTotal ? `${fmt(relation(cur))} Zahnärzte` : undefined}
+              />
+              <StatTile label="Testkunden" value={fmt(cur[3] ?? 0)} delta={change(cur[3] ?? 0, prev[3] ?? 0)} hint={`${pct(share(cur[3] ?? 0, total))} der neuen Zahnärzte`} />
+              <StatTile label="A- und B-Kunden" value={fmt(customers(cur))} delta={change(customers(cur), customers(prev))} hint={`${pct(share(customers(cur), total))} der neuen Zahnärzte`} />
+            </section>
+          ) : (
           <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatTile label="Neue Kontakte" value={fmt(total)} delta={change(total, prevTotal)} />
             <StatTile
@@ -216,21 +239,26 @@ export function StatsPage() {
               hint={!prevTotal ? `${fmt(cur[5] ?? 0)} Kontakte` : undefined}
             />
           </section>
+          )}
 
           <Card className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-semibold">Neue Kontakte je Monat</h2>
-              <PhaseLegend />
+              <h2 className="text-[15px] font-semibold">{noun.new} je Monat</h2>
+              <PhaseLegend scale={scale} />
             </div>
             <div className="mt-4">
-              {data.months.some((m) => sum(m.counts) > 0) ? <MonthlyChart months={data.months} /> : <p className="py-10 text-center text-muted-foreground">Keine Kontakte im Zeitraum.</p>}
+              {data.months.some((m) => sum(m.counts) > 0) ? (
+                <MonthlyChart months={data.months} scale={scale} />
+              ) : (
+                <p className="py-10 text-center text-muted-foreground">Keine {noun.many} im Zeitraum.</p>
+              )}
             </div>
           </Card>
 
           <Card className="grid gap-5 p-6">
-            <h2 className="text-[15px] font-semibold">Wo die Kontakte heute stehen</h2>
-            <ShareBar label={`Ausgewählter Zeitraum`} counts={cur} />
-            <ShareBar label={`Vergleichszeitraum (${formatDate(pFrom)}–${formatDate(pTo)})`} counts={prev} />
+            <h2 className="text-[15px] font-semibold">Wo die {noun.many} heute stehen</h2>
+            <ShareBar label={`Ausgewählter Zeitraum`} counts={cur} scale={scale} />
+            <ShareBar label={`Vergleichszeitraum (${formatDate(pFrom)}–${formatDate(pTo)})`} counts={prev} scale={scale} />
           </Card>
 
           <Card className="overflow-x-auto p-2">
@@ -239,11 +267,11 @@ export function StatsPage() {
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="px-4 py-2.5 font-medium">Monat</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Kontakte</th>
-                  {admin && <th scope="col" className="px-3 py-2.5 text-right font-medium">Ohne Labor</th>}
-                  {PHASES.map((p) => (
-                    <th key={p.id} scope="col" className="px-3 py-2.5 text-right font-medium">
-                      {p.label}
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium">{noun.many}</th>
+                  {admin && !dentist && <th scope="col" className="px-3 py-2.5 text-right font-medium">Ohne Labor</th>}
+                  {scale.labels.map((l) => (
+                    <th key={l} scope="col" className="px-3 py-2.5 text-right font-medium">
+                      {l}
                     </th>
                   ))}
                 </tr>
@@ -257,7 +285,7 @@ export function StatsPage() {
                         {m.label}
                       </th>
                       <td className="px-3 py-2.5 text-right font-semibold">{fmt(t)}</td>
-                      {admin && <td className="px-3 py-2.5 text-right">{fmt(m.withoutLab)}</td>}
+                      {admin && !dentist && <td className="px-3 py-2.5 text-right">{fmt(m.withoutLab)}</td>}
                       {m.counts.map((v, i) => (
                         <td key={i} className="px-3 py-2.5 text-right">
                           {fmt(v)} <span className="text-muted-foreground">({pct(share(v, t))})</span>
@@ -271,9 +299,9 @@ export function StatsPage() {
                     Gesamt
                   </th>
                   <td className="px-3 py-2.5 text-right">{fmt(sum(data.months.map((m) => sum(m.counts))))}</td>
-                  {admin && <td className="px-3 py-2.5 text-right">{fmt(sum(data.months.map((m) => m.withoutLab)))}</td>}
-                  {PHASES.map((p, i) => (
-                    <td key={p.id} className="px-3 py-2.5 text-right">
+                  {admin && !dentist && <td className="px-3 py-2.5 text-right">{fmt(sum(data.months.map((m) => m.withoutLab)))}</td>}
+                  {scale.labels.map((l, i) => (
+                    <td key={l} className="px-3 py-2.5 text-right">
                       {fmt(sum(data.months.map((m) => m.counts[i] ?? 0)))}
                     </td>
                   ))}
@@ -281,7 +309,9 @@ export function StatsPage() {
               </tbody>
             </table>
             <p className="px-4 pb-3 pt-2 text-[12px] text-muted-foreground">
-              Gezählt wird jeder Kontakt im Monat seines Eingangs, mit der Phase, in der er heute steht. Kennzahlen und Anteile nur für Kontakte mit Labor.
+              {dentist
+                ? 'Gezählt wird jeder Zahnarzt im Monat seiner Anlage, mit der Stufe, in der er heute steht. Zahnärzte mit „Kein Interesse“ sind nicht enthalten.'
+                : 'Gezählt wird jeder Kontakt im Monat seines Eingangs, mit der Phase, in der er heute steht. Kennzahlen und Anteile nur für Kontakte mit Labor.'}
             </p>
           </Card>
         </div>

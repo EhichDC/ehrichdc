@@ -9,6 +9,8 @@ export function PhaseSwatch({ phase, className }: { phase: number; className?: s
       className={cn(
         'inline-block h-[13px] w-2.5 shrink-0 rounded-[5px_5px_2px_2px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)]',
         phaseBg[phase as PhaseId] ?? phaseBg[1],
+        // Stufe 1 ist fast weiß und verschwindet sonst auf hellem Grund
+        phase === 1 && 'shadow-[inset_0_0_0_1px_var(--phase-3)]',
         className,
       )}
     />

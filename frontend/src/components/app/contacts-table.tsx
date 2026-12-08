@@ -29,7 +29,7 @@ const columns = (showLab: boolean, showInternal: boolean, compact: boolean): Col
   {
     id: 'patientmeta.name',
     header: 'Name',
-    width: 'minmax(0,2.2fr)',
+    width: 'minmax(0,1.6fr)',
     sortable: true,
     cell: (c) => {
       const m = c.patientmeta;

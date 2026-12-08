@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { PHASES } from '@/lib/phases';
+import { DENTIST_PHASES, PHASES } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 
 /*
@@ -14,6 +14,23 @@ export const PHASE_FILL = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)',
 /** Textfarbe innerhalb einer Fläche (weiß oder fast schwarz je nach Helligkeit, je Theme). */
 const PHASE_INK = ['var(--chart-ink-1)', 'var(--chart-ink-2)', 'var(--chart-ink-3)', 'var(--chart-ink-4)', 'var(--chart-ink-5)', 'var(--chart-ink-off)'];
 
+/** Skala eines Diagramms: Beschriftung, Fläche und Schrift je Stufe (Index 0 = Stufe 1). */
+export interface ChartScale {
+  /** Mehrzahl für Beschriftungen, z. B. „Kontakte“ */
+  unit: string;
+  labels: string[];
+  fills: string[];
+  inks: string[];
+}
+export const CONTACT_SCALE: ChartScale = { unit: 'Kontakte', labels: PHASES.map((p) => p.label), fills: PHASE_FILL, inks: PHASE_INK };
+/** Zahnärzte: sechs Stufen Fremd … A-Kunde auf der vollen Rampe (Kein Interesse zählt der Server nicht). */
+export const DENTIST_SCALE: ChartScale = {
+  unit: 'Zahnärzte',
+  labels: DENTIST_PHASES.slice(0, 6),
+  fills: [1, 2, 3, 4, 5, 6].map((n) => `var(--chart-${n})`),
+  inks: [1, 2, 3, 4, 5, 6].map((n) => `var(--chart-ink-${n})`),
+};
+
 const nf = new Intl.NumberFormat('de-DE');
 const pf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 export const fmt = (n: number) => nf.format(n);
@@ -23,13 +40,13 @@ export const pct = (x: number) => `${pf.format(x * 100)} %`;
 
 /* ---------- Legende ---------- */
 
-export function PhaseLegend({ className }: { className?: string }) {
+export function PhaseLegend({ className, scale = CONTACT_SCALE }: { className?: string; scale?: ChartScale }) {
   return (
     <ul className={cn('flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground', className)} aria-label="Legende">
-      {PHASES.map((p, i) => (
-        <li key={p.id} className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px]" style={{ background: PHASE_FILL[i] }} aria-hidden />
-          {p.label}
+      {scale.labels.map((label, i) => (
+        <li key={label} className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-[3px]" style={{ background: scale.fills[i] }} aria-hidden />
+          {label}
         </li>
       ))}
     </ul>
@@ -103,7 +120,15 @@ function topRounded(x: number, y: number, w: number, h: number, r: number) {
 // Stapelreihenfolge von unten: Auftrag erhalten (dunkel, das Ergebnis) nach oben bis Neu, „Kein Interesse“ obenauf.
 const STACK = [4, 3, 2, 1, 0, 5];
 
-export function MonthlyChart({ months, height = 260 }: { months: { label: string; counts: number[] }[]; height?: number }) {
+export function MonthlyChart({
+  months,
+  height = 260,
+  scale = CONTACT_SCALE,
+}: {
+  months: { label: string; counts: number[] }[];
+  height?: number;
+  scale?: ChartScale;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const M = { top: 12, right: 8, bottom: 28, left: 44 };
@@ -125,7 +150,7 @@ export function MonthlyChart({ months, height = 260 }: { months: { label: string
   return (
     <div ref={ref} className="relative">
       {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label="Neue Kontakte je Monat nach Phase. Werte in der Tabelle darunter.">
+        <svg width={width} height={height} role="img" aria-label={`Neue ${scale.unit} je Monat nach Stufe. Werte in der Tabelle darunter.`}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" strokeWidth={1} shapeRendering="crispEdges" />
@@ -154,9 +179,9 @@ export function MonthlyChart({ months, height = 260 }: { months: { label: string
                   if (h <= 0) return null;
                   const yy = y1 + gapTop;
                   return top ? (
-                    <path key={p} d={topRounded(x, yy, barW, h, 4)} fill={PHASE_FILL[p]} opacity={hover === null || hover === i ? 1 : 0.45} />
+                    <path key={p} d={topRounded(x, yy, barW, h, 4)} fill={scale.fills[p]} opacity={hover === null || hover === i ? 1 : 0.45} />
                   ) : (
-                    <rect key={p} x={x} y={yy} width={barW} height={h} fill={PHASE_FILL[p]} opacity={hover === null || hover === i ? 1 : 0.45} />
+                    <rect key={p} x={x} y={yy} width={barW} height={h} fill={scale.fills[p]} opacity={hover === null || hover === i ? 1 : 0.45} />
                   );
                 })}
                 {i % every === 0 && (
@@ -173,7 +198,7 @@ export function MonthlyChart({ months, height = 260 }: { months: { label: string
                   fill="transparent"
                   tabIndex={0}
                   role="button"
-                  aria-label={`${m.label}: ${fmt(totals[i]!)} Kontakte`}
+                  aria-label={`${m.label}: ${fmt(totals[i]!)} ${scale.unit}`}
                   className="cursor-default outline-none"
                   onPointerEnter={() => setHover(i)}
                   onPointerLeave={() => setHover(null)}
@@ -187,6 +212,7 @@ export function MonthlyChart({ months, height = 260 }: { months: { label: string
       )}
       {hover !== null && months[hover] && (
         <ChartTooltip
+          scale={scale}
           left={Math.min(Math.max(M.left + band * hover + band / 2, 110), width - 110)}
           title={months[hover]!.label}
           total={totals[hover]!}
@@ -197,7 +223,7 @@ export function MonthlyChart({ months, height = 260 }: { months: { label: string
   );
 }
 
-function ChartTooltip({ left, title, total, counts }: { left: number; title: string; total: number; counts: number[] }) {
+function ChartTooltip({ left, title, total, counts, scale }: { left: number; title: string; total: number; counts: number[]; scale: ChartScale }) {
   return (
     <div
       role="tooltip"
@@ -209,10 +235,10 @@ function ChartTooltip({ left, title, total, counts }: { left: number; title: str
         <b className="num font-semibold">{fmt(total)}</b>
       </p>
       <ul className="mt-1.5 grid gap-0.5">
-        {PHASES.map((p, i) => (
-          <li key={p.id} className="flex items-center gap-2">
-            <span className="h-0.5 w-2.5 rounded-full" style={{ background: PHASE_FILL[i] }} aria-hidden />
-            <span className="flex-1 truncate text-muted-foreground">{p.label}</span>
+        {scale.labels.map((label, i) => (
+          <li key={label} className="flex items-center gap-2">
+            <span className="h-0.5 w-2.5 rounded-full" style={{ background: scale.fills[i] }} aria-hidden />
+            <span className="flex-1 truncate text-muted-foreground">{label}</span>
             <b className="num font-semibold">{fmt(counts[i] ?? 0)}</b>
           </li>
         ))}
@@ -223,7 +249,7 @@ function ChartTooltip({ left, title, total, counts }: { left: number; title: str
 
 /* ---------- Anteile je Zeitraum (hoher Segmentbalken) ---------- */
 
-export function ShareBar({ label, counts }: { label: string; counts: number[] }) {
+export function ShareBar({ label, counts, scale = CONTACT_SCALE }: { label: string; counts: number[]; scale?: ChartScale }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const total = sum(counts);
   const [hover, setHover] = useState<number | null>(null);
@@ -231,9 +257,9 @@ export function ShareBar({ label, counts }: { label: string; counts: number[] })
     <div>
       <p className="mb-1.5 flex justify-between text-[13px]">
         <span className="font-medium">{label}</span>
-        <span className="num text-muted-foreground">{fmt(total)} Kontakte</span>
+        <span className="num text-muted-foreground">{fmt(total)} {scale.unit}</span>
       </p>
-      <div ref={ref} className="relative flex h-7 gap-0.5" role="img" aria-label={`${label}: ${PHASES.map((p, i) => `${p.label} ${pct(share(counts[i] ?? 0, total))}`).join(', ')}`}>
+      <div ref={ref} className="relative flex h-7 gap-0.5" role="img" aria-label={`${label}: ${scale.labels.map((l, i) => `${l} ${pct(share(counts[i] ?? 0, total))}`).join(', ')}`}>
         {total === 0 ? (
           <div className="h-full flex-1 rounded-[4px] bg-[var(--chart-grid)]" />
         ) : (
@@ -245,7 +271,7 @@ export function ShareBar({ label, counts }: { label: string; counts: number[] })
               <div
                 key={i}
                 className="relative flex h-full min-w-[3px] items-center overflow-visible rounded-[4px] pl-1.5"
-                style={{ flexGrow: v, flexBasis: 0, background: PHASE_FILL[i], color: PHASE_INK[i], opacity: hover === null || hover === i ? 1 : 0.5 }}
+                style={{ flexGrow: v, flexBasis: 0, background: scale.fills[i], color: scale.inks[i], opacity: hover === null || hover === i ? 1 : 0.5 }}
                 onPointerEnter={() => setHover(i)}
                 onPointerLeave={() => setHover(null)}
               >
@@ -255,7 +281,7 @@ export function ShareBar({ label, counts }: { label: string; counts: number[] })
                     role="tooltip"
                     className="bg-card shadow-float ring-1 ring-[var(--control-line)] pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-[12px] text-foreground"
                   >
-                    <b className="num font-semibold">{fmt(v)}</b> <span className="text-muted-foreground">· {pct(s)} · {PHASES[i]!.label}</span>
+                    <b className="num font-semibold">{fmt(v)}</b> <span className="text-muted-foreground">· {pct(s)} · {scale.labels[i]}</span>
                   </span>
                 )}
               </div>

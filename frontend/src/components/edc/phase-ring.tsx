@@ -44,7 +44,7 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
         aria-selected={on}
         onClick={() => onChange(on ? null : id)}
         className={cn(
-          'tab-shape flex h-[84px] w-[136px] shrink-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
+          'tab-shape flex h-[84px] min-w-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
           'shadow-[var(--shadow-xs),inset_0_1px_0_var(--surface-edge),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_9%,transparent)] hover:-translate-y-0.5',
           swatch,
           strong && 'shadow-primary',
@@ -59,9 +59,16 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
   };
 
   return (
-    <div role="tablist" aria-label="Phase" className={cn('flex items-end gap-2.5 overflow-x-auto pb-1 pt-2.5', className)}>
+    // Reiter teilen sich die volle Breite, damit der Ring mit Filterleiste und Tabelle bündig abschließt;
+    // die Mindestbreite lässt schmale Fenster seitlich scrollen statt Beschriftungen zu quetschen.
+    <div
+      role="tablist"
+      aria-label="Phase"
+      style={{ gridTemplateColumns: `repeat(${steps.length},minmax(120px,1fr)) minmax(124px,0.8fr)` }}
+      className={cn('grid items-end gap-2.5 overflow-x-auto px-1 pb-1 pt-2.5 -mx-1', className)}
+    >
       {steps.map((p) => tab(p))}
-      {tab(off, 'ml-4 w-[118px]')}
+      {tab(off, 'ml-4')}
     </div>
   );
 }

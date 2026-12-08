@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MonthlyChart, PhaseLegend, ShareBar, StatTile } from '@/components/app/stats/charts';
+import { DENTIST_SCALE, MonthlyChart, PhaseLegend, ShareBar, StatTile } from '@/components/app/stats/charts';
 import { Card } from '@/components/ui/card';
 
 // Erfundene Zahlen
@@ -43,6 +43,20 @@ export const Anteile: Story = {
       <ShareBar label="Ausgewählter Zeitraum" counts={[80, 52, 41, 18, 9, 38]} />
       <ShareBar label="Vergleichszeitraum" counts={[60, 40, 30, 20, 7, 50]} />
       <ShareBar label="Ohne Kontakte" counts={[0, 0, 0, 0, 0, 0]} />
+    </Card>
+  ),
+};
+
+export const Zahnaerzte: Story = {
+  name: 'Zahnärzte (sechs Stufen)',
+  render: () => (
+    <Card className="grid max-w-[1100px] gap-5 p-6">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-[15px] font-semibold">Neue Zahnärzte je Monat</h2>
+        <PhaseLegend scale={DENTIST_SCALE} />
+      </div>
+      <MonthlyChart months={months} scale={DENTIST_SCALE} />
+      <ShareBar label="Ausgewählter Zeitraum" counts={[44, 16, 5, 3, 9, 6]} scale={DENTIST_SCALE} />
     </Card>
   ),
 };
