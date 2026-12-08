@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Loader2, MoreHorizontal, PanelRightOpen, Plus, Search, SearchX, Trash2, X } from 'lucide-react';
 import { useAccess, useDentistListActions, useDentistPhaseCounts, useDentists, useLabOptions, type DentistListItem } from '@/api/hooks';
 import { DentistDetail } from '@/components/app/dentist-detail';
 import { FilterSelect } from '@/components/app/filter-select';
 import { NewDentistDialog } from '@/components/app/new-dentist-dialog';
 import { PageHeader } from '@/components/app/page-header';
+import { RecordWorkspace, useRecordNav, useWideWorkspace } from '@/components/app/record-workspace';
 import { Avatar } from '@/components/edc/avatar';
 import { DentistPhaseChip } from '@/components/edc/phase-chip';
 import { PhaseRing, type RingStep } from '@/components/edc/phase-ring';
@@ -34,6 +35,7 @@ const OFF: RingStep = { id: DENTIST_NO_INTEREST, label: 'Kein Interesse', swatch
 /** Zahnarzt-CRM: Praxen eines Labors in sechs Kundenstufen. */
 export function DentistsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const selectedId = id ? Number(id) : null;
   const [params, setParams] = useSearchParams();
@@ -55,7 +57,7 @@ export function DentistsPage() {
 
   const filters = { search: q, status, lab };
   const counts = useDentistPhaseCounts(filters);
-  const { data, isFetching, isError } = useDentists({ ...filters, phase, page, perPage, sort: { name: sort.id, dir: sort.dir } });
+  const { data, isFetching, isError, isPlaceholderData } = useDentists({ ...filters, phase, page, perPage, sort: { name: sort.id, dir: sort.dir } });
   const rows = data?.data.data ?? [];
   const pg = data?.pagination;
 
@@ -95,6 +97,22 @@ export function DentistsPage() {
 
   const open = (did: number) => navigate({ pathname: `/zahnaerzte/${did}`, search: params.toString() });
   const close = () => navigate({ pathname: '/zahnaerzte', search: params.toString() });
+  const nav = useRecordNav({
+    ids: rows.map((d) => d.id),
+    selectedId,
+    page,
+    perPage,
+    pagination: pg,
+    ready: !isPlaceholderData && !!data,
+    open,
+    goToPage: (p) => {
+      const next = new URLSearchParams(params);
+      next.set('seite', String(p));
+      navigate({ pathname: location.pathname, search: next.toString() }, { replace: true });
+    },
+    noun: 'Zahnarzt',
+  });
+  const wide = useWideWorkspace();
 
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<DentistListItem | null>(null);
@@ -185,137 +203,144 @@ export function DentistsPage() {
   const subtitle = total === undefined ? 'Lädt …' : `${fmt.format(total)} ${total === 1 ? 'Zahnarzt' : 'Zahnärzte'}${q ? ` für „${q}“` : ''}`;
 
   return (
-    <div className="flex min-w-0 flex-1">
-      <main className="min-w-0 flex-1 overflow-y-auto px-8 pt-7">
-        <PageHeader
-          title="Zahnärzte"
-          description={
-            <>
-              {subtitle}
-              {isFetching && <Loader2 className="ml-2 inline size-3.5 animate-spin align-[-2px]" />}
-            </>
-          }
-          actions={
-            <>
-              <InputGroup
-                ref={searchRef}
-                type="search"
-                className="w-[340px]"
-                icon={<Search />}
-                end={<Kbd>/</Kbd>}
-                placeholder="Praxis, Name, Ort oder Telefon"
-                aria-label="Zahnärzte durchsuchen"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <Button onClick={() => setCreating(true)}>
-                <Plus /> Neuer Zahnarzt
-              </Button>
-            </>
-          }
-        />
-
-        <PhaseRing className="mt-6" steps={STEPS} off={OFF} value={phase} counts={counts} onChange={(p) => update({ stufe: p ? String(p) : null, seite: null })} />
-
-        <div role="toolbar" aria-label="Filter" className="mt-4 flex flex-wrap items-center gap-2">
-          <FilterSelect
-            label="Status"
-            value={status}
-            options={[
-              { value: 'reset', label: 'Ohne Archiv' },
-              { value: 'archived', label: 'Archiviert' },
-            ]}
-            onChange={(v) => setFilter('status', v)}
-          />
-          {isAdmin && (
-            <div className="w-[240px]">
-              <Combobox
-                options={labOptions}
-                value={lab}
-                onChange={(v) => setFilter('labor', v ?? 'reset')}
-                loading={labs.isLoading}
-                placeholder="Alle Labore"
-                searchPlaceholder="Labor suchen …"
-                className={cn('h-8 text-[13px]', lab !== 'reset' && 'shadow-[0_0_0_1.5px_var(--primary)]')}
-              />
-            </div>
-          )}
-          {anyFilter && (
-            <Button variant="ghost" size="sm" onClick={() => update({ status: null, labor: null, seite: null })}>
-              <X /> Filter zurücksetzen
-            </Button>
-          )}
-          <div className="ml-auto flex items-center gap-2 text-[13px] text-muted-foreground">
-            <span id="per-page">Pro Seite</span>
-            <Select value={String(perPage)} onValueChange={(v) => update({ pro: v === '50' ? null : v, seite: null })}>
-              <SelectTrigger aria-labelledby="per-page" className="h-8 w-[76px] text-[13px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PER_PAGE.map((n) => (
-                  <SelectItem key={n} value={String(n)}>
-                    {n}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="mt-3 pb-7">
-          {isError ? (
-            <p className="text-destructive" role="alert">
-              Zahnärzte konnten nicht geladen werden. Bitte Seite neu laden.
-            </p>
-          ) : (
-            <DataTable
-              label="Zahnärzte"
-              rows={rows}
-              columns={columns}
-              getRowId={(d) => d.id}
-              onRowClick={(d) => open(d.id)}
-              selectedId={selectedId}
-              loading={!data}
-              rowHeight={58}
-              sort={sort}
-              onSortChange={(s) => {
-                const v = `${s.id}.${s.dir}`;
-                update({ sort: v === DEFAULT_SORT ? null : v, seite: null });
-              }}
-              empty={
-                <EmptyState icon={<SearchX />} title="Keine Zahnärzte gefunden">
-                  Suche, Stufe oder Filter anpassen.
-                </EmptyState>
+    <>
+      <RecordWorkspace
+        id="zahnaerzte-detail"
+        onClose={close}
+        closeLabel="Zahnarzt schließen"
+        detail={(w) => selectedId && <DentistDetail id={selectedId} onClose={close} nav={nav} className={w ? 'w-full' : 'w-[min(540px,100vw)]'} />}
+        list={
+          <main className="h-full min-w-0 overflow-y-auto px-8 pt-7">
+            <PageHeader
+              title="Zahnärzte"
+              description={
+                <>
+                  {subtitle}
+                  {isFetching && <Loader2 className="ml-2 inline size-3.5 animate-spin align-[-2px]" />}
+                </>
               }
-              rowActions={
-                canDelete
-                  ? (d) => (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" aria-label={`Aktionen für ${d.dentistmeta?.praxisname ?? 'Zahnarzt'}`}>
-                            <MoreHorizontal />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem onSelect={() => open(d.id)}>
-                            <PanelRightOpen /> Öffnen
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem destructive onSelect={() => setDeleting(d)}>
-                            <Trash2 /> Löschen …
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )
-                  : undefined
+              actions={
+                <>
+                  <InputGroup
+                    ref={searchRef}
+                    type="search"
+                    className="w-[340px]"
+                    icon={<Search />}
+                    end={<Kbd>/</Kbd>}
+                    placeholder="Praxis, Name, Ort oder Telefon"
+                    aria-label="Zahnärzte durchsuchen"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  <Button onClick={() => setCreating(true)}>
+                    <Plus /> Neuer Zahnarzt
+                  </Button>
+                </>
               }
             />
-          )}
-        </div>
 
-        {pg && <Pagination sticky page={page} lastPage={pg.last_page} total={pg.total} from={pg.from ?? 0} to={pg.to ?? 0} onPage={(p) => update({ seite: String(p) })} />}
-      </main>
-      {selectedId && <DentistDetail id={selectedId} onClose={close} />}
+            <PhaseRing className="mt-6" compact={!!selectedId && wide} steps={STEPS} off={OFF} value={phase} counts={counts} onChange={(p) => update({ stufe: p ? String(p) : null, seite: null })} />
+
+            <div role="toolbar" aria-label="Filter" className="mt-4 flex flex-wrap items-center gap-2">
+              <FilterSelect
+                label="Status"
+                value={status}
+                options={[
+                  { value: 'reset', label: 'Ohne Archiv' },
+                  { value: 'archived', label: 'Archiviert' },
+                ]}
+                onChange={(v) => setFilter('status', v)}
+              />
+              {isAdmin && (
+                <div className="w-[240px]">
+                  <Combobox
+                    options={labOptions}
+                    value={lab}
+                    onChange={(v) => setFilter('labor', v ?? 'reset')}
+                    loading={labs.isLoading}
+                    placeholder="Alle Labore"
+                    searchPlaceholder="Labor suchen …"
+                    className={cn('h-8 text-[13px]', lab !== 'reset' && 'shadow-[0_0_0_1.5px_var(--primary)]')}
+                  />
+                </div>
+              )}
+              {anyFilter && (
+                <Button variant="ghost" size="sm" onClick={() => update({ status: null, labor: null, seite: null })}>
+                  <X /> Filter zurücksetzen
+                </Button>
+              )}
+              <div className={cn('ml-auto items-center gap-2 text-[13px] text-muted-foreground', selectedId && wide ? 'hidden' : 'flex')}>
+                <span id="per-page">Pro Seite</span>
+                <Select value={String(perPage)} onValueChange={(v) => update({ pro: v === '50' ? null : v, seite: null })}>
+                  <SelectTrigger aria-labelledby="per-page" className="h-8 w-[76px] text-[13px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PER_PAGE.map((n) => (
+                      <SelectItem key={n} value={String(n)}>
+                        {n}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="mt-3 pb-7">
+              {isError ? (
+                <p className="text-destructive" role="alert">
+                  Zahnärzte konnten nicht geladen werden. Bitte Seite neu laden.
+                </p>
+              ) : (
+                <DataTable
+                  label="Zahnärzte"
+                  rows={rows}
+                  columns={columns}
+                  getRowId={(d) => d.id}
+                  onRowClick={(d) => open(d.id)}
+                  selectedId={selectedId}
+                  loading={!data}
+                  rowHeight={58}
+                  sort={sort}
+                  onSortChange={(s) => {
+                    const v = `${s.id}.${s.dir}`;
+                    update({ sort: v === DEFAULT_SORT ? null : v, seite: null });
+                  }}
+                  empty={
+                    <EmptyState icon={<SearchX />} title="Keine Zahnärzte gefunden">
+                      Suche, Stufe oder Filter anpassen.
+                    </EmptyState>
+                  }
+                  rowActions={
+                    canDelete
+                      ? (d) => (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon-sm" aria-label={`Aktionen für ${d.dentistmeta?.praxisname ?? 'Zahnarzt'}`}>
+                                <MoreHorizontal />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem onSelect={() => open(d.id)}>
+                                <PanelRightOpen /> Öffnen
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem destructive onSelect={() => setDeleting(d)}>
+                                <Trash2 /> Löschen …
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )
+                      : undefined
+                  }
+                />
+              )}
+            </div>
+
+            {pg && <Pagination sticky page={page} lastPage={pg.last_page} total={pg.total} from={pg.from ?? 0} to={pg.to ?? 0} onPage={(p) => update({ seite: String(p) })} />}
+          </main>
+        }
+      />
 
       <NewDentistDialog open={creating} onOpenChange={setCreating} ownLabId={isAdmin ? undefined : access.lab?.id} onCreated={open} />
       <ConfirmDialog
@@ -329,6 +354,6 @@ export function DentistsPage() {
       >
         <p>Der Zahnarzt verschwindet aus der Liste, seine Termine werden mit gelöscht.</p>
       </ConfirmDialog>
-    </div>
+    </>
   );
 }

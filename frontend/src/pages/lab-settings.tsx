@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { CalendarOff, Check, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { CalendarOff, Check, ChevronRight, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { ForbiddenError, WEEKDAYS, useAccess, useLabSettingActions, useLabSettings, type LabSettingItem, type LabWithSettings, type Timeframe } from '@/api/hooks';
 import { PageHeader } from '@/components/app/page-header';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -282,14 +283,21 @@ function ExcludedDays({ lab }: { lab: LabWithSettings }) {
           <p className="text-[13px] text-muted-foreground">Keine freigehaltenen Tage geplant.</p>
         )}
         {past.length > 0 && (
-          <details className="mt-3">
-            <summary className="cursor-pointer select-none text-[13px] text-muted-foreground">Vergangene ({past.length})</summary>
-            <ul aria-label="Vergangene freigehaltene Tage" className="mt-2 grid gap-1 opacity-70">
-              {[...past].reverse().map((b) => (
-                <BlockRow key={b.from} block={b} onDelete={() => setDeleting(b)} />
-              ))}
-            </ul>
-          </details>
+          <Collapsible className="mt-2">
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm" className="group -ml-2 text-muted-foreground">
+                <ChevronRight className="transition-transform group-data-[state=open]:rotate-90" />
+                Vergangene ({past.length})
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <ul aria-label="Vergangene freigehaltene Tage" className="mt-1 grid gap-1 opacity-70">
+                {[...past].reverse().map((b) => (
+                  <BlockRow key={b.from} block={b} onDelete={() => setDeleting(b)} />
+                ))}
+              </ul>
+            </CollapsibleContent>
+          </Collapsible>
         )}
       </div>
 

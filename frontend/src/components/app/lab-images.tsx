@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { ImagePlus, Info, Loader2, Trash2 } from 'lucide-react';
 import { useLabImageActions, useLabImages, type ImageKind, type LabImage } from '@/api/hooks';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -41,16 +42,13 @@ export function LabImages({ labId }: { labId: number }) {
         </div>
       )}
 
-      <details className="mt-6 text-[13px] text-muted-foreground">
-        <summary className="cursor-pointer select-none font-medium text-foreground/80">Hinweise zu den Dateien</summary>
-        <ul className="mt-2 list-disc space-y-0.5 pl-5">
-          <li>Mögliche Dateiformate: JPEG, PNG</li>
-          <li>Maximale Dateigröße: 1 MB (empfohlen: unter 300 KB)</li>
-          <li>Empfohlene Auflösung: einheitlich bei allen Bildern</li>
-          <li>Empfohlene Mindestbreite und -höhe: 300 px</li>
-          <li>Optimaler Hintergrund: weiß</li>
-        </ul>
-      </details>
+      <Alert className="mt-6">
+        <Info />
+        <AlertTitle>Hinweise zu den Dateien</AlertTitle>
+        <AlertDescription>
+          JPEG oder PNG, höchstens 1 MB (besser unter 300 KB), mindestens 300 × 300 px. Am besten alle Bilder in gleicher Auflösung und auf weißem Hintergrund.
+        </AlertDescription>
+      </Alert>
 
       <ConfirmDialog
         open={!!deleting}

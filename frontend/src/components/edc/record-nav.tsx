@@ -11,20 +11,22 @@ export interface RecordNavProps {
   total: number;
   onPrev?: () => void;
   onNext?: () => void;
+  /** Was durchgeblättert wird, für Tooltips und Screenreader. */
+  noun?: string;
 }
 
 /** „3 von 41“ mit Pfeilen: Wer eine gefilterte Liste abtelefoniert, wechselt so ohne Umweg über die Tabelle. */
-export function RecordNav({ position, total, onPrev, onNext }: RecordNavProps) {
+export function RecordNav({ position, total, onPrev, onNext, noun = 'Kontakt' }: RecordNavProps) {
   return (
     <div className="flex items-center gap-1.5">
       <ButtonGroup>
-        <Tooltip content={<>Vorheriger Kontakt <Kbd>K</Kbd></>} side="bottom">
-          <Button variant="ghost" size="icon-sm" aria-label="Vorheriger Kontakt" disabled={!onPrev} onClick={onPrev}>
+        <Tooltip content={<>Vorheriger {noun} <Kbd>K</Kbd></>} side="bottom">
+          <Button variant="ghost" size="icon-sm" aria-label={`Vorheriger ${noun}`} disabled={!onPrev} onClick={onPrev}>
             <ChevronUp />
           </Button>
         </Tooltip>
-        <Tooltip content={<>Nächster Kontakt <Kbd>J</Kbd></>} side="bottom">
-          <Button variant="ghost" size="icon-sm" aria-label="Nächster Kontakt" disabled={!onNext} onClick={onNext}>
+        <Tooltip content={<>Nächster {noun} <Kbd>J</Kbd></>} side="bottom">
+          <Button variant="ghost" size="icon-sm" aria-label={`Nächster ${noun}`} disabled={!onNext} onClick={onNext}>
             <ChevronDown />
           </Button>
         </Tooltip>
