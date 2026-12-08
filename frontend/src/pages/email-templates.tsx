@@ -21,6 +21,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { RichText } from '@/components/ui/rich-text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip } from '@/components/ui/tooltip';
 import { notify } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 
@@ -64,11 +65,11 @@ export function EmailTemplatesPage() {
       <PageHeader title="E-Mail-Vorlagen" description="Texte der E-Mails, die das CRM automatisch an Kontakte und Labore schickt." />
 
       {isError ? (
-        <Card className="mt-6 max-w-[1320px]">
+        <Card className="mt-6">
           <EmptyState title="Vorlagen konnten nicht geladen werden" />
         </Card>
       ) : (
-        <div className="mt-6 grid max-w-[1320px] items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
           <Card className="p-2 lg:sticky lg:top-4">
             <nav aria-label="Vorlagen">
               {isLoading
@@ -184,7 +185,7 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
   return (
     <Card className="min-w-0 p-0">
       <Tabs value={tab} onValueChange={setTab}>
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 px-6 pb-4 pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-6 pb-2 pt-5">
           <div className="min-w-0">
             <h2 className="text-[17px] font-semibold leading-6">{parseShortDescription(saved.short_description).text || t.name}</h2>
             <p className="mt-0.5 font-mono text-xs text-muted-foreground">{t.name}</p>
@@ -199,7 +200,8 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
           </TabsList>
         </div>
 
-        <TabsContent value="edit" className="grid gap-6 px-6 py-5 xl:grid-cols-[minmax(0,1fr)_250px]">
+        {/* Breit: Felder links, rechte Spalte mit Versand-Infos und Platzhaltern. Schmal: alles untereinander. */}
+        <TabsContent value="edit" className="grid gap-6 px-6 pb-6 pt-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="grid min-w-0 content-start gap-5">
             <div data-mail-field>
               <FormField label="Betreff">
@@ -208,7 +210,7 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
             </div>
             <div data-mail-field>
               <FormField label="Text">
-                <RichText value={draft.body} onChange={set('body')} minHeight={260} />
+                <RichText value={draft.body} onChange={set('body')} minHeight={340} />
               </FormField>
             </div>
             <div data-mail-field>
@@ -216,36 +218,41 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
                 <RichText value={draft.footer} onChange={set('footer')} minHeight={90} />
               </FormField>
             </div>
-            <div className="grid gap-4 border-t border-border/70 pt-5 md:grid-cols-2">
+          </div>
+
+          <aside aria-label="Versand und Platzhalter" className="grid min-w-0 content-start gap-4 xl:sticky xl:top-0 xl:self-start">
+            <div className="grid gap-4 rounded-xl bg-foreground/[0.03] p-4">
               <FormField label="Wann wird sie verschickt?" hint="Steht in der Liste links.">
                 <Textarea rows={3} value={label} onChange={(e) => set('short_description')(prefix + e.target.value)} />
               </FormField>
               <FormField label="Notiz">
-                <Textarea rows={3} value={draft.description} onChange={(e) => set('description')(e.target.value)} />
+                <Textarea rows={2} value={draft.description} onChange={(e) => set('description')(e.target.value)} />
               </FormField>
             </div>
-          </div>
 
-          <aside aria-labelledby="placeholders" className="min-w-0 xl:sticky xl:top-4 xl:self-start">
-            <h3 id="placeholders" className="text-[13px] font-semibold">
-              Platzhalter
-            </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">Klick fügt an der Cursorposition ein. Beim Versand setzt das CRM die echten Werte ein.</p>
-            <ul className="mt-3 grid max-h-[560px] gap-0.5 overflow-y-auto pr-1">
-              {MAIL_PLACEHOLDERS.map((p) => (
-                <li key={p.key}>
-                  <button
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => insert(p.key)}
-                    className="w-full cursor-pointer rounded-[8px] px-2 py-1.5 text-left hover:bg-primary/5"
-                  >
-                    <code className="text-[12px] font-medium text-primary">{p.key}</code>
-                    <span className="block text-xs leading-4 text-muted-foreground">{p.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <section aria-labelledby="placeholders" className="rounded-xl bg-foreground/[0.03] p-4">
+              <h3 id="placeholders" className="text-[13px] font-semibold">
+                Platzhalter
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">Klick fügt an der Cursorposition ein, beim Versand setzt das CRM die echten Werte ein. Bedeutung beim Überfahren.</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {MAIL_PLACEHOLDERS.map((p) => (
+                  <li key={p.key}>
+                    <Tooltip content={p.label} side="top">
+                      <button
+                        type="button"
+                        aria-label={`${p.key} einfügen: ${p.label}`}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => insert(p.key)}
+                        className="h-7 cursor-pointer rounded-md bg-card px-2 font-mono text-[12px] font-medium text-primary shadow-[var(--shadow-xs),0_0_0_1px_var(--surface-edge)] outline-none transition-[background-color,box-shadow] hover:bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] focus-visible:ring-2 focus-visible:ring-ring/50"
+                      >
+                        {p.key}
+                      </button>
+                    </Tooltip>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </aside>
         </TabsContent>
 
@@ -254,7 +261,8 @@ function TemplateEditor({ template: t, onDirtyChange }: { template: EmailTemplat
         </TabsContent>
       </Tabs>
 
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-[inherit] border-t border-border/70 bg-background/75 px-6 py-3 backdrop-blur-xl">
+      {/* -bottom-8: main hat pb-8, Chrome heftet sonst 32px über dem Rand an und Inhalt scrollt darunter durch */}
+      <div className="sticky -bottom-8 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-[inherit] bg-[var(--surface-glass-hi)] px-6 py-3 shadow-[0_-10px_24px_-16px_rgba(16,32,40,0.3)] backdrop-blur-xl backdrop-saturate-150">
         <span className="text-[13px] text-muted-foreground" aria-live="polite">
           {dirty ? 'Ungespeicherte Änderungen' : 'Alles gespeichert'}
         </span>
