@@ -4,8 +4,10 @@ Stand: 08.12.2026 · Branch `redesign` · ergänzt [PLAN.md](PLAN.md). Dort steh
 
 ## Kurzfassung
 
-- **Die Glas-Welt bleibt und wird geschärft.** Glas trägt Rahmen und schwebende Ebenen: Seitenleiste, Drawer-Kopf, Dialoge, Menüs, Befehlspalette. Daten stehen auf festen, kontrastreichen Flächen: Tabellenzeilen, Drawer-Inhalt, Formulare.
-- **Brücke zur Website rainerehrich.de:** Hauptaktionen werden Pills mit dem Website-Verlauf. Karten bekommen 22px Radius und den weichen Website-Schatten. Seitentitel stehen in Lora (zu bestätigen).
+> **Aktualisiert 08.12.2026 – Richtung „Klarglas“.** Die ursprüngliche Trennung „Glas für Rahmen, feste Flächen für Daten“ und der Website-Verlauf auf Buttons sind abgelöst. Das gültige System steht in [DESIGN.md](DESIGN.md); Abschnitte 2 und 3 unten sind der Stand vor Klarglas und bleiben als Verlauf stehen.
+
+- **Klarglas statt Linien und Verläufen.** Alles ist klares Glas in Ebenen: Platten für Daten (Tabelle, Karten, Kennzahlen), Glasfelder in Werkzeugleisten, der Drawer als dichteres Glas mit Abschnittsplatten, helles schwebendes Glas für Dialoge, Menüs, ⌘K und Toasts. Form entsteht aus Lichtkante, hellem Innenrand und großen, weichen, getönten Schatten; Bedienelemente haben keine Verläufe.
+- **Brücke zur Website rainerehrich.de:** Inter für Text, Lora Semibold für Überschriften. Die Hauptaktion ist eine klare Petrol-Fläche mit Lichtkante statt Verlauf.
 - **Der Zahnfarbring wird zum durchgehenden System:** Filter, Phasen-Leiste in der Tabelle und Stepper im Drawer.
 - **Der Kontakt-Drawer wird zur Arbeitsfläche fürs Telefonieren:** fester Kopf mit Nummer und Aktionen, „3 von 41“ mit Pfeilen und J/K, Rückruf-Schnellwahl. Die Telefonie selbst bleibt, wie sie ist (keine Anbindung, kein Anrufmodus).
 - **Alle shadcn-Bausteine, die uns fehlen,** kommen dazu: Kalender und Datum-Zeit-Auswahl, Befehlspalette, Spinner, Field, Accordion, Item, Resizable und weitere. Jeder Baustein bekommt eine Story im Storybook.
@@ -196,7 +198,7 @@ Aufwand: S = bis ein halber Tag, M = etwa ein Tag, L = mehrere Tage.
 | **D3 Arbeitsfluss** | Rückruf-Schnellwahl, ActivityFeed mit Filtern, „Erfasst, weiter“-Choreografie | M |
 | **D4 ⌘K** | globale Befehlspalette mit Telefonnummer-Suche und Aktionen | M |
 | **D5 Übertragen** | native Datumsfelder ersetzen, Zahnärzte-Arbeitsfläche, Agenda-HoverCard, Login, Admin-Formulare | L |
-| **D6 Abschluss** | Dark-Mode-Werte, Finish-Review, DESIGN.md aus dem gebauten Stand | M |
+| **D6 Abschluss** | Dark-Mode-Werte, Finish-Review, DESIGN.md aus dem gebauten Stand – dazwischen Richtungswechsel zu Klarglas auf allen Seiten, im Drawer und in allen schwebenden Ebenen (08.12.2026) | M |
 
 Jeder Schritt wird im Browser geprüft (1280 und 1440, hell und dunkel) und als eigener Commit abgelegt, wie in PLAN.md.
 

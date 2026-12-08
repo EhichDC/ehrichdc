@@ -209,7 +209,7 @@ export function SystemSettingsPage() {
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-8 flex items-center justify-between gap-3 glass-dock-bottom [--dock-bg:color-mix(in_oklab,var(--background)_72%,transparent)] shadow-[0_-10px_24px_-18px_rgba(16,32,40,0.3)] px-8 py-3">
+      <div className="sticky bottom-0 z-10 -mx-8 flex items-center justify-between gap-3 glass-dock-bottom [--dock-bg:color-mix(in_oklab,var(--background)_72%,transparent)] shadow-[0_-10px_24px_-18px_rgb(var(--shadow-tint)/0.3)] px-8 py-3">
         <span className="text-[13px] text-muted-foreground" aria-live="polite">
           {dirty ? (changes.length === 1 ? '1 ungespeicherte Änderung' : `${changes.length} ungespeicherte Änderungen`) : 'Alles gespeichert'}
         </span>

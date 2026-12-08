@@ -257,7 +257,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
       size="sm"
       aria-pressed={on}
       onClick={() => onChange(!on)}
-      className="h-8 text-[13px]"
+      className="h-8 rounded-full text-[13px]"
     >
       {label}
     </Button>
