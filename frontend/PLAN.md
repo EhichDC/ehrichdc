@@ -117,7 +117,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - Zahnarzt-Kontakte: Liste und Detail (`alldentists`, `dentist/{id}/*`, `tododentist`)
 - Zahnarzt-Termine (`mydates/dentist`)
 - Zahnarzt-Statistik (`stats/dentists-contacts`)
-- Laborbenutzer verwalten (`allLabUsers`, `createLabUsers`, `lab-users/toggle-active`, `lab-users/delete`)
+- ✓ **Laborbenutzer** (`/laborbenutzer`, ersetzt `/app/lab-users`; Inhaber von Gruppe 5/6 und Zahnarzt-CRM-Nutzer): Liste, anlegen (Name, E-Mail, Passwort ab 8 Zeichen), aktivieren/deaktivieren und löschen ohne Aktivität nur für den Inhaber. Grenze wie bisher: ab zwei aktiven weiteren Benutzern kein neuer Zugang und kein Aktivieren. Backend-Funde: `lab-users/toggle-active` prüft weder Rolle noch Labor (jeder angemeldete Nutzer kann jeden Nutzer sperren); `createLabUsers` prüft nur bei Gruppe 6 und nur die Gesamtzahl 3, prüft kein Passwort und gibt dem neuen Nutzer alle Rollen des Anlegenden.
 
 ### 6 · Admin (M)
 

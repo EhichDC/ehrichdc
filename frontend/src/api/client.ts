@@ -5,6 +5,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Bei 422 die Laravel-Fehler je Feld, z. B. `{ email: ['…'] }` */
+    public fields?: Record<string, string[]>,
   ) {
     super(message);
   }
@@ -29,7 +31,10 @@ async function handle<T>(res: Response): Promise<T> {
     window.dispatchEvent(new CustomEvent('edc:unauthenticated'));
     throw new ApiError(res.status, 'Bitte erneut anmelden.');
   }
-  if (!res.ok) throw new ApiError(res.status, `Server antwortet mit ${res.status}.`);
+  if (!res.ok) {
+    const fields = res.status === 422 ? await res.json().then((b) => (b?.errors ?? b) as Record<string, string[]>).catch(() => undefined) : undefined;
+    throw new ApiError(res.status, `Server antwortet mit ${res.status}.`, fields);
+  }
   const type = res.headers.get('content-type') ?? '';
   return (type.includes('json') ? res.json() : res.text()) as Promise<T>;
 }

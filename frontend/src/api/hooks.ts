@@ -36,3 +36,4 @@ export function useAccess() {
   const { data: me } = useCurrentUser();
   return useMemo(() => (me ? accessFor(me) : null), [me]);
 }
+export * from './lab-users';
