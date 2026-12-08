@@ -58,15 +58,24 @@ class OverviewController extends Controller
             return $q;
         };
 
+        // Das Protokoll wird je Frage einmal gruppiert gelesen und dann verknüpft. Eine Unterabfrage je Kontakt
+        // war auf Live-Datenmengen (MyISAM, ohne passenden Index) nicht tragbar.
         // Seit wann in der aktuellen Phase: letzter Phasenwechsel, sonst Eingang
-        $phaseSince = "COALESCE((SELECT MAX(a.created_at) FROM activity_log a WHERE a.subject_type = ? AND a.subject_id = patients.id AND a.description = 'phase_switched'), patients.created_at)";
+        $phaseSwitch = Activity::query()->toBase()
+            ->selectRaw('subject_id, MAX(created_at) AS at')
+            ->where('subject_type', $morph)->where('description', 'phase_switched')
+            ->groupBy('subject_id');
         // Letzte Aktivität eines Menschen (automatische Mails zählen nicht), sonst Eingang
-        $lastActivity = "COALESCE((SELECT MAX(a.created_at) FROM activity_log a WHERE a.subject_type = ? AND a.subject_id = patients.id AND a.causer_id IS NOT NULL), patients.created_at)";
+        $lastAction = Activity::query()->toBase()
+            ->selectRaw('subject_id, MAX(created_at) AS at')
+            ->where('subject_type', $morph)->whereNotNull('causer_id')
+            ->groupBy('subject_id');
 
         $staleBefore = Carbon::now()->subDays(self::STALE_DAYS)->toDateTimeString();
         $rows        = $scope()
             ->whereBetween('patients.phase', [1, 5])
-            ->selectRaw("patients.phase, COUNT(*) AS total, SUM(CASE WHEN patients.phase < 5 AND {$phaseSince} < ? THEN 1 ELSE 0 END) AS stale", [$morph, $staleBefore])
+            ->leftJoinSub($phaseSwitch, 'ps', 'ps.subject_id', '=', 'patients.id')
+            ->selectRaw('patients.phase, COUNT(*) AS total, SUM(CASE WHEN patients.phase < 5 AND COALESCE(ps.at, patients.created_at) < ? THEN 1 ELSE 0 END) AS stale', [$staleBefore])
             ->groupBy('patients.phase')
             ->get()
             ->keyBy('phase');
@@ -88,7 +97,9 @@ class OverviewController extends Controller
             'stalled'    => [
                 'total' => (clone $stalled)->count(),
                 'items' => $this->items(
-                    $stalled->selectRaw("patients.*, {$lastActivity} AS since", [$morph])->orderBy('since')->take(self::LIST_SIZE)->get(),
+                    $stalled->leftJoinSub($lastAction, 'la', 'la.subject_id', '=', 'patients.id')
+                        ->selectRaw('patients.*, COALESCE(la.at, patients.created_at) AS since')
+                        ->orderBy('since')->take(self::LIST_SIZE)->get(),
                     true
                 ),
             ],
