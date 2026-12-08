@@ -33,7 +33,7 @@ export function ConfirmDialog({
   return (
     <A.Root open={open} onOpenChange={onOpenChange}>
       <A.Portal>
-        <A.Overlay className="fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--foreground)_22%,transparent)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <A.Overlay className="fixed inset-0 z-50 bg-scrim backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <A.Content
           className={cn(
             'glass shadow-float fixed left-1/2 top-1/2 z-50 w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 outline-none',

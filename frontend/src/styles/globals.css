@@ -49,6 +49,7 @@
   --color-edge: var(--surface-edge);
   --color-cta-from: var(--cta-from);
   --color-cta-to: var(--cta-to);
+  --color-scrim: var(--scrim);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
