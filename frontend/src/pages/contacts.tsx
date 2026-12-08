@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useDefaultLayout } from 'react-resizable-panels';
 import { Loader2, MoreHorizontal, PanelRightOpen, Plus, Search, Trash2, X } from 'lucide-react';
 import { useAccess, useContacts, useLabOptions, usePhaseCounts } from '@/api/hooks';
 import type { Contact, ContactFilters, StatusFilter } from '@/api/types';
@@ -16,9 +17,12 @@ import type { SortState } from '@/components/ui/data-table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { InputGroup } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { PhaseId } from '@/lib/phases';
 import { useDebounced } from '@/lib/use-debounced';
+import { useHotkeys } from '@/lib/hotkeys';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 
 const fmt = new Intl.NumberFormat('de-DE');
@@ -35,6 +39,7 @@ const STATUS: { value: StatusFilter; label: string }[] = [
 
 export function ContactsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const selectedId = id ? Number(id) : null;
   const [params, setParams] = useSearchParams();
@@ -59,7 +64,7 @@ export function ContactsPage() {
 
   const filters: Omit<ContactFilters, 'phase'> = { search: q, status, lab, queued, documents };
   const counts = usePhaseCounts(filters);
-  const { data, isFetching, isError } = useContacts({ ...filters, phase, page, perPage, sort: { name: sort.id, dir: sort.dir } });
+  const { data, isFetching, isError, isPlaceholderData } = useContacts({ ...filters, phase, page, perPage, sort: { name: sort.id, dir: sort.dir } });
   const contacts = data?.data.data ?? [];
   const pg = data?.pagination;
 
@@ -101,6 +106,45 @@ export function ContactsPage() {
   const open = (cid: number) => navigate({ pathname: `/kontakte/${cid}`, search: params.toString() });
   const close = () => navigate({ pathname: '/kontakte', search: params.toString() });
 
+  // Vor/Zurück durch die Liste, auch über Seitengrenzen: Seite wechseln, dann den ersten bzw. letzten Kontakt öffnen
+  const [pending, setPending] = useState<'first' | 'last' | null>(null);
+  const idx = selectedId ? contacts.findIndex((c) => c.id === selectedId) : -1;
+  const turnPage = (p: number, pick: 'first' | 'last') => {
+    const next = new URLSearchParams(params);
+    next.set('seite', String(p));
+    setPending(pick);
+    navigate({ pathname: location.pathname, search: next.toString() }, { replace: true });
+  };
+  useEffect(() => {
+    if (!pending || isPlaceholderData || !data || pg?.current_page !== page) return;
+    const c = pending === 'first' ? contacts[0] : contacts[contacts.length - 1];
+    setPending(null);
+    if (c) open(c.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, isPlaceholderData, data, page]);
+  const prev =
+    idx > 0 ? () => open(contacts[idx - 1]!.id) : idx === 0 && page > 1 ? () => turnPage(page - 1, 'last') : undefined;
+  const next =
+    idx >= 0 && idx < contacts.length - 1
+      ? () => open(contacts[idx + 1]!.id)
+      : idx === contacts.length - 1 && pg && page < pg.last_page
+        ? () => turnPage(page + 1, 'first')
+        : undefined;
+  const nav = idx >= 0 && pg ? { position: (page - 1) * perPage + idx + 1, total: pg.total, onPrev: prev, onNext: next } : undefined;
+  const navKeys = useMemo(() => {
+    // Offene Dialoge und Menüs haben Vorrang
+    const free = (fn?: () => void) => () => !document.querySelector('[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]') && fn?.();
+    return { j: free(next), k: free(prev), arrowdown: free(next), arrowup: free(prev) };
+  }, [next, prev]);
+  useHotkeys(navKeys, !!selectedId);
+  // Die gewählte Zeile bleibt beim Durchblättern im Blick
+  useEffect(() => {
+    document.querySelector('[role="row"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [selectedId]);
+
+  const wide = useMediaQuery('(min-width: 1280px)');
+  const layout = useDefaultLayout({ id: 'kontakte-detail', panelIds: selectedId && wide ? ['liste', 'detail'] : ['liste'] });
+
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
@@ -111,9 +155,13 @@ export function ContactsPage() {
     return `${fmt.format(total)} ${total === 1 ? 'Kontakt' : 'Kontakte'}${q ? ` für „${q}“` : ''}`;
   }, [total, q]);
 
+  const detail = selectedId ? <ContactDetail id={selectedId} onClose={close} nav={nav} className={wide ? 'w-full' : 'w-[min(540px,100vw)]'} /> : null;
+
   return (
     <div className="flex min-w-0 flex-1">
-      <main className="min-w-0 flex-1 overflow-y-auto px-8 pt-7">
+      <ResizablePanelGroup defaultLayout={layout.defaultLayout} onLayoutChanged={layout.onLayoutChanged}>
+      <ResizablePanel id="liste" minSize={560}>
+      <main className="h-full min-w-0 overflow-y-auto px-8 pt-7">
         <PageHeader
           title="Kontakte"
           description={
@@ -144,7 +192,7 @@ export function ContactsPage() {
           }
         />
 
-        <PhaseRing className="mt-6" value={phase} counts={counts} onChange={(p) => update({ phase: p ? String(p) : null, seite: null })} />
+        <PhaseRing className="mt-6" compact={!!selectedId && wide} value={phase} counts={counts} onChange={(p) => update({ phase: p ? String(p) : null, seite: null })} />
 
         <div role="toolbar" aria-label="Filter" className="mt-4 flex flex-wrap items-center gap-2">
           <FilterSelect label="Status" value={status} options={STATUS} onChange={(v) => setFilter('status', v)} />
@@ -201,7 +249,7 @@ export function ContactsPage() {
               <X /> Filter zurücksetzen
             </Button>
           )}
-          <div className="ml-auto flex items-center gap-2 text-[13px] text-muted-foreground">
+          <div className={cn('ml-auto items-center gap-2 text-[13px] text-muted-foreground', selectedId && wide ? 'hidden' : 'flex')}>
             <span id="per-page">Pro Seite</span>
             <Select value={String(perPage)} onValueChange={(v) => update({ pro: v === '50' ? null : v, seite: null })}>
               <SelectTrigger aria-labelledby="per-page" className="h-8 w-[76px] text-[13px]">
@@ -267,7 +315,23 @@ export function ContactsPage() {
           <Pagination sticky page={page} lastPage={pg.last_page} total={pg.total} from={pg.from} to={pg.to} onPage={(p) => update({ seite: String(p) })} />
         )}
       </main>
-      {selectedId && <ContactDetail id={selectedId} onClose={close} />}
+      </ResizablePanel>
+      {selectedId && wide && (
+        <>
+          <ResizableHandle aria-label="Breite des Kontakts ändern" />
+          <ResizablePanel id="detail" defaultSize={540} minSize={440} maxSize={760}>
+            {detail}
+          </ResizablePanel>
+        </>
+      )}
+      </ResizablePanelGroup>
+      {selectedId && !wide && (
+        // Schmale Fenster: Kontakt schwebt über der Liste statt sie zu quetschen
+        <div className="fixed inset-0 z-40 flex justify-end">
+          <button type="button" aria-label="Kontakt schließen" className="absolute inset-0 cursor-default bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)]" onClick={close} />
+          <div className="relative h-full pl-6 animate-in slide-in-from-right-8 fade-in-0">{detail}</div>
+        </div>
+      )}
 
       {canCreate && (
         <NewContactDialog

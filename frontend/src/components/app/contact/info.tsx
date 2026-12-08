@@ -5,12 +5,13 @@ import { MEMBERSHIP_LABEL } from '@/lib/access';
 import { Fact, Section } from './section';
 
 /** Zugeordnetes Labor. Weiterleiten dürfen Admin und Telefonservice. */
-export function LabSection({ c, onRefer }: { c: ContactDetail; onRefer?: () => void }) {
+export function LabSection({ c, onRefer, bare }: { c: ContactDetail; onRefer?: () => void; bare?: boolean }) {
   const l = c.lab;
   const meta = l?.labmeta;
   return (
     <Section
       title="Labor"
+      bare={bare}
       action={
         onRefer && (
           <Button variant="ghost" size="sm" onClick={onRefer}>
@@ -50,10 +51,10 @@ export function LabSection({ c, onRefer }: { c: ContactDetail; onRefer?: () => v
 }
 
 /** Interne Angaben für Admin und Telefonservice. */
-export function InternalSection({ c }: { c: ContactDetail }) {
+export function InternalSection({ c, bare }: { c: ContactDetail; bare?: boolean }) {
   const m = c.patientmeta;
   return (
-    <Section title="Intern">
+    <Section title="Intern" bare={bare}>
       <dl>
         <Fact label="Padento-Schleife">{c.queued ? 'Ja' : 'Nein'}</Fact>
         <Fact label="Zurückgeleitet">{c.movedback ? `${c.movedback}×` : 'Nie'}</Fact>

@@ -4,14 +4,16 @@ import { NO_INTEREST, RING, phaseSwatch } from '@/lib/phases';
 export interface RingStep {
   id: number;
   label: string;
+  /** Kurzlabel für den kompakten Ring neben offenem Detail */
+  short?: string;
   /** Grund + Textfarbe */
   swatch: string;
   /** dunkle Stufe mit Petrol-Schatten */
   strong?: boolean;
 }
 
-const PATIENT_STEPS: RingStep[] = RING.map((p) => ({ id: p.id, label: p.label, swatch: phaseSwatch[p.id], strong: p.id === 5 }));
-const PATIENT_OFF: RingStep = { id: NO_INTEREST.id, label: NO_INTEREST.label, swatch: phaseSwatch[NO_INTEREST.id] };
+const PATIENT_STEPS: RingStep[] = RING.map((p) => ({ id: p.id, label: p.label, short: p.short, swatch: phaseSwatch[p.id], strong: p.id === 5 }));
+const PATIENT_OFF: RingStep = { id: NO_INTEREST.id, label: NO_INTEREST.label, short: 'Kein Int.', swatch: phaseSwatch[NO_INTEREST.id] };
 
 export interface PhaseRingProps<T extends number = number> {
   /** null = alle Stufen */
@@ -22,6 +24,8 @@ export interface PhaseRingProps<T extends number = number> {
   steps?: RingStep[];
   /** abgesetzter Reiter rechts (z. B. „Kein Interesse“) */
   off?: RingStep;
+  /** Neben offenem Detail: niedriger, Kurzlabels, kein Umbruch. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -31,8 +35,8 @@ const fmt = new Intl.NumberFormat('de-DE');
  * Der Zahnfarbring als Filter: fünf Reiter von hell nach Petrol, "Kein Interesse" abgesetzt.
  * Ein zweiter Klick auf den aktiven Reiter hebt den Filter auf.
  */
-export function PhaseRing<T extends number = number>({ value, onChange, counts, steps = PATIENT_STEPS, off = PATIENT_OFF, className }: PhaseRingProps<T>) {
-  const tab = ({ id: rawId, label, swatch, strong }: RingStep, extra?: string) => {
+export function PhaseRing<T extends number = number>({ value, onChange, counts, steps = PATIENT_STEPS, off = PATIENT_OFF, compact, className }: PhaseRingProps<T>) {
+  const tab = ({ id: rawId, label, short, swatch, strong }: RingStep, extra?: string) => {
     const id = rawId as T;
     const on = value === id;
     const n = counts[id];
@@ -44,16 +48,20 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
         aria-selected={on}
         onClick={() => onChange(on ? null : id)}
         className={cn(
-          'tab-shape flex h-[84px] min-w-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
+          'tab-shape flex min-w-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
           'shadow-[var(--shadow-xs),inset_0_1px_0_var(--surface-edge),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_9%,transparent)] hover:-translate-y-0.5',
           swatch,
           strong && 'shadow-primary',
           on && '-translate-y-[5px] shadow-[var(--shadow-float),inset_0_1px_0_var(--surface-edge),0_0_0_2px_var(--background),0_0_0_4px_var(--primary)] hover:-translate-y-[5px]',
+          compact ? 'h-16 py-2.5' : 'h-[84px]',
           extra,
         )}
+        title={compact && short && short !== label ? label : undefined}
       >
-        <b className="num text-2xl font-semibold leading-7 tracking-[-0.02em]">{n === undefined ? '–' : fmt.format(n)}</b>
-        <span className="text-xs font-medium leading-4">{label}</span>
+        <b className={cn('num font-semibold tracking-[-0.02em]', compact ? 'text-xl leading-6' : 'text-2xl leading-7')}>
+          {n === undefined ? '–' : fmt.format(n)}
+        </b>
+        <span className="truncate text-xs font-medium leading-4">{compact && short ? short : label}</span>
       </button>
     );
   };
@@ -64,11 +72,11 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
     <div
       role="tablist"
       aria-label="Phase"
-      style={{ gridTemplateColumns: `repeat(${steps.length},minmax(120px,1fr)) minmax(124px,0.8fr)` }}
+      style={{ gridTemplateColumns: compact ? `repeat(${steps.length},minmax(76px,1fr)) minmax(84px,0.8fr)` : `repeat(${steps.length},minmax(120px,1fr)) minmax(124px,0.8fr)` }}
       className={cn('grid items-end gap-2.5 overflow-x-auto px-1 pb-1 pt-2.5 -mx-1', className)}
     >
       {steps.map((p) => tab(p))}
-      {tab(off, 'ml-4')}
+      {tab(off, compact ? 'ml-2.5' : 'ml-4')}
     </div>
   );
 }

@@ -7,12 +7,22 @@ export function Section({
   action,
   className,
   children,
+  bare,
 }: {
   title: string;
   action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
+  /** Ohne eigene Überschrift, z. B. im Accordion, das den Titel schon zeigt. */
+  bare?: boolean;
 }) {
+  if (bare)
+    return (
+      <section aria-label={title} className={className}>
+        {action && <div className="-mt-1 mb-1 flex justify-end">{action}</div>}
+        {children}
+      </section>
+    );
   return (
     <section aria-label={title} className={cn('border-t border-border/80 pt-4', className)}>
       <div className="mb-2.5 flex min-h-8 items-center justify-between gap-3">

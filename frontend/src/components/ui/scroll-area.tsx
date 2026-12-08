@@ -3,10 +3,16 @@ import { ScrollArea as ScrollAreaPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 /** Scrollbereich mit schmaler Petrol-Leiste, die erst beim Scrollen oder Hover erscheint. */
-export function ScrollArea({ className, children, viewportRef, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & { viewportRef?: React.Ref<HTMLDivElement> }) {
+export function ScrollArea({
+  className,
+  children,
+  viewportRef,
+  onViewportScroll,
+  ...props
+}: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & { viewportRef?: React.Ref<HTMLDivElement>; onViewportScroll?: React.UIEventHandler<HTMLDivElement> }) {
   return (
     <ScrollAreaPrimitive.Root className={cn('relative overflow-hidden', className)} {...props}>
-      <ScrollAreaPrimitive.Viewport ref={viewportRef} className="size-full rounded-[inherit] outline-none [&>div]:!block">
+      <ScrollAreaPrimitive.Viewport ref={viewportRef} onScroll={onViewportScroll} className="size-full rounded-[inherit] outline-none [&>div]:!block">
         {children}
       </ScrollAreaPrimitive.Viewport>
       <ScrollAreaPrimitive.Scrollbar

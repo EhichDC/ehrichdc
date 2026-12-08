@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { cn } from '@/lib/utils';
 import { RING, phaseLabel } from '@/lib/phases';
 
@@ -9,17 +10,22 @@ export interface PhaseProgressProps {
   steps?: { id: number; label: string }[];
   labelOf?: (phase: number) => string;
   disabled?: boolean;
+  /** Rechts in der Kopfzeile statt „Stufe x von y“, z. B. der Ausstieg „Kein Interesse“. */
+  aside?: React.ReactNode;
   className?: string;
 }
 
 /** Fortschritt im Kontakt-Detail: erledigte Stufen gedämpft, aktuelle voll Petrol, offene neutral. */
-export function PhaseProgress({ phase, onSelect, disabled, className, steps = RING, labelOf = phaseLabel }: PhaseProgressProps) {
+export function PhaseProgress({ phase, onSelect, disabled, aside, className, steps = RING, labelOf = phaseLabel }: PhaseProgressProps) {
   const inRing = steps.some((p) => p.id === phase);
   return (
     <div className={className}>
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <span className="font-medium">{labelOf(phase)}</span>
-        <span className="text-muted-foreground num">{inRing ? `Stufe ${phase} von ${steps.length}` : 'außerhalb des Rings'}</span>
+      <div className="mb-2 flex min-h-8 items-center justify-between gap-4">
+        <span>
+          <span className="font-medium">{labelOf(phase)}</span>
+          <span className="num text-muted-foreground"> · {inRing ? `Stufe ${phase} von ${steps.length}` : 'außerhalb des Rings'}</span>
+        </span>
+        {aside}
       </div>
       <div
         className="grid gap-[5px]"
