@@ -21,7 +21,7 @@ export function AuthShell({ title, description, children }: { title: string; des
         </div>
         <div className="p-8 md:border-l md:border-[var(--surface-edge)] md:bg-[var(--surface-glass-hi)] md:px-10 md:py-12">
           <Logo position="left" className="mb-8 h-10 w-16 bg-[var(--logo-violet)] md:hidden dark:bg-white" />
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-9 tracking-[-0.01em]">{title}</h1>
           {description && <p className="mt-1 text-muted-foreground">{description}</p>}
           {children}
         </div>

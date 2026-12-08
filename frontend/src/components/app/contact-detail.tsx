@@ -218,7 +218,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
           </div>
         </div>
 
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em]">
           {m?.salutation && <span className="sr-only">{m.salutation} </span>}
           {name}
         </h2>

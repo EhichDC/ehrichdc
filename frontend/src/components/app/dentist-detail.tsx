@@ -182,7 +182,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
           </div>
         </div>
 
-        <h2 className="text-xl font-semibold tracking-tight">{praxis}</h2>
+        <h2 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em]">{praxis}</h2>
         {m.praxisname && m.name && <p className="mt-0.5 font-medium">{[m.salutation, m.name].filter(Boolean).join(' ')}</p>}
         <p className="mt-1 text-muted-foreground">{meta}</p>
         {(!confirmed || archived) && (

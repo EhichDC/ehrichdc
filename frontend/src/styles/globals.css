@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/inter/opsz.css";
+/* Wie rainerehrich.de: Inter für alles, Lora (Semibold) für die großen Überschriften */
+@import "@fontsource-variable/lora/wght.css";
 @import "./tokens.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -8,7 +10,7 @@
 /* Tokens -> Tailwind-Utilities (bg-primary, text-muted-foreground, shadow-card, rounded-lg …) */
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  --font-display: "Lora Variable", ui-serif, Georgia, serif;
   --radius-sheet: var(--radius-sheet);
 
   --color-background: var(--background);

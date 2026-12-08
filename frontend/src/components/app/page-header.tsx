@@ -31,7 +31,7 @@ export function PageHeader({
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold leading-7 tracking-tight">{title}</h1>
+          <h1 className="font-display text-[26px] font-semibold leading-8 tracking-[-0.01em]">{title}</h1>
           {description && (
             <p className="num mt-0.5 text-muted-foreground" aria-live="polite">
               {description}

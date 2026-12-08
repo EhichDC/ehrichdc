@@ -32,7 +32,7 @@ export function DialogContent({ className, children, ...props }: React.Component
 }
 
 export function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('pr-8 text-lg font-semibold leading-6 tracking-[-0.015em]', className)} {...props} />;
+  return <DialogPrimitive.Title className={cn('pr-8 font-display text-xl font-semibold leading-7 tracking-[-0.01em]', className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {

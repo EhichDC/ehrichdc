@@ -40,7 +40,7 @@ export function ConfirmDialog({
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
           )}
         >
-          <A.Title className="text-lg font-semibold leading-6 tracking-[-0.015em]">{title}</A.Title>
+          <A.Title className="font-display text-xl font-semibold leading-7 tracking-[-0.01em]">{title}</A.Title>
           <A.Description asChild>
             <div className="mt-2 text-muted-foreground [&_b]:font-medium [&_b]:text-foreground [&_p+p]:mt-2">{children}</div>
           </A.Description>
