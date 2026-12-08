@@ -82,7 +82,7 @@ export function DataTable<T>({
         style={grid}
         data-stuck={stuck || undefined}
         className={cn(
-          'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] border-b border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow,background-color] duration-150',
+          'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow,background-color] duration-150',
           stuck && 'rounded-none bg-[var(--surface-glass-hi)] shadow-[0_8px_16px_-12px_rgba(16,32,40,0.25)] backdrop-blur-xl backdrop-saturate-150',
         )}
       >
@@ -122,7 +122,7 @@ export function DataTable<T>({
 
       {showSkeleton &&
         Array.from({ length: 8 }, (_, i) => (
-          <div key={i} style={{ ...grid, height: rowHeight }} className="grid items-center gap-3 border-t border-border pl-4 pr-3 first-of-type:border-t-0" aria-hidden>
+          <div key={i} style={{ ...grid, height: rowHeight }} className="grid items-center gap-3 border-t border-foreground/[0.05] pl-4 pr-3 first-of-type:border-t-0" aria-hidden>
             {columns.map((c, j) => (
               <Skeleton key={c.id} className={cn('h-3.5', j === 0 ? 'w-3/4' : 'w-1/2')} />
             ))}
@@ -154,10 +154,10 @@ export function DataTable<T>({
             }
             style={{ ...grid, height: rowHeight }}
             className={cn(
-              'grid items-center gap-3 pl-4 pr-3 outline-none transition-colors last:rounded-b-[11px]',
-              i > 0 && 'border-t border-border',
-              interactive && 'cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/60',
-              sel && 'bg-muted hover:bg-muted shadow-[inset_2px_0_0_var(--primary)]',
+              'grid items-center gap-3 pl-4 pr-3 outline-none transition-colors last:rounded-b-[inherit]',
+              i > 0 && 'border-t border-foreground/[0.05]',
+              interactive && 'cursor-pointer hover:bg-[color-mix(in_oklab,var(--area)_5%,var(--card))] focus-visible:bg-[color-mix(in_oklab,var(--area)_7%,var(--card))]',
+              sel && 'bg-[color-mix(in_oklab,var(--area)_10%,var(--card))] shadow-[inset_3px_0_0_var(--area)] hover:bg-[color-mix(in_oklab,var(--area)_10%,var(--card))]',
             )}
           >
             {columns.map((c) => (

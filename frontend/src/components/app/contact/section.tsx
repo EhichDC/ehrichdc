@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-/** Abschnitt im Kontakt-Detail: Überschrift, optionale Aktion rechts. */
+/** Abschnitt im Detail: erhabenes Kärtchen mit Überschrift und optionaler Aktion rechts (Schatten statt Trennlinie). */
 export function Section({
   title,
   action,
@@ -24,8 +24,8 @@ export function Section({
       </section>
     );
   return (
-    <section aria-label={title} className={cn('border-t border-border/80 pt-4', className)}>
-      <div className="mb-2.5 flex min-h-8 items-center justify-between gap-3">
+    <section aria-label={title} className={cn('raised rounded-xl px-4 pb-4 pt-3', className)}>
+      <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold leading-5 tracking-[-0.01em]">{title}</h3>
         {action}
       </div>

@@ -82,7 +82,7 @@ export interface NavItem {
  * Bereiche, die schon im neuen Frontend gebaut sind. Alles andere verlinkt ins
  * bisherige CRM. Mit jedem fertigen Bereich wandert ein Eintrag hierher.
  */
-const BUILT: Partial<Record<NavId, string>> = {
+export const BUILT: Partial<Record<NavId, string>> = {
   overview: '/uebersicht',
   contacts: '/kontakte',
   dates: '/termine',

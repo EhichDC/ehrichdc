@@ -31,7 +31,7 @@ const row =
 // Aktiv über aria-current (setzt NavLink selbst): className bleibt ein String. Eine className-Funktion würde der
 // Tooltip-Slot (asChild) beim Zusammenführen zu Text machen, die Zeile verlöre im eingeklappten Zustand alle Klassen.
 const active =
-  'aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[var(--shadow-xs),0_0_0_1px_var(--surface-edge)] aria-[current=page]:[&>svg:first-child]:text-primary';
+  'aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[var(--shadow-xs),0_0_0_1px_var(--surface-edge)] aria-[current=page]:[&>svg:first-child]:text-[var(--area)]';
 
 function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const Icon = NAV_ICON[item.id];
@@ -98,7 +98,7 @@ export function AppSidebar({
     <nav
       aria-label="Hauptnavigation"
       className={cn(
-        'flex shrink-0 flex-col border-r border-[var(--surface-edge)] bg-[var(--surface-glass)] text-foreground backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-200',
+        'relative z-10 flex shrink-0 flex-col bg-[var(--surface-glass)] text-foreground shadow-[1px_0_0_var(--surface-edge),12px_0_32px_-20px_rgba(16,32,40,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-200',
         collapsed ? 'w-[64px]' : 'w-[240px]',
       )}
     >

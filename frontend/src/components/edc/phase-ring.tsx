@@ -48,9 +48,9 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
         aria-selected={on}
         onClick={() => onChange(on ? null : id)}
         className={cn(
-          'flex min-w-0 cursor-pointer flex-col justify-between rounded-lg border border-border bg-card px-3.5 text-left shadow-xs outline-none transition-colors',
+          'flex min-w-0 cursor-pointer flex-col justify-between rounded-xl bg-card px-3.5 text-left shadow-[var(--shadow-card)] outline-none transition-[box-shadow,background-color,transform] hover:-translate-y-px hover:shadow-[var(--shadow-lift)]',
           'hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50',
-          on && 'border-primary bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))] shadow-[0_0_0_1px_var(--primary)] hover:bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
+          on && 'bg-[color-mix(in_oklab,var(--area)_8%,var(--card))] shadow-[0_0_0_1.5px_var(--area),0_8px_20px_-10px_color-mix(in_oklab,var(--area)_60%,transparent)] hover:bg-[color-mix(in_oklab,var(--area)_8%,var(--card))] hover:shadow-[0_0_0_1.5px_var(--area),0_8px_20px_-10px_color-mix(in_oklab,var(--area)_60%,transparent)]',
           compact ? 'h-[60px] py-2' : 'h-[76px] py-2.5',
           extra,
         )}

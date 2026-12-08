@@ -56,9 +56,11 @@ export function RecordWorkspace({
         <>
           {!wide && <button type="button" aria-label={closeLabel} className="fixed inset-0 z-40 cursor-default bg-scrim animate-in fade-in-0" onClick={onClose} />}
           <div
-            className="sheet-glass fixed inset-y-2 right-2 z-40 flex overflow-hidden rounded-sheet shadow-float animate-in fade-in-0 slide-in-from-right-16 duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="sheet-glass fixed inset-y-2 right-2 z-40 isolate flex overflow-hidden rounded-sheet shadow-float animate-in fade-in-0 slide-in-from-right-16 duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
             style={{ width: wide ? width : 'min(540px, calc(100vw - 16px))' }}
           >
+            {/* Farblicht der Bereichsfarbe oben im Glas */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-[radial-gradient(90%_100%_at_0%_0%,color-mix(in_oklab,var(--area)_16%,transparent),transparent_70%),radial-gradient(70%_80%_at_100%_0%,color-mix(in_oklab,var(--area-coral)_8%,transparent),transparent_70%)]" />
             {wide && (
               <div
                 role="separator"

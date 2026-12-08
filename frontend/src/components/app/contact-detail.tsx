@@ -155,7 +155,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
     <>
       <header
         className={cn(
-          'relative z-[2] shrink-0 border-b border-border px-6 pb-5 pt-3 transition-shadow duration-200',
+          'relative z-[2] shrink-0 px-6 pb-5 pt-3 transition-shadow duration-200',
           scrolled && 'shadow-[0_8px_16px_-12px_rgba(0,0,0,0.18)]',
         )}
       >
@@ -321,7 +321,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="mt-5 grid gap-5">
+            <TabsContent value="overview" className="mt-4 grid gap-3">
               <DatesSection c={c} onAdd={() => setDialog('date')} />
               {isStaff && <CallbackSection c={c} />}
               <TasksSection c={c} canDelete={access.isAdmin || access.isLab} />
