@@ -21,6 +21,8 @@ export interface CurrentUser {
   roles: Role[];
   lab: UserLab[];
   labs?: UserLab[];
+  /** Gesetzt, wenn ein Admin über „Als … anmelden“ hier ist: seine ID für den Rückweg. */
+  admin_return?: number | null;
 }
 
 export type YesNo = 'yes' | 'no' | 'ns' | null;

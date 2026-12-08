@@ -30,6 +30,7 @@ import { notify } from '@/components/ui/toaster';
 import { MEMBERSHIP_LABEL } from '@/lib/access';
 import { cn } from '@/lib/utils';
 import { copyText, shortLink } from './labs';
+import { loginAsHref } from '@/lib/login-as';
 
 const fmt = new Intl.NumberFormat('de-DE');
 const SLUG = /^[A-Za-z-_ 0-9.\-/]+$/;
@@ -186,7 +187,7 @@ function LabDetailView({ lab, mode }: { lab: LabDetail; mode: 'staff' | 'self' }
             )}
             {isAdmin && staff && lab.user && (
               <Button variant="ghost" asChild>
-                <a href={`/fl/${lab.user.id}`}>
+                <a href={loginAsHref(lab.user.id)}>
                   <LogIn /> Als Labor anmelden
                 </a>
               </Button>
@@ -519,7 +520,7 @@ function ExtraUsers({ lab, canLoginAs }: { lab: LabDetail; canLoginAs: boolean }
               </span>
               {canLoginAs && (
                 <Button variant="ghost" size="icon-sm" asChild>
-                  <a href={`/fl/${u.id}`} aria-label={`Als ${u.name} anmelden`}>
+                  <a href={loginAsHref(u.id)} aria-label={`Als ${u.name} anmelden`}>
                     <LogIn />
                   </a>
                 </Button>

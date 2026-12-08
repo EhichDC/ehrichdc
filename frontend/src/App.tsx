@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/api/hooks';
 import { accessFor, navFor, roleLabel } from '@/lib/access';
 import { logout } from '@/api/client';
 import { AppSidebar } from '@/components/app/app-sidebar';
+import { AdminReturnBar } from '@/components/app/admin-return-bar';
 import { CommandPalette, useCommandPaletteHotkey } from '@/components/app/command-palette';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/toaster';
@@ -78,36 +79,39 @@ export function App() {
   return (
     <BrowserRouter basename="/neu">
       <TooltipProvider delayDuration={300}>
-        <div className="flex h-full">
-          <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} onSearch={() => setPalette(true)} />
-          <Routes>
-            {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
-            {has('dentists') && <Route path="/zahnaerzte/:id?" element={<DentistsPage />} />}
-            {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
-            {has('dentistDates') && <Route path="/zahnarzt-termine/:id?" element={<DatesPage key="dentist" kind="dentist" />} />}
-            {has('overview') && <Route path="/uebersicht" element={<OverviewPage nav={nav} name={me.name} />} />}
-            {/* Admin: im alten Menü nicht verlinkt, aber erreichbar (mit Labor-Filter) */}
-            {(has('stats') || access.isAdmin) && <Route path="/statistik" element={<StatsPage />} />}
-            {has('dentistStats') && <Route path="/zahnarzt-statistik" element={<StatsPage key="dentist" kind="dentist" />} />}
-            {has('guide') && <Route path="/guide" element={<GuidePage />} />}
-            {has('downloads') && <Route path="/downloads-material" element={<DownloadsPage />} />}
-            {has('partner') && <Route path="/partner" element={<PartnerPage />} />}
-            {has('links') && <Route path="/links" element={<LinksPage />} />}
-            {has('todo') && <Route path="/todo-vorlagen" element={<TodoTemplatesPage />} />}
-            {has('zip') && <Route path="/postleitzahlen" element={<ZipCodesPage />} />}
-            {has('tools') && <Route path="/tools" element={<ToolsPage nav={nav} />} />}
-            {has('labs') && <Route path="/labore" element={<LabsPage />} />}
-            {has('labs') && <Route path="/labore/:id" element={<LabDetailPage mode="staff" />} />}
-            {has('labProfile') && <Route path="/profil" element={<LabDetailPage mode="self" />} />}
-            {has('labSettings') && <Route path="/termin-einstellungen" element={<LabSettingsPage />} />}
-            {has('labUsers') && <Route path="/laborbenutzer" element={<LabUsersPage />} />}
-            {has('users') && <Route path="/nutzer/:id?" element={<UsersPage />} />}
-            {has('mails') && <Route path="/email-vorlagen/:id?" element={<EmailTemplatesPage />} />}
-            {has('settings') && <Route path="/einstellungen" element={<SystemSettingsPage />} />}
-            {has('logs') && <Route path="/protokoll" element={<ActivityLogPage />} />}
-            <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
-            <Route path="*" element={<Navigate to={home} replace />} />
-          </Routes>
+        <div className="flex h-full flex-col">
+          {me.admin_return ? <AdminReturnBar adminId={me.admin_return} name={me.name} context={roleLabel(access)} /> : null}
+          <div className="flex min-h-0 flex-1">
+            <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} onSearch={() => setPalette(true)} />
+            <Routes>
+              {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
+              {has('dentists') && <Route path="/zahnaerzte/:id?" element={<DentistsPage />} />}
+              {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
+              {has('dentistDates') && <Route path="/zahnarzt-termine/:id?" element={<DatesPage key="dentist" kind="dentist" />} />}
+              {has('overview') && <Route path="/uebersicht" element={<OverviewPage nav={nav} name={me.name} />} />}
+              {/* Admin: im alten Menü nicht verlinkt, aber erreichbar (mit Labor-Filter) */}
+              {(has('stats') || access.isAdmin) && <Route path="/statistik" element={<StatsPage />} />}
+              {has('dentistStats') && <Route path="/zahnarzt-statistik" element={<StatsPage key="dentist" kind="dentist" />} />}
+              {has('guide') && <Route path="/guide" element={<GuidePage />} />}
+              {has('downloads') && <Route path="/downloads-material" element={<DownloadsPage />} />}
+              {has('partner') && <Route path="/partner" element={<PartnerPage />} />}
+              {has('links') && <Route path="/links" element={<LinksPage />} />}
+              {has('todo') && <Route path="/todo-vorlagen" element={<TodoTemplatesPage />} />}
+              {has('zip') && <Route path="/postleitzahlen" element={<ZipCodesPage />} />}
+              {has('tools') && <Route path="/tools" element={<ToolsPage nav={nav} />} />}
+              {has('labs') && <Route path="/labore" element={<LabsPage />} />}
+              {has('labs') && <Route path="/labore/:id" element={<LabDetailPage mode="staff" />} />}
+              {has('labProfile') && <Route path="/profil" element={<LabDetailPage mode="self" />} />}
+              {has('labSettings') && <Route path="/termin-einstellungen" element={<LabSettingsPage />} />}
+              {has('labUsers') && <Route path="/laborbenutzer" element={<LabUsersPage />} />}
+              {has('users') && <Route path="/nutzer/:id?" element={<UsersPage />} />}
+              {has('mails') && <Route path="/email-vorlagen/:id?" element={<EmailTemplatesPage />} />}
+              {has('settings') && <Route path="/einstellungen" element={<SystemSettingsPage />} />}
+              {has('logs') && <Route path="/protokoll" element={<ActivityLogPage />} />}
+              <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
+              <Route path="*" element={<Navigate to={home} replace />} />
+            </Routes>
+          </div>
         </div>
         <CommandPalette open={palette} onOpenChange={setPalette} nav={nav} access={access} onLogout={signOut} />
         <Toaster />

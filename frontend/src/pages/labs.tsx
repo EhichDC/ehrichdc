@@ -15,6 +15,7 @@ import { notify } from '@/components/ui/toaster';
 import { MEMBERSHIP_LABEL } from '@/lib/access';
 import { cn } from '@/lib/utils';
 import { useDebounced } from '@/lib/use-debounced';
+import { loginAsHref } from '@/lib/login-as';
 
 const fmt = new Intl.NumberFormat('de-DE');
 const PER_PAGE = [25, 50, 100, 200];
@@ -230,7 +231,7 @@ export function LabsPage() {
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                        <a href={`/fl/${l.user.id}`}>
+                        <a href={loginAsHref(l.user.id)}>
                           <LogIn /> Als dieses Labor anmelden
                         </a>
                       </DropdownMenuItem>

@@ -136,6 +136,10 @@ class UserController extends Controller
             return abort(404);
         }
 
-        return User::with(['roles', 'lab', 'labs'])->where('id', '=', Auth::id())->first();
+        $user = User::with(['roles', 'lab', 'labs'])->where('id', '=', Auth::id())->first();
+        // Admin ist über /fl als jemand anderes angemeldet: ID für den Rückweg (wie im alten Kopf).
+        $user->setAttribute('admin_return', session('is_admin') && !$user->hasRole('admin') ? (int) session('is_admin') : null);
+
+        return $user;
     }
 }

@@ -385,8 +385,14 @@ Route::get('pAPI/labscoords', function () {
 
 Route::get('fl/{id}', function ($id = 1) {
     if (Auth::user() && (Auth::user()->hasRole('admin') || session('is_admin'))) {
+        User::findOrFail($id);
         Auth::logout();
         Auth::loginUsingId($id);
+        // Aus dem neuen Frontend: dort wählt die App selbst den Startbereich der Rolle.
+        // Relativer Location-Header, damit es auch hinter Proxys (Vite lokal) auf demselben Host bleibt.
+        if (request('ziel') === 'neu') {
+            return response('', 302, ['Location' => '/neu/']);
+        }
         //todo;check if the user lab hast membership 5
         $labs = User::find($id)->load('lab')->lab;
         if (count($labs) == 0) {

@@ -13,6 +13,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { notify } from '@/components/ui/toaster';
+import { loginAsHref } from '@/lib/login-as';
 
 const dateFmt = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -139,7 +140,7 @@ function AccessSection({ user, isMe }: { user: AdminUser; isMe: boolean }) {
         )}
         {!isMe && (
           <Button variant="outline" size="sm" asChild>
-            <a href={`/fl/${user.id}`}>
+            <a href={loginAsHref(user.id)}>
               <LogIn /> Als dieser Nutzer anmelden
             </a>
           </Button>

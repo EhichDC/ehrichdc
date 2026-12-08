@@ -158,12 +158,11 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 
 ### 8 · Rest (S)
 
-- **Klären, ob noch gebraucht:**
-  - Anleitungen, Downloads, Partner, Dokumentation, Upgrades
-  - `/app/test`
-  - Alte Zahnarzt-Ansicht `/app/zahnaerzte/*` (Rolle `dent`)
-  - Padento-Karte
-- **Was bleibt,** wird schlicht neu gebaut. Was tot ist, entfällt.
+- **Geklärt (08.12.):**
+  - `/app/test` zeigt nur „This is test!“ und entfällt.
+  - Upgrades: die Links darauf sind im alten Dashboard auskommentiert, entfällt. Dokumentation ist ein externes Google-Dokument und bleibt ein Link.
+  - Rolle `dent`: 26 Konten von 2015/16 ohne Labor und ohne Menüpunkte; das Backend prüft die Rolle nirgends. Die alten Ansichten `/app/zahnaerzte/*` sind tot (Schritt 5), es gibt nichts nachzubauen.
+  - Padento-Karte: wird neu gebaut (offen). In `labs` sind `lat` und `lon` vertauscht gespeichert; nur 6 von 58 aktiven Laboren haben Koordinaten, weil die Geokodierung seit 2021 aus ist.
 - **Login-Umfeld:** ✓ Passwort vergessen (`/passwort-vergessen`) und neues Passwort (`/passwort-neu/:token`) im neuen Look. Die Antwort verrät nicht, ob ein Konto existiert.
 - ✓ Guide, Downloads, Partner als Linklisten (die alten Seiten zeigen fehlende Bilder).
 
@@ -173,7 +172,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - `/app/*` auf das neue Frontend umleiten. Alte Deep-Links wie `/app/kontakt/123` werden auf neue Pfade übersetzt. Mail-Links prüfen.
 - Altes Vue-Bundle und Blade-Layout erst entfernen, wenn alles eine Weile läuft
 - Öffentliche Seiten (`/labor/{name}`, Landingpages, Registrierung) sind nicht Teil dieses Plans
-- **„Als Labor anmelden“** (`/fl/{id}`) leitet heute nach `/app` bzw. `/app/dentists` um; beim Umstellen auf die neuen Pfade ändern.
+- ✓ **„Als … anmelden“** aus dem neuen Frontend: `/fl/{id}?ziel=neu` leitet nach `/neu/`, dort wählt die App den Startbereich der Rolle (Zahnarzt-Labor → Zahnärzte). `whoami` liefert `admin_return`, solange ein Admin als jemand anderes angemeldet ist; eine Leiste oben zeigt das und führt mit „Zurück zur Administration“ zurück. `/fl` ohne `ziel` verhält sich wie bisher; beim Umstellen wird `/neu/` der Standard. Befund: `/fl` erlaubt mit `is_admin` in der Session jede Ziel-ID, nicht nur die Admin-ID.
 - **Passwort-Link in der Mail:** zeigt heute auf `/password/reset/{token}` (Blade). Beim Umstellen auf `/app/passwort-neu/{token}?email=…` umleiten; die neue Seite ist fertig.
 
 ## Reihenfolge
