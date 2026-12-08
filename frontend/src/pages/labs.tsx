@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Copy, ExternalLink, Loader2, LogIn, MoreHorizontal, PanelRightOpen, Plus, Search, X } from 'lucide-react';
 import { count, useAccess, useLabs, type LabRow } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
+import { NewLabDialog } from '@/components/app/new-lab-form';
 import { PageHeader } from '@/components/app/page-header';
 import { LoadError } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -141,10 +142,8 @@ export function LabsPage() {
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && setSearch('')}
             />
-            <Button asChild>
-              <a href="/neues-labor" target="_blank" rel="noopener">
-                <Plus /> Neuer EDC-Kunde
-              </a>
+            <Button onClick={() => update({ neu: '1' })}>
+              <Plus /> Neuer EDC-Kunde
             </Button>
           </>
         }
@@ -244,6 +243,7 @@ export function LabsPage() {
       </div>
 
       {pg && <Pagination sticky page={page} lastPage={pg.last_page} total={pg.total} from={pg.from} to={pg.to} onPage={(p) => update({ seite: String(p) })} />}
+      <NewLabDialog open={params.get('neu') === '1'} onOpenChange={(o) => update({ neu: o ? '1' : null })} onCreated={(id) => navigate(`/labore/${id}`)} />
     </main>
   );
 }

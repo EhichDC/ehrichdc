@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, get, post, send, upload } from './client';
+import { ApiError, ensureXsrf, get, post, send, upload } from './client';
 
 export type LabStatus = 'aktiv' | 'inaktiv';
 type Count = { lab_id: number; aggregate: number }[];
@@ -251,4 +251,47 @@ export function useLabImageActions(labId: number) {
       onSettled: done,
     }),
   };
+}
+
+/* ---------- Neuer EDC-Kunde ---------- */
+
+export interface NewLabInput {
+  email: string;
+  password: string;
+  name: string;
+  contactPerson: string;
+}
+
+/** Feldfehler aus der 422-Antwort, nach unseren Feldnamen. */
+export class NewLabError extends Error {
+  constructor(public fields: Partial<Record<keyof NewLabInput, string>>) {
+    super('Bitte Eingaben prüfen');
+  }
+}
+
+/**
+ * Labor als EDC-Kunde anlegen (`POST /labor`, wie das öffentliche Formular): Zugang mit Rolle Labor,
+ * Mitgliedschaft 6, Status inaktiv. Ohne Anmeldung meldet der Server danach das neue Labor an.
+ */
+export async function createEdcCustomer(v: NewLabInput) {
+  await ensureXsrf();
+  try {
+    return await post<{ id: number; signed_in_as_lab: boolean }>('/labor', {
+      lab: {
+        user: { email: v.email, password: v.password, password_confirmation: v.password },
+        lab: { name: v.name, labmeta: { contact_person: v.contactPerson } },
+      },
+    });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 422) {
+      const f = e.fields ?? {};
+      throw new NewLabError({
+        email: f['lab.user.email'] ? 'Diese E-Mail-Adresse ist ungültig oder hat schon einen Zugang.' : undefined,
+        password: f['lab.user.password'] ? 'Das Passwort braucht mindestens 8 Zeichen.' : undefined,
+        name: f.slug ? 'Ein Labor mit diesem Namen gibt es schon.' : f['lab.lab.name'] ? 'Bitte den Namen des Labors eingeben.' : undefined,
+        contactPerson: f['lab.lab.labmeta.contact_person'] ? 'Bitte den Namen des Laborinhabers eingeben.' : undefined,
+      });
+    }
+    throw e;
+  }
 }

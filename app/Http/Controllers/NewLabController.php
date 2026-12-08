@@ -31,6 +31,10 @@ class NewLabController extends Controller
      */
     public function create()
     {
+        if (\App\Utils\NewFrontend::enabled()) {
+            return \App\Utils\NewFrontend::redirect('/neu/neues-labor');
+        }
+
         return view('pages.newlab');
     }
 
@@ -136,6 +140,11 @@ class NewLabController extends Controller
 
         if (Auth::guest()) {
             Auth::loginUsingId($user->id); // Test
+        }
+
+        // Neues Frontend: ID und ob jetzt das neue Labor angemeldet ist (Selbstregistrierung).
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $newLab->id, 'signed_in_as_lab' => Auth::id() === $user->id]);
         }
 
         return redirect('app/labore/' . $newLab->id);

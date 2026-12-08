@@ -100,7 +100,12 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
   - Verwaltung (Admin): Gruppe, Status mit Hinweis auf die Archivierung, Anmeldung erlaubt; Zugänge Patienten-CRM und Zahnarzt-CRM sofort schaltbar
   - Weitere Nutzer mit „Als Nutzer anmelden“; Löschen nur nach Eintippen des Labornamens
   - Zusatznutzer eines Labors sehen die Stammdaten nur lesend (der Server lehnt ihre Änderungen ab)
-- **Neues Labor:** Das alte Formular `/app/labore/neues-labor` war nirgends verlinkt und entfällt. Neue EDC-Kunden kommen wie bisher über das öffentliche Formular `/neues-labor` („Neuer EDC-Kunde“ in der Liste).
+- **Neues Labor:** Das alte Formular `/app/labore/neues-labor` war nirgends verlinkt und entfällt.
+- ✓ **Neuer EDC-Kunde** (08.12.): dasselbe Formular zweimal, beide über `POST /labor` wie bisher (Zugang mit Rolle Labor und Zahnarzt-CRM, Mitgliedschaft 6, Status inaktiv, keine Mail).
+  - Öffentlich `/neu/neues-labor` (Link aus der Anfrage-Mail): Das Labor legt seinen Zugang selbst an, ist danach angemeldet und landet im Profil.
+  - In der Laborliste als Dialog „Neuer EDC-Kunde“ (`/labore?neu=1`); das Team bleibt angemeldet und landet im neuen Labor. Passwort-Manager schlagen dort nichts vor.
+  - Backend: `NewLabController@store` antwortet bei `Accept: application/json` mit `{id, signed_in_as_lab}`; Fehler je Feld (E-Mail vergeben, Name schon vergeben) erscheinen am Feld.
+  - Befund und Fix (auch auf `upgrade`): `UUid::generate('4')` war beim Paket-Ersatz durchgerutscht. Anlegen eines EDC-Kunden, Registrierung (`/register`) und `API\DentistController` brachen mit „Class Uuid not found“ ab, nachdem der Nutzer schon angelegt war (halbe Zugänge). Jetzt `Str::uuid()`.
 - **Backend-Funde (Labore):**
   - `GET /api/lab/{id}/delete` prüft keine Rolle: Jeder Angemeldete kann per Link ein Labor samt Kontakten löschen.
   - `toggle-crm-access`/`toggle-dentist-crm-access` prüfen keine Rolle. Patienten-CRM einschalten entzieht den weiteren Nutzern die Rolle, Zahnarzt-CRM gibt sie ihnen.
@@ -178,6 +183,7 @@ Deploy läuft über Forge (Entscheidung 08.12.). Die Umstellung ist ein Schalter
   - `GET /login` → `/neu/`; nach dem Login `intended` oder `/neu/`.
   - Passwort-Link aus der Mail (`/password/reset/{token}?email=…`) → `/neu/passwort-neu/{token}?email=…`; `/password/reset` ohne Token → `/neu/passwort-vergessen`.
   - `/fl/{id}` landet immer in `/neu/`.
+  - `GET /neues-labor` → `/neu/neues-labor`.
   - Labor-Rollen mit einem alten Link aufs eigene Labor (`/app/labore/{id}`) landen im Profil.
   - Ausgeschaltet bleibt alles wie bisher (geprüft: `/app` ohne Login → `/login`, Login-Seite 200).
 - ✓ **Mail-Links geprüft:** Platzhalter und Mails zeigen auf `/app/kontakt/{id}`, `/app/labore/`, `/app/zahnartze-termine` (Vorlage 22, auf `padento.de`) u. a.; alle werden übersetzt. Befund und Fix: `[kontaktlink]` in Zahnarzt-Mails zeigte auf `/app/kontakt/{Zahnarzt-ID}`, öffnete also den *Patienten* mit derselben ID. Jetzt `/app/dentist/{id}`.

@@ -29,6 +29,7 @@ import { EmailTemplatesPage } from '@/pages/email-templates';
 import { SystemSettingsPage } from '@/pages/system-settings';
 import { ActivityLogPage } from '@/pages/activity-log';
 import { LabMapPage } from '@/pages/lab-map';
+import { NewLabPage } from '@/pages/new-lab';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -61,6 +62,7 @@ export function App() {
         <Routes>
           <Route path="/passwort-vergessen" element={<ForgotPasswordPage />} />
           <Route path="/passwort-neu/:token" element={<ResetPasswordPage />} />
+          <Route path="/neues-labor" element={<NewLabPage />} />
           <Route path="*" element={<LoginPage />} />
         </Routes>
       </BrowserRouter>
@@ -112,6 +114,8 @@ export function App() {
               {has('settings') && <Route path="/einstellungen" element={<SystemSettingsPage />} />}
               {has('logs') && <Route path="/protokoll" element={<ActivityLogPage />} />}
               {has('map') && <Route path="/karte" element={<LabMapPage />} />}
+              {/* Registrierungslink angemeldet geöffnet: Team bekommt den Dialog in der Laborliste */}
+              <Route path="/neues-labor" element={<Navigate to={has('labs') ? '/labore?neu=1' : home} replace />} />
               <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
               <Route path="*" element={<Navigate to={home} replace />} />
             </Routes>
