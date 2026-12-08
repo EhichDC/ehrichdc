@@ -61,12 +61,30 @@ export function DataTable<T>({
   const grid = { gridTemplateColumns: tracks } as React.CSSProperties;
   const showSkeleton = loading && rows.length === 0;
 
+  // Angeheftet? Ein Markierungspunkt am Kartenanfang verlässt den sichtbaren Bereich, sobald der Kopf andockt.
+  const sentinel = React.useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = React.useState(false);
+  React.useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setStuck(!e!.isIntersecting && e!.boundingClientRect.top < (e!.rootBounds?.height ?? 0) / 2));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <Card role="table" aria-label={label} aria-busy={loading} aria-rowcount={rows.length + 1} className={className}>
+    <Card role="table" aria-label={label} aria-busy={loading} aria-rowcount={rows.length + 1} className={cn('relative', className)}>
+      <div ref={sentinel} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px" />
+      {/* -top-7: Chrome heftet unterhalb des Innenabstands des Scrollbereichs an; die Seiten haben oben pt-7.
+          So dockt der Kopf bündig am oberen Rand an statt 28px tiefer mit durchscrollenden Zeilen darüber. */}
       <div
         role="row"
         style={grid}
-        className="sticky top-0 z-[5] grid h-10 items-center gap-3 rounded-t-[11px] border-b border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground"
+        data-stuck={stuck || undefined}
+        className={cn(
+          'sticky -top-7 z-[5] grid h-10 items-center gap-3 rounded-t-[inherit] border-b border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground transition-[border-radius,box-shadow,background-color] duration-150',
+          stuck && 'rounded-none bg-[var(--surface-glass-hi)] shadow-[0_8px_16px_-12px_rgba(16,32,40,0.25)] backdrop-blur-xl backdrop-saturate-150',
+        )}
       >
         {columns.map((c) => {
           const active = sort?.id === c.id;
