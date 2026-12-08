@@ -540,3 +540,8 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Toasts sitzen unten rechts; liegt dort eine klebende Speicherleiste, weichen sie darüber aus. */
+body:has(.glass-dock-bottom) [data-sonner-toaster][data-y-position='bottom'] {
+  bottom: calc(var(--offset-bottom) + 52px);
+}

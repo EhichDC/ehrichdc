@@ -9,8 +9,8 @@ export function Toaster() {
     <Sonner
       theme={theme}
       position="bottom-right"
-      // Über den klebenden Leisten (Speichern, Seitenwahl), damit Toasts keine Buttons verdecken
-      offset={{ right: 24, bottom: 76 }}
+      // Seiten mit klebender Speicherleiste heben Toasts an (globals.css, glass-dock-bottom)
+      offset={{ right: 24, bottom: 24 }}
       closeButton
       toastOptions={{
         unstyled: true,
