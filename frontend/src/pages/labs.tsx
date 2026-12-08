@@ -4,6 +4,7 @@ import { Copy, ExternalLink, Loader2, LogIn, MoreHorizontal, PanelRightOpen, Plu
 import { count, useAccess, useLabs, type LabRow } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadError } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column, type SortState } from '@/components/ui/data-table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -187,9 +188,7 @@ export function LabsPage() {
 
       <div className="mt-3 pb-7">
         {isError ? (
-          <p className="text-destructive" role="alert">
-            Labore konnten nicht geladen werden. Bitte Seite neu laden.
-          </p>
+          <LoadError>Labore konnten nicht geladen werden.</LoadError>
         ) : (
           <DataTable
             label="Labore"

@@ -207,12 +207,16 @@ Jeder Schritt wird im Browser geprüft (1280 und 1440, hell und dunkel) und als 
 - KPI-Kachelwände, sehr kleine graue Schrift und Glas über Tabellenzeilen. Das ist die typische Dribbble-Ästhetik.
 - Predictive Dialer und KI-Felder, die sich selbst ausfüllen. Bei Patientendaten ist beides heikel, und es verwirrt Nutzer ohne Technik-Hintergrund.
 - Mehr als drei Reiter im Drawer. Termin und Rückruf dürfen nicht in einem Reiter verschwinden.
+- HoverCard in der Agenda (in D5 verworfen). Die Zeile zeigt Name, Telefon, Ort und Notiz schon, ein Klick öffnet das Detail. Eine Vorschau beim Überfahren würde beim Überfliegen der Liste nur stören.
+- Die zwei Zahlentabellen in Statistik und Tools bleiben echte `<table>` mit Caption (in D5 entschieden). Für reine Zahlen ohne Sortierung und Zeilenaktionen ist das zugänglicher als `DataTable`.
 
 ## 10 · Offene Entscheidungen
 
-1. **Lora für Seitentitel?** Das wäre eine Brücke zur Website. Bisher hieß es „Lora nur auf der Website“.
-2. **Pill-Form** nur für die Hauptaktion (Empfehlung) oder für alle Buttons?
-3. **Nächster Kontakt:** Soll „weiter“ (J/↓) der aktuellen Liste mit Filter und Sortierung folgen (Empfehlung) oder einer eigenen Liste „Heute fällig“?
+Entschieden am 08.12.2026, jeweils wie empfohlen:
+
+1. **Lora für Seitentitel:** ja, nur für H1 (Seiten und Anmeldung).
+2. **Pill-Form:** nur für die Hauptaktion.
+3. **Nächster Kontakt:** J/↓ folgt der aktuellen Liste mit Filter und Sortierung, auch über Seitengrenzen.
 
 ## Quellen
 

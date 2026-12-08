@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-0.5 rounded-md px-4 py-3.5 [&>svg]:mt-0.5 [&>svg]:size-4', {
@@ -23,4 +24,15 @@ export function AlertTitle({ className, ...props }: React.ComponentProps<'p'>) {
 }
 export function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return <div className={cn('col-start-[-2] text-[13px] leading-[18px] opacity-90', className)} {...props} />;
+}
+
+/** Liste oder Seite ließ sich nicht laden. `children` ist der Satz, z. B. „Kontakte konnten nicht geladen werden.“ */
+export function LoadError({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <Alert variant="destructive" role="alert" className={className}>
+      <TriangleAlert />
+      <AlertTitle>{children}</AlertTitle>
+      <AlertDescription>Bitte die Seite neu laden. Bleibt der Fehler, kurz im Team Bescheid geben.</AlertDescription>
+    </Alert>
+  );
 }

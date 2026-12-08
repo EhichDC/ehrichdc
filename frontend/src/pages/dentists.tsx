@@ -10,6 +10,7 @@ import { RecordWorkspace, useRecordNav, useWideWorkspace } from '@/components/ap
 import { Avatar } from '@/components/edc/avatar';
 import { DentistPhaseChip } from '@/components/edc/phase-chip';
 import { PhaseRing, type RingStep } from '@/components/edc/phase-ring';
+import { LoadError } from '@/components/ui/alert';
 import { Button, Kbd } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -288,9 +289,7 @@ export function DentistsPage() {
 
             <div className="mt-3 pb-7">
               {isError ? (
-                <p className="text-destructive" role="alert">
-                  Zahnärzte konnten nicht geladen werden. Bitte Seite neu laden.
-                </p>
+                <LoadError>Zahnärzte konnten nicht geladen werden.</LoadError>
               ) : (
                 <DataTable
                   label="Zahnärzte"

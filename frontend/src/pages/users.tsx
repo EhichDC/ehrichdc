@@ -6,6 +6,7 @@ import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
 import { fmtUserDate, roleName, StatusBadge, UserSheet } from '@/components/app/user-sheet';
 import { Badge } from '@/components/ui/badge';
+import { LoadError } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column, type SortState } from '@/components/ui/data-table';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
@@ -171,9 +172,7 @@ export function UsersPage() {
 
       <div className="mt-3 pb-7">
         {isError ? (
-          <p className="text-destructive" role="alert">
-            Nutzer konnten nicht geladen werden. Bitte Seite neu laden.
-          </p>
+          <LoadError>Nutzer konnten nicht geladen werden.</LoadError>
         ) : (
           <DataTable
             label="Nutzer"

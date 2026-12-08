@@ -9,6 +9,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Label } from '@/components/ui/label';
 import { notify } from '@/components/ui/toaster';
 import { RadioGroup as R } from 'radix-ui';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const TYPES: { value: ReferType; label: string; effect: string }[] = [
   {
@@ -90,7 +91,9 @@ export function ReferDialog({ c, open, onOpenChange }: { c: ContactDetail; open:
                 </label>
               ))}
             </R.Root>
-            <p className="mt-2 rounded-md bg-highlight-subtle px-3 py-2 text-[13px] leading-[18px] text-highlight-ink">{effect}</p>
+            <Alert variant="due" className="mt-2 py-2.5">
+              <AlertDescription>{effect}</AlertDescription>
+            </Alert>
           </div>
         </div>
         <DialogFooter>

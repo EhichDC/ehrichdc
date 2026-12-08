@@ -3,6 +3,7 @@ import { Building2, Loader2, Stethoscope, User, X } from 'lucide-react';
 import { ACTIVITY_LABEL, useActivityLog, type ActivityEntry, type ActivitySubject } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadError } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -72,9 +73,7 @@ export function ActivityLogPage() {
 
       <div className="mt-3 pb-7">
         {isError ? (
-          <p className="text-destructive" role="alert">
-            Das Protokoll konnte nicht geladen werden. Bitte Seite neu laden.
-          </p>
+          <LoadError>Das Protokoll konnte nicht geladen werden.</LoadError>
         ) : (
           <DataTable
             label="Protokoll"

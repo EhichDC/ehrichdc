@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { notify } from '@/components/ui/toaster';
 import type { NavItem } from '@/lib/access';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const km = (d: number | string) => `${Number(d).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 
@@ -158,13 +159,14 @@ function DistributionResultView({
               {circle && ` Suchradius ${circle.radius_start} bis ${circle.radius_max} km in Schritten von ${circle.radius_inc} km.`}
             </p>
           ) : (
-            <div role="note" className="flex gap-2.5 rounded-[14px] bg-muted px-4 py-3 text-[13px]">
-              <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <p>
-                <span className="font-medium">Entfernungen werden nicht berechnet.</span> Die Geokodierung ist abgeschaltet. Deshalb kommen alle aktiven Labore des Landes in
-                Frage, für die keine alten Koordinaten gespeichert sind. Das oberste Labor bekäme den Kontakt: das mit den wenigsten neuen Kontakten im Prüfzeitraum.
-              </p>
-            </div>
+            <Alert role="note">
+              <Info />
+              <AlertTitle>Entfernungen werden nicht berechnet.</AlertTitle>
+              <AlertDescription>
+                Die Geokodierung ist abgeschaltet. Deshalb kommen alle aktiven Labore des Landes in Frage, für die keine alten Koordinaten gespeichert sind. Das oberste Labor
+                bekäme den Kontakt: das mit den wenigsten neuen Kontakten im Prüfzeitraum.
+              </AlertDescription>
+            </Alert>
           )}
           <table className="mt-3 w-full text-sm">
             <caption className="sr-only">Labore für {zip} in Verteilungsreihenfolge</caption>

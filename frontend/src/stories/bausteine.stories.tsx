@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Info, PhoneCall, ShieldCheck, TriangleAlert } f
 import { PhaseChip } from '@/components/edc/phase-chip';
 import { PhaseMeter } from '@/components/edc/phase-meter';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/accordion';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle, LoadError } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Calendar } from '@/components/ui/calendar';
@@ -176,9 +176,9 @@ export const Hinweise: Story = {
         <AlertTitle>Einwilligung liegt vor</AlertTitle>
         <AlertDescription>Erteilt am 03.12.2026 · Löschung geplant am 03.12.2029</AlertDescription>
       </Alert>
-      <Alert variant="destructive" role="alert">
-        <AlertTitle>Kontakt konnte nicht geladen werden</AlertTitle>
-        <AlertDescription>Bitte Seite neu laden.</AlertDescription>
+      <LoadError>Kontakte konnten nicht geladen werden.</LoadError>
+      <Alert variant="due" className="py-2.5">
+        <AlertDescription>Ohne Symbol und Titel, z. B. als Auswirkung einer Auswahl im Dialog.</AlertDescription>
       </Alert>
     </div>
   ),

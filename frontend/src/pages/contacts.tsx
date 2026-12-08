@@ -11,6 +11,7 @@ import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
 import { RecordWorkspace, useRecordNav, useWideWorkspace } from '@/components/app/record-workspace';
 import { PhaseRing } from '@/components/edc/phase-ring';
+import { LoadError } from '@/components/ui/alert';
 import { Button, Kbd } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import type { SortState } from '@/components/ui/data-table';
@@ -251,9 +252,7 @@ export function ContactsPage() {
 
             <div className="mt-3 pb-7">
               {isError ? (
-                <p className="text-destructive" role="alert">
-                  Kontakte konnten nicht geladen werden. Bitte Seite neu laden.
-                </p>
+                <LoadError>Kontakte konnten nicht geladen werden.</LoadError>
               ) : (
                 <ContactsTable
                   contacts={contacts}

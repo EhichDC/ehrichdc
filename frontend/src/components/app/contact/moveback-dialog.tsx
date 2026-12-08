@@ -6,6 +6,7 @@ import type { ContactDetail } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { notify } from '@/components/ui/toaster';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 /**
  * Labor (Kontaktverwaltung) gibt einen Kontakt an das Padento-Team zurück.
@@ -51,9 +52,9 @@ export function MovebackDialog({ c, open, onOpenChange }: { c: ContactDetail; op
             </label>
           ))}
         </R.Root>
-        <p className="mt-3 rounded-md bg-highlight-subtle px-3 py-2 text-[13px] leading-[18px] text-highlight-ink">
-          {options.find((o) => o.value === type)?.effect}
-        </p>
+        <Alert variant="due" className="mt-3 py-2.5">
+          <AlertDescription>{options.find((o) => o.value === type)?.effect}</AlertDescription>
+        </Alert>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">Abbrechen</Button>
