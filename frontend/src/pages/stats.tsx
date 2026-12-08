@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Loader2 } from 'lucide-react';
 import { useAccess, useContactStats, useDentistStats, useLabOptions, type StatsFilter } from '@/api/hooks';
 import { FilterSelect } from '@/components/app/filter-select';
 import { PageHeader } from '@/components/app/page-header';
-import { CONTACT_SCALE, DENTIST_SCALE, MonthlyChart, PhaseLegend, ShareBar, StatTile, fmt, pct, share, sum } from '@/components/app/stats/charts';
+import { CONTACT_SCALE, DENTIST_SCALE, MonthlyChart, PhaseLegend, StageCompare, StatTile, fmt, pct, share, sum, type TrendPoint } from '@/components/app/stats/charts';
+import { Segmented } from '@/components/ui/segmented';
 import { Card } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -115,11 +116,18 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
   const advanced = (xs: number[]) => (xs[2] ?? 0) + (xs[3] ?? 0) + (xs[4] ?? 0);
   const relation = (xs: number[]) => sum(xs.slice(2, 6));
   const customers = (xs: number[]) => (xs[4] ?? 0) + (xs[5] ?? 0);
+  const [chartMode, setChartMode] = useState<'count' | 'share'>('count');
+
+  // Verlauf je Monat für die Sparklines der Kennzahlen (Anteile in Prozentpunkten 0–1)
+  const months = data?.months ?? [];
+  const trend = (f: (xs: number[]) => number): TrendPoint[] => months.map((m) => ({ label: m.label, value: f(m.counts) }));
+  const trendShare = (f: (xs: number[]) => number): TrendPoint[] => months.map((m) => ({ label: m.label, value: share(f(m.counts), sum(m.counts)) }));
 
   const change = (a: number, b: number) => {
     if (!b) return null;
     const d = (a - b) / b;
-    return { text: `${d > 0 ? '+' : ''}${pct(d).replace('-', '−')}`, dir: (Math.abs(d) < 0.005 ? 0 : d > 0 ? 1 : -1) as 1 | 0 | -1, vs };
+    const flat = Math.abs(d) < 0.005;
+    return { text: flat ? '±0 %' : `${d > 0 ? '+' : ''}${pct(d).replace('-', '−')}`, dir: (flat ? 0 : d > 0 ? 1 : -1) as 1 | 0 | -1, vs };
   };
   const points = (a: number, b: number) => {
     if (!prevTotal) return null;
@@ -217,62 +225,84 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
         <div className={cn('mt-6 grid gap-4 transition-opacity', isFetching && 'opacity-60')}>
           {dentist ? (
             <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-              <StatTile label="Neue Zahnärzte" value={fmt(total)} delta={change(total, prevTotal)} />
+              <StatTile label="Neue Zahnärzte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
               <StatTile
                 label="Beziehung oder weiter"
                 value={pct(share(relation(cur), total))}
                 delta={points(share(relation(cur), total), share(relation(prev), prevTotal))}
                 hint={!prevTotal ? `${fmt(relation(cur))} Zahnärzte` : undefined}
+                trend={trendShare(relation)}
+                formatTrend={pct}
               />
-              <StatTile label="Testkunden" value={fmt(cur[3] ?? 0)} delta={change(cur[3] ?? 0, prev[3] ?? 0)} hint={`${pct(share(cur[3] ?? 0, total))} der neuen Zahnärzte`} />
-              <StatTile label="A- und B-Kunden" value={fmt(customers(cur))} delta={change(customers(cur), customers(prev))} hint={`${pct(share(customers(cur), total))} der neuen Zahnärzte`} />
+              <StatTile label="Testkunden" value={fmt(cur[3] ?? 0)} delta={change(cur[3] ?? 0, prev[3] ?? 0)} hint={`${pct(share(cur[3] ?? 0, total))} der neuen Zahnärzte`} trend={trend((xs) => xs[3] ?? 0)} />
+              <StatTile label="A- und B-Kunden" value={fmt(customers(cur))} delta={change(customers(cur), customers(prev))} hint={`${pct(share(customers(cur), total))} der neuen Zahnärzte`} trend={trend(customers)} />
             </section>
           ) : (
           <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <StatTile label="Neue Kontakte" value={fmt(total)} delta={change(total, prevTotal)} />
+            <StatTile label="Neue Kontakte" value={fmt(total)} delta={change(total, prevTotal)} trend={trend(sum)} />
             <StatTile
               label="Termin vereinbart oder weiter"
               value={pct(share(advanced(cur), total))}
               delta={points(share(advanced(cur), total), share(advanced(prev), prevTotal))}
               hint={!prevTotal ? `${fmt(advanced(cur))} Kontakte` : undefined}
+              trend={trendShare(advanced)}
+              formatTrend={pct}
             />
-            <StatTile label="Auftrag erhalten" value={fmt(cur[4] ?? 0)} delta={change(cur[4] ?? 0, prev[4] ?? 0)} hint={`${pct(share(cur[4] ?? 0, total))} der neuen Kontakte`} />
+            <StatTile label="Auftrag erhalten" value={fmt(cur[4] ?? 0)} delta={change(cur[4] ?? 0, prev[4] ?? 0)} hint={`${pct(share(cur[4] ?? 0, total))} der neuen Kontakte`} trend={trend((xs) => xs[4] ?? 0)} />
             <StatTile
               label="Kein Interesse"
               value={pct(share(cur[5] ?? 0, total))}
               delta={points(share(cur[5] ?? 0, total), share(prev[5] ?? 0, prevTotal))}
               goodWhenUp={false}
               hint={!prevTotal ? `${fmt(cur[5] ?? 0)} Kontakte` : undefined}
+              trend={trendShare((xs) => xs[5] ?? 0)}
+              formatTrend={pct}
             />
           </section>
           )}
 
-          <Card className="p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-semibold">{noun.new} je Monat</h2>
-              <PhaseLegend scale={scale} />
-            </div>
-            <div className="mt-4">
-              {data.months.some((m) => sum(m.counts) > 0) ? (
-                <MonthlyChart months={data.months} scale={scale} />
-              ) : (
-                <p className="py-10 text-center text-muted-foreground">Keine {noun.many} im Zeitraum.</p>
-              )}
-            </div>
-          </Card>
+          <div className="grid gap-4 xl:grid-cols-3">
+            <Card className="p-6 xl:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-[15px] font-semibold">{noun.new} je Monat</h2>
+                  <p className="text-[13px] text-muted-foreground">
+                    {chartMode === 'share' ? 'Zusammensetzung nach heutiger Stufe, jeder Monat 100 %' : 'Anzahl nach heutiger Stufe'}
+                  </p>
+                </div>
+                <Segmented
+                  aria-label="Darstellung"
+                  value={chartMode}
+                  onChange={setChartMode}
+                  options={[
+                    { value: 'count', label: 'Anzahl' },
+                    { value: 'share', label: 'Anteil' },
+                  ]}
+                />
+              </div>
+              <div className="mt-5">
+                {data.months.some((m) => sum(m.counts) > 0) ? (
+                  <MonthlyChart months={data.months} scale={scale} mode={chartMode} />
+                ) : (
+                  <p className="py-10 text-center text-muted-foreground">Keine {noun.many} im Zeitraum.</p>
+                )}
+              </div>
+              <PhaseLegend scale={scale} className="mt-3 justify-center" />
+            </Card>
 
-          <Card className="grid gap-5 p-6">
-            <h2 className="text-[15px] font-semibold">Wo die {noun.many} heute stehen</h2>
-            <ShareBar label={`Ausgewählter Zeitraum`} counts={cur} scale={scale} />
-            <ShareBar label={`Vergleichszeitraum (${formatDate(pFrom)}–${formatDate(pTo)})`} counts={prev} scale={scale} />
-          </Card>
+            <Card className="p-6">
+              <h2 className="text-[15px] font-semibold">Wo die {noun.many} heute stehen</h2>
+              <p className="mb-5 text-[13px] text-muted-foreground">Anteil je {dentist ? 'Stufe' : 'Phase'}, Marke = Vergleichszeitraum</p>
+              <StageCompare current={cur} previous={prev} scale={scale} previousLabel={`${formatDate(pFrom)}–${formatDate(pTo)}`} />
+            </Card>
+          </div>
 
-          <Card className="overflow-x-auto p-2">
+          <Card className="overflow-x-auto">
+            <h2 className="px-6 pb-3 pt-5 text-[15px] font-semibold">Monate im Einzelnen</h2>
             <table className="w-full text-[13px]">
-              <caption className="px-4 pb-1 pt-3 text-left text-[15px] font-semibold text-foreground">Monate im Einzelnen</caption>
               <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th scope="col" className="px-4 py-2.5 font-medium">Monat</th>
+                <tr className="border-y border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] text-left text-xs text-muted-foreground">
+                  <th scope="col" className="px-6 py-2.5 font-medium">Monat</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">{noun.many}</th>
                   {admin && !dentist && <th scope="col" className="px-3 py-2.5 text-right font-medium">Ohne Labor</th>}
                   {scale.labels.map((l) => (
@@ -286,8 +316,8 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                 {[...data.months].reverse().map((m) => {
                   const t = sum(m.counts);
                   return (
-                    <tr key={m.label} className="border-t border-[var(--chart-grid)]">
-                      <th scope="row" className="px-4 py-2.5 text-left font-medium">
+                    <tr key={m.label} className="border-t border-border first:border-t-0 hover:bg-muted/50">
+                      <th scope="row" className="px-6 py-2.5 text-left font-medium">
                         {m.label}
                       </th>
                       <td className="px-3 py-2.5 text-right font-semibold">{fmt(t)}</td>
@@ -300,8 +330,8 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                     </tr>
                   );
                 })}
-                <tr className="border-t-2 border-[var(--chart-grid)] font-semibold">
-                  <th scope="row" className="px-4 py-2.5 text-left">
+                <tr className="border-t border-border bg-muted/40 font-semibold">
+                  <th scope="row" className="px-6 py-2.5 text-left">
                     Gesamt
                   </th>
                   <td className="px-3 py-2.5 text-right">{fmt(sum(data.months.map((m) => sum(m.counts))))}</td>
@@ -314,7 +344,7 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
                 </tr>
               </tbody>
             </table>
-            <p className="px-4 pb-3 pt-2 text-[12px] text-muted-foreground">
+            <p className="border-t border-border px-6 py-3 text-[12px] text-muted-foreground">
               {dentist
                 ? 'Gezählt wird jeder Zahnarzt im Monat seiner Anlage, mit der Stufe, in der er heute steht. Zahnärzte mit „Kein Interesse“ sind nicht enthalten.'
                 : 'Gezählt wird jeder Kontakt im Monat seines Eingangs, mit der Phase, in der er heute steht. Kennzahlen und Anteile nur für Kontakte mit Labor.'}
