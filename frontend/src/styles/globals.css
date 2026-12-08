@@ -175,6 +175,20 @@
   }
 }
 
+/* Toast: helles, schwebendes Klarglas wie der Dialog. Form aus Lichtkante und hellem Innenrand, Tiefe aus einem
+   großen, weichen, getönten Schatten. Ohne ::before, das braucht Sonner für die Wischgeste. */
+@utility toast-glass {
+  background: var(--surface-modal);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
+    0 0 0 1px var(--plate-edge),
+    0 2px 6px rgb(var(--shadow-tint) / 0.06),
+    0 22px 44px -20px rgb(var(--shadow-tint) / 0.38);
+}
+
 /* Drawer und Dialoge: dichteres Glas (Daten stehen darauf), stärkere Unschärfe, ein Hauch der Bereichsfarbe.
    Dialoge setzen --sheet-bg auf surface-modal, damit sie über der Abdunklung hell bleiben. */
 @utility sheet-glass {
@@ -406,6 +420,40 @@
   }
 }
 
+/* Segment-Umschalter (Reiter, Ja/Nein): eingelassene Spur wie ein Feld, das aktive Segment ist eine helle Glasplatte
+   mit Lichtkante und weichem Schatten. Zustände über data-state, damit Klassen nicht gegeneinander stehen. */
+@utility seg-track {
+  background: var(--control-well);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    inset 0 0 0 1px rgb(var(--shadow-tint) / 0.04);
+  :where([data-theme="dark"]) & {
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.3),
+      inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  }
+}
+
+@utility seg-thumb {
+  &[data-state="active"],
+  &[data-state="checked"] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+      inset 0 1px 0 var(--rim-hi),
+      0 0 0 1px var(--plate-edge),
+      0 1px 2px rgb(var(--shadow-tint) / 0.08),
+      0 4px 10px -4px rgb(var(--shadow-tint) / 0.22);
+  }
+  :where([data-theme="dark"]) &[data-state="active"],
+  :where([data-theme="dark"]) &[data-state="checked"] {
+    background: rgb(255 255 255 / 0.1);
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 45%, transparent);
+  }
+}
+
 /* Eingabefelder und Outline-Buttons: weiß, feine Kante (als Schatten, damit sich die Größe nicht ändert) */
 @utility frost {
   background: var(--control-glass);
@@ -447,9 +495,15 @@
 }
 
 /* Abschnitt als erhabenes Kärtchen (statt Trennlinie), z.B. im Drawer */
+/* Platte auf Glas (Abschnitte im Drawer): dichteres Glas ohne eigene Unschärfe, der Drawer dahinter ist schon unscharf.
+   Form aus Lichtkante und hellem Innenrand, nur ein weicher Hauch Schatten. */
 @utility raised {
-  background: var(--card);
-  box-shadow: var(--shadow-card);
+  background: var(--plate-hi);
+  box-shadow:
+    inset 0 1px 0 var(--rim-hi),
+    inset 0 0 0 1px var(--glass-edge),
+    0 0 0 1px var(--plate-edge),
+    0 12px 28px -22px rgb(var(--shadow-tint) / 0.22);
 }
 
 /* Erfolgs-Schimmer über dem Stufenbalken: ein Lichtstreifen läuft einmal durch, die Segmente leuchten kurz auf */

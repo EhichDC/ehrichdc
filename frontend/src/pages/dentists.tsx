@@ -31,7 +31,7 @@ const PER_PAGE = [25, 50, 100];
 const DEFAULT_SORT = 'dentist_contacts.created_at.desc';
 
 const STEPS: RingStep[] = DENTIST_PHASES.slice(0, 6).map((label, i) => ({ id: i + 1, label, swatch: dentistSwatch[i + 1]!, strong: i >= 4 }));
-const OFF: RingStep = { id: DENTIST_NO_INTEREST, label: 'Kein Interesse', swatch: dentistSwatch[DENTIST_NO_INTEREST]! };
+const OFF: RingStep = { id: DENTIST_NO_INTEREST, label: 'Kein Interesse', short: 'Kein Int.', swatch: dentistSwatch[DENTIST_NO_INTEREST]! };
 
 /** Zahnarzt-CRM: Praxen eines Labors in sechs Kundenstufen. */
 export function DentistsPage() {

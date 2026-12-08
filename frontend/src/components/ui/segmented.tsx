@@ -25,7 +25,7 @@ export function Segmented<V extends string>({
       value={value ?? ''}
       onValueChange={(v) => onChange(v as V)}
       orientation="horizontal"
-      className={cn('inline-flex h-8 items-center gap-0.5 rounded-lg bg-muted p-[3px]', className)}
+      className={cn('seg-track inline-flex h-8 items-center gap-0.5 rounded-lg p-[3px]', className)}
       {...props}
     >
       {options.map((o) => (
@@ -34,8 +34,7 @@ export function Segmented<V extends string>({
           value={o.value}
           className={cn(
             'h-full cursor-pointer rounded-[6px] px-2.5 text-[13px] font-medium text-muted-foreground outline-none transition-[background,color,box-shadow]',
-            'hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50',
-            'data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-xs dark:data-[state=checked]:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--muted))]',
+            'seg-thumb hover:text-foreground',
           )}
         >
           {o.label}

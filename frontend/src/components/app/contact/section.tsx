@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-/** Abschnitt im Detail: erhabenes Kärtchen mit Überschrift und optionaler Aktion rechts (Schatten statt Trennlinie). */
+/** Abschnitt im Detail: Glasplatte mit Überschrift und optionaler Aktion rechts (Schatten statt Trennlinie). */
 export function Section({
   title,
   action,
