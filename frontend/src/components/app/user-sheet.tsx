@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
+import { Input, noAutofill } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -187,6 +187,7 @@ function MasterDataSection({ user }: { user: AdminUser }) {
         >
           <Input
             type="email"
+            {...noAutofill}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -385,10 +386,10 @@ function PasswordSection({ user }: { user: AdminUser }) {
         <form onSubmit={submit} noValidate className="grid gap-4">
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Neues Passwort" error={touched ? errors.pw : null}>
-              <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" autoFocus />
+              <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} {...noAutofill} autoComplete="new-password" autoFocus />
             </FormField>
             <FormField label="Wiederholen" error={touched ? errors.again : null}>
-              <Input type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
+              <Input type="password" value={again} onChange={(e) => setAgain(e.target.value)} {...noAutofill} autoComplete="new-password" />
             </FormField>
           </div>
           <div>

@@ -137,7 +137,11 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
   - Liste nach Zielgruppe, Editor für Betreff, Text und Fußzeile (HTML bleibt erhalten, mit Quelltext-Ansicht), Platzhalter per Klick, Vorschau mit Beispieldaten, Warnung bei ungespeicherten Änderungen
   - Befund (Sicherheit): `send/test-mail` war ohne Login erreichbar und schickte beliebigen Text an beliebige Adressen. Jetzt nur Admin und nur an die eigene Adresse; funktioniert für alle Vorlagen (vorher nur für IDs 1, 3, 4)
   - Befund: Die Test-Views riefen `\Padento\Helper` auf, die Klasse heißt `App\Padento\Helper` (PSR-4 passt nicht zum Namespace). Testmails waren seit dem Upgrade kaputt
-- **Einstellungen und Patienten-Eigenschaften** (`settings/all`, `settings/property/*`)
+- **Einstellungen** ✓ erledigt (`/einstellungen`)
+  - Abschnitte Kontaktverteilung, Erreichbarkeit, Formular auf padento.de, Kein Labor gefunden, Technik; Zahlen mit Einheit und Prüfung, HTML-Texte im Editor; speichert nur geänderte Werte
+  - Felder werden über den Namen zugeordnet, weil der Code Einstellungen per Name sucht; Unbekanntes erscheint unter „Weitere“
+  - Felder für fremde Adressen und Passwörter sind für Passwort-Manager gesperrt (`noAutofill`)
+  - Patienten-Eigenschaften nicht übernommen: im Menü schon auskommentiert, keine aktive Eigenschaft, und `changePropertyStatus` schreibt `Aktiv`/`Deaktiviert` in ein Enum `aktiv`/`deaktiviert`
 - **Logs** (`api/logs`)
 
 ### 7 · Pflegeseiten (M) ✓ erledigt

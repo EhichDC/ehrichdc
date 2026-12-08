@@ -11,7 +11,7 @@ import { DataTable, type Column, type SortState } from '@/components/ui/data-tab
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FormField } from '@/components/ui/form-field';
-import { Input, InputGroup } from '@/components/ui/input';
+import { Input, InputGroup, noAutofill } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { notify } from '@/components/ui/toaster';
@@ -278,10 +278,10 @@ function NewUserDialog({ onClose, onCreated }: { onClose: () => void; onCreated:
             <Input value={form.name} onChange={(e) => set('name')(e.target.value)} autoComplete="off" autoFocus />
           </FormField>
           <FormField label="E-Mail-Adresse" required error={fieldError('email')}>
-            <Input type="email" value={form.email} onChange={(e) => set('email')(e.target.value)} autoComplete="off" />
+            <Input type="email" value={form.email} onChange={(e) => set('email')(e.target.value)} {...noAutofill} />
           </FormField>
           <FormField label="Passwort" required hint="Mindestens 8 Zeichen. Teilen Sie es dem Nutzer mit." error={fieldError('password')}>
-            <Input type="password" value={form.password} onChange={(e) => set('password')(e.target.value)} autoComplete="new-password" />
+            <Input type="password" value={form.password} onChange={(e) => set('password')(e.target.value)} {...noAutofill} autoComplete="new-password" />
           </FormField>
           <FormField label="Rolle" required>
             <Select value={roleId} onValueChange={set('role')}>

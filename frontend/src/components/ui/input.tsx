@@ -4,6 +4,18 @@ import { cn } from '@/lib/utils';
 const field =
   'frost w-full rounded-md px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-shadow focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] aria-invalid:shadow-[0_0_0_1px_var(--destructive),0_0_0_5px_color-mix(in_oklab,var(--destructive)_12%,transparent)] disabled:opacity-60';
 
+/**
+ * Für Felder, die nicht zum eigenen Login gehören (Adressen in Einstellungen, Passwort für andere Nutzer):
+ * Browser und gängige Passwort-Manager sollen dort nichts vorschlagen oder eintragen.
+ */
+export const noAutofill = {
+  autoComplete: 'off',
+  'data-1p-ignore': '',
+  'data-lpignore': 'true',
+  'data-bwignore': '',
+  'data-form-type': 'other',
+} as const;
+
 export function Input({ className, ...props }: React.ComponentProps<'input'>) {
   return <input data-slot="input" className={cn(field, 'h-9', className)} {...props} />;
 }

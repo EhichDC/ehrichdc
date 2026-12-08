@@ -24,6 +24,7 @@ import { LabUsersPage } from '@/pages/lab-users';
 import { DentistsPage } from '@/pages/dentists';
 import { UsersPage } from '@/pages/users';
 import { EmailTemplatesPage } from '@/pages/email-templates';
+import { SystemSettingsPage } from '@/pages/system-settings';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -98,6 +99,7 @@ export function App() {
             {has('labUsers') && <Route path="/laborbenutzer" element={<LabUsersPage />} />}
             {has('users') && <Route path="/nutzer/:id?" element={<UsersPage />} />}
             {has('mails') && <Route path="/email-vorlagen/:id?" element={<EmailTemplatesPage />} />}
+            {has('settings') && <Route path="/einstellungen" element={<SystemSettingsPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
