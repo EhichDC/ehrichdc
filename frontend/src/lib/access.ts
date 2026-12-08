@@ -84,6 +84,7 @@ export interface NavItem {
  */
 const BUILT: Partial<Record<NavId, string>> = {
   contacts: '/kontakte',
+  dates: '/termine',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {

@@ -66,10 +66,14 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
   - Notiz-Timeline (`note-timeline/forContact`)
 - **Verschoben:** Der CSV-Export (`patients/export`) liegt im Bestand auf der Tools-Seite und kommt mit Schritt 6.
 
-### 2 · Termine (M)
+### 2 · Termine (M) ✓ erledigt
 
-- **Meine Termine** (Labore, `mydates`): Liste und Kalender, Termin öffnen, verschieben, löschen
-- **Termine** (Admin, Kalender `/app/termine`)
+- **Termine** (`/termine`, ersetzt `/app/meine-termine`):
+  - Labore sehen ihre Labortermine, Admin/Telefonservice die Rückrufe (gleiche API `mydates`).
+  - „Anstehend“ ist nach Tagen gruppiert, mit Jetzt-Linie am heutigen Tag. „Vergangen“ zeigt die neuesten zuerst, seitenweise.
+  - Suche nach Name, Ort, Telefon. Ein Klick öffnet den Kontakt rechts, dort lassen sich Termine eintragen und löschen.
+- **Admin-Kalender** (`/app/termine`): Im Bestand ist das Template leer, es gibt dort nichts nachzubauen.
+- Zahnarzt-Termine folgen mit Schritt 5.
 
 ### 3 · Übersicht und Statistik (M)
 
@@ -160,6 +164,7 @@ Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist d
 - **Schritt 0 erledigt.** Seitenleiste je Rolle, abgeglichen mit der gerenderten alten Sidebar für Admin, Standardlabor, Zahnarzt-Labor, EDC-Kunde und Zahnarzt-CRM. Gemeinsame Bausteine mit Stories, whoami ohne Passwort-Hash.
 - **Lokale Test-Logins** (nur Docker-DB, Passwort wie Admin): `labor@`, `crm@`, `labor-zahnarzt@`, `labor-edc@`, `zahnarzt-crm@` jeweils `edc.test`. Sie sind als Mitglied (`lab_user`) an bestehende Labore gehängt.
 - **Schritt 1 erledigt.** Admin-Durchlauf (Filter, Sortierung, Fragen, Aufgaben, Rückruf, Bearbeiten, Archiv, Notizen, Weiterleiten, Bestätigen, Neu, Löschen) und Labor-Ansichten (`labor@`, `crm@`, `labor-edc@`) geprüft, lokale DB danach zurückgesetzt.
+- **Schritt 2 erledigt.** Als `labor@` mit vier lokal angelegten (und danach gelöschten) Testterminen geprüft.
 - **Backend-Fund beim Testen:** `phone_format()` kam aus `propaganistas/laravel-phone` 2.x und fehlt seit v6. Damit brach `/danke` (öffentliches Formular und „Neuer Kontakt“) mit 500 ab. Nachgebaut in `app/Utils/helpers.php`, gleiches Format wie bisher.
 - **Hinweis aus der lokalen DB:** Nur 3 Standardlabore sind aktiv und nicht gelöscht. Mit Mitgliedschaft 1 (Kontaktverwaltung) ist keines mehr übrig.
 

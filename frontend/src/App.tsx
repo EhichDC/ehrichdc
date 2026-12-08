@@ -9,6 +9,7 @@ import { AppSidebar } from '@/components/app/app-sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/toaster';
 import { ContactsPage } from '@/pages/contacts';
+import { DatesPage } from '@/pages/dates';
 import { LoginPage } from '@/pages/login';
 import { HomePage } from '@/pages/home';
 
@@ -51,6 +52,7 @@ export function App() {
           <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} />
           <Routes>
             {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
+            {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>

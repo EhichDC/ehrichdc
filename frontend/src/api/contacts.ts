@@ -83,6 +83,7 @@ function useInvalidate(id: number) {
       qc.invalidateQueries({ queryKey: ['timeline', id] }),
       qc.invalidateQueries({ queryKey: ['contacts'] }),
       qc.invalidateQueries({ queryKey: ['phase-count'] }),
+      qc.invalidateQueries({ queryKey: ['my-dates'] }),
     ]);
 }
 
