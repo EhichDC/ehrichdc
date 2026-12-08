@@ -337,7 +337,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
               <DatesSection c={c} onAdd={() => setDialog('date')} />
               {isStaff && <CallbackSection c={c} />}
               <TasksSection c={c} canDelete={access.isAdmin || access.isLab} />
-              <Accordion ref={detailsRef} type="multiple" value={details} onValueChange={setDetails} className="border-b border-border/80">
+              <Accordion ref={detailsRef} type="multiple" value={details} onValueChange={setDetails} className="border-b border-[var(--plate-edge)]">
                 {(isStaff || c.lab) && (
                   <AccordionItem value="lab">
                     <AccordionTrigger>

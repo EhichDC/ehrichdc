@@ -62,7 +62,7 @@ export function UserSheet({ user, loading, onClose }: { user: AdminUser | null; 
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-border/70 py-5 first:pt-0 last:border-0 last:pb-0">
+    <section className="py-5 first:pt-0 last:pb-0">
       <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{title}</h3>
       {children}
     </section>

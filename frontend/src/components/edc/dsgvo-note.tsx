@@ -36,7 +36,7 @@ export function DsgvoNote({ acceptedAt, deletionAt, requestedDeletionAt, classNa
     <div className={cn('flex items-start gap-3 rounded-[16px] bg-accent/55 px-4 py-3.5', className)}>
       <span
         className={cn(
-          'grid size-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-phase-1 to-phase-2 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_15%,transparent)] [&_svg]:size-[18px]',
+          'grid size-8 shrink-0 place-items-center rounded-[10px] bg-phase-1 shadow-[inset_0_1px_0_var(--rim-hi),inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_15%,transparent)] [&_svg]:size-[18px]',
           tone,
         )}
       >

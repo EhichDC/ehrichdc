@@ -173,13 +173,13 @@ export function DateTimePicker({
       </div>
       <PopoverContent className="w-auto p-2">
         {quick.length > 0 && (
-          <div className="flex max-w-[292px] flex-wrap gap-1.5 border-b border-border/70 p-1.5 pb-3">
+          <div className="flex max-w-[292px] flex-wrap gap-1.5 border-b border-[var(--plate-edge)] p-1.5 pb-3">
             {quick.map((q) => (
               <button
                 key={q.label}
                 type="button"
                 onClick={() => pick(q.at())}
-                className="frost cursor-pointer rounded-full px-2.5 py-1 text-[12px] font-medium hover:text-primary-dark"
+                className="glass-btn cursor-pointer rounded-full px-2.5 py-1 text-[12px] font-medium hover:text-primary-dark"
               >
                 {q.label}
               </button>
@@ -197,7 +197,7 @@ export function DateTimePicker({
           {...(years && { captionLayout: 'dropdown' as const, startMonth: new Date(years[0], 0), endMonth: new Date(years[1], 11) })}
         />
         {withTime && (
-          <div className="border-t border-border/70 px-2 pb-1 pt-2.5">
+          <div className="border-t border-[var(--plate-edge)] px-2 pb-1 pt-2.5">
             <span className="mb-1.5 block text-[12px] font-medium text-muted-foreground">Uhrzeit</span>
             <div className="grid max-h-[124px] grid-cols-4 gap-1 overflow-y-auto pr-1">
               {TIMES.map((t) => (

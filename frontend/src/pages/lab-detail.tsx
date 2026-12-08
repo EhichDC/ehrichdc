@@ -503,7 +503,7 @@ function ExtraUsers({ lab, canLoginAs }: { lab: LabDetail; canLoginAs: boolean }
   return (
     <Card className="p-6">
       <SectionTitle title="Weitere Nutzer" hint={`${lab.users.length} ${lab.users.length === 1 ? 'Zugang' : 'Zugänge'} zusätzlich zum Hauptnutzer`} />
-      <ul className="mt-4 divide-y divide-[var(--control-line)]">
+      <ul className="mt-4 divide-y divide-[var(--plate-edge)]">
         {lab.users.map((u) => {
           const active = u.status === 'Aktiv';
           return (

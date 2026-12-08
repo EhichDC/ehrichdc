@@ -44,7 +44,7 @@ export function MovebackDialog({ c, open, onOpenChange }: { c: ContactDetail; op
             <label key={t.value} className="flex cursor-pointer items-center gap-2.5 rounded-md px-1 py-1">
               <R.Item
                 value={t.value}
-                className="frost grid size-[18px] shrink-0 place-items-center rounded-full outline-none focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_4px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=checked]:bg-primary"
+                className="grid size-[18px] shrink-0 place-items-center rounded-full bg-[var(--card)] shadow-[inset_0_1px_2px_rgb(var(--shadow-tint)/0.08),0_0_0_1px_color-mix(in_oklab,var(--foreground)_26%,transparent)] outline-none dark:bg-white/6 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.22)] focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_4px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=checked]:bg-[var(--cta-from)] data-[state=checked]:shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_0_0_1px_var(--cta-from)]"
               >
                 <R.Indicator className="size-2 rounded-full bg-primary-foreground" />
               </R.Item>

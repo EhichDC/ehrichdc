@@ -352,7 +352,7 @@ function ChartTooltip({
   return (
     <div
       role="tooltip"
-      className="bg-card shadow-float ring-1 ring-[var(--control-line)] pointer-events-none absolute top-0 z-10 w-[220px] -translate-x-1/2 rounded-lg px-3 py-2.5 text-[13px]"
+      className="float-glass pointer-events-none absolute top-0 z-10 w-[220px] -translate-x-1/2 rounded-lg px-3 py-2.5 text-[13px]"
       style={{ left }}
     >
       <p className="flex justify-between gap-3">
@@ -405,7 +405,7 @@ export function ShareBar({ label, counts, scale = CONTACT_SCALE }: { label: stri
                 {hover === i && (
                   <span
                     role="tooltip"
-                    className="bg-card shadow-float ring-1 ring-[var(--control-line)] pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12px] text-foreground"
+                    className="float-glass pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12px] text-foreground"
                   >
                     <b className="num font-semibold">{fmt(v)}</b> <span className="text-muted-foreground">· {pct(s)} · {scale.labels[i]}</span>
                   </span>

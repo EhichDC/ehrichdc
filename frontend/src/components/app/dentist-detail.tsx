@@ -506,7 +506,7 @@ function Questions({ d }: { d: Detail }) {
   return (
     <div className="grid gap-1">
       {QUESTIONS.map((q) => (
-        <div key={q.key} className="flex min-h-11 items-center justify-between gap-4 border-b border-border/60 py-1.5 last-of-type:border-0">
+        <div key={q.key} className="flex min-h-11 items-center justify-between gap-4 border-b border-[var(--plate-edge)] py-1.5 last-of-type:border-0">
           <span id={`dq-${q.key}`}>{q.label}</span>
           <Segmented aria-labelledby={`dq-${q.key}`} options={[...OPTIONS]} value={(m[q.key] as YesNo) ?? null} onChange={(v) => save({ [q.key]: v })} />
         </div>

@@ -145,7 +145,7 @@ function Row({ a, past, selected, showBy, onSelect }: { a: Appointment; past: bo
         <span className="flex items-center gap-3">
           {showBy && a.by && <span className="hidden max-w-[16ch] truncate text-[13px] text-muted-foreground xl:inline">von {a.by}</span>}
           {a.kind === 'dentist' ? (
-            <span className={cn('frost inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-medium', past && 'opacity-70')}>
+            <span className={cn('bg-[var(--plate-hi)] shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge)] inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-medium', past && 'opacity-70')}>
               Zahnarzt · {dentistPhaseLabel(a.phase)}
             </span>
           ) : (

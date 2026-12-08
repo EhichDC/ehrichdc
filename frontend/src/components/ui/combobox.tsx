@@ -77,7 +77,7 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent className="w-[max(var(--radix-popover-trigger-width),280px)] p-0">
         <Command shouldFilter={!onSearch} loop className="flex max-h-[min(360px,var(--radix-popover-content-available-height))] flex-col">
-          <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border/80 px-3">
+          <div className="flex h-11 shrink-0 items-center gap-2 border-b border-[var(--plate-edge)] px-3">
             <Search className="size-4 text-muted-foreground" />
             <Command.Input
               placeholder={searchPlaceholder}

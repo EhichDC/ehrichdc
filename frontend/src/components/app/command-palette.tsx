@@ -123,7 +123,7 @@ export function CommandPalette({
         >
           <DialogPrimitive.Title className="sr-only">Suchen und springen</DialogPrimitive.Title>
           <Command shouldFilter={false} loop label="Suchen und springen" className="flex max-h-[min(560px,76vh)] flex-col">
-            <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border/70 px-4">
+            <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--plate-edge)] px-4">
               <Search className="size-[18px] shrink-0 text-muted-foreground" />
               <Command.Input
                 value={query}
@@ -231,7 +231,7 @@ export function CommandPalette({
 
             </Command.List>
 
-            <div className="flex h-10 shrink-0 items-center gap-4 border-t border-border/70 px-4 text-xs text-muted-foreground">
+            <div className="flex h-10 shrink-0 items-center gap-4 border-t border-[var(--plate-edge)] px-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd>

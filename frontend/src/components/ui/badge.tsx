@@ -10,7 +10,7 @@ const badgeVariants = cva(
         due: 'bg-highlight-subtle text-highlight-ink',
         ok: 'bg-success-subtle text-success-ink',
         neutral: 'bg-muted/85 text-muted-foreground',
-        outline: 'frost text-foreground',
+        outline: 'bg-[var(--plate-hi)] shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge)] text-foreground',
       },
     },
     defaultVariants: { variant: 'neutral' },

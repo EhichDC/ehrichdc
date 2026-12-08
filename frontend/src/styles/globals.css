@@ -45,11 +45,9 @@
   --color-phase-5: var(--phase-5);
   --color-phase-off: var(--phase-off);
   --color-phase-foreground: var(--phase-foreground);
-  --color-control: var(--control-glass);
   --color-control-line: var(--control-line);
   --color-edge: var(--surface-edge);
   --color-cta-from: var(--cta-from);
-  --color-cta-to: var(--cta-to);
   --color-scrim: var(--scrim);
   --color-area: var(--area);
 
@@ -62,10 +60,6 @@
   --shadow-xs: var(--shadow-xs);
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
-  --shadow-primary: var(--shadow-primary);
-  --shadow-solid: var(--shadow-solid);
-  --shadow-cta: var(--shadow-cta);
-  --shadow-lift: var(--shadow-lift);
 }
 
 /* Registriert, damit Glanz und Glasdichte der Buttons weich überblenden statt zu springen */
@@ -453,12 +447,6 @@
   &:focus-visible {
     box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 45%, transparent);
   }
-}
-
-/* Eingabefelder und Outline-Buttons: weiß, feine Kante (als Schatten, damit sich die Größe nicht ändert) */
-@utility frost {
-  background: var(--control-glass);
-  box-shadow: inset 0 1px 2px rgba(16, 32, 40, 0.05), 0 1px 1px rgba(16, 32, 40, 0.03), 0 0 0 1px var(--control-line);
 }
 
 /* Bereichs-Kachel im Seitenkopf: klare Bereichsfarbe, Lichtkante, farbiger Schatten */

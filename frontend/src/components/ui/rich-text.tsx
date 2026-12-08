@@ -98,7 +98,7 @@ export function RichText({
         className,
       )}
     >
-      <div role="toolbar" aria-label="Formatierung" className="flex items-center gap-0.5 border-b border-border/70 px-1.5 py-1">
+      <div role="toolbar" aria-label="Formatierung" className="flex items-center gap-0.5 border-b border-[var(--plate-edge)] px-1.5 py-1">
         {tool('Fett', <Bold />, () => exec('bold'))}
         {tool('Kursiv', <Italic />, () => exec('italic'))}
         {tool('Aufzählung', <List />, () => exec('insertUnorderedList'))}

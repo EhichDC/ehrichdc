@@ -96,7 +96,7 @@ function Timeframes({ lab, isOwner }: { lab: LabWithSettings; isOwner: boolean }
       <p className="mt-0.5 text-[13px] text-muted-foreground">
         {isOwner ? 'An diesen Zeiten lassen sich Termine im Kalender buchen.' : 'An diesen Zeiten lassen sich Termine buchen. Ändern kann sie nur der Hauptnutzer des Labors.'}
       </p>
-      <ul className="mt-4 divide-y divide-[var(--control-line)]">
+      <ul className="mt-4 divide-y divide-[var(--plate-edge)]">
         {Object.entries(WEEKDAYS).map(([d, name]) => {
           const day = Number(d);
           const frames = byDay.get(day) ?? [];

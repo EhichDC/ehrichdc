@@ -40,8 +40,8 @@ export function SheetContent({
             <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
           )}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto border-t border-border/80 px-6 py-5">{children}</div>
-        {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border/80 px-6 py-4">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer && <div className="flex shrink-0 justify-end gap-2 px-6 py-4">{footer}</div>}
         <DialogPrimitive.Close asChild>
           <Button variant="ghost" size="icon-sm" className="absolute right-4 top-4" aria-label="Schließen">
             <X />
