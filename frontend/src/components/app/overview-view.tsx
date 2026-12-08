@@ -4,11 +4,12 @@ import type { Appointment } from '@/api/dates';
 import { Agenda } from '@/components/app/agenda';
 import { PageHeader } from '@/components/app/page-header';
 import { Avatar } from '@/components/edc/avatar';
-import { PhaseChip } from '@/components/edc/phase-chip';
+import { PhaseChip, PhaseSwatch } from '@/components/edc/phase-chip';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDay, formatTime } from '@/lib/format';
+import { phaseLabel } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 
 /** Zähler in der Leiste „Heute“: jede Zahl führt in die passend gefilterte Liste. */
@@ -26,9 +27,27 @@ export interface WaitingContact {
   name: string;
   tel: string | null;
   city: string | null;
-  /** Eingang der Anfrage */
+  /** Eingang der Anfrage bzw. letzte Aktivität (bei „Ohne nächsten Schritt“) */
   since: Date;
   confirmed: boolean;
+  phase?: number;
+  /** Letzte Notiz, kurz */
+  note?: string;
+}
+
+/** Eine Stufe der Phasenleiste: wie viele Kontakte dort stehen und wie viele davon schon lange. */
+export interface PhaseLoad {
+  phase: number;
+  count: number;
+  /** Davon länger als `staleDays` in dieser Phase */
+  stale?: number;
+  to: string;
+}
+
+export interface WeekDay {
+  date: Date;
+  count: number;
+  to: string;
 }
 
 export interface TrendFigure {
@@ -70,6 +89,11 @@ export interface OverviewViewProps {
   upcoming: Appointment[];
   datesTo?: string;
   waiting?: { items: WaitingContact[]; total: number; to: string };
+  /** In Bearbeitung, aber kein Rückruf/Termin geplant; längste Stille zuerst. */
+  stalled?: { items: WaitingContact[]; total: number; to: string };
+  pipeline?: { items: PhaseLoad[]; staleDays: number };
+  /** Nächste 7 Tage ab heute */
+  week?: WeekDay[];
   unconfirmed?: { items: WaitingContact[]; total: number; to: string };
   trend?: { title: string; period: string; figures: TrendFigure[]; to?: string };
   attention?: AttentionItem[];
@@ -96,7 +120,7 @@ export function OverviewView(p: OverviewViewProps) {
   const now = p.now ?? new Date();
   const staff = p.kind === 'staff';
   const noun = staff ? 'Rückrufe' : 'Termine';
-  // Labore haben rechts nur den Trend: dort gleicht die Warteliste die Spalten aus.
+  // Labore haben rechts nur den Trend: dort gleichen Phasenleiste und Warteliste die Spalten aus.
   const waiting = p.waiting && (
     <section aria-labelledby="ov-waiting">
       <SectionHead
@@ -106,9 +130,22 @@ export function OverviewView(p: OverviewViewProps) {
         count={p.waiting.total}
         link={{ to: p.waiting.to, label: 'Alle neuen' }}
       />
-      <ContactList items={p.waiting.items} now={now} empty="Keine offenen Anfragen. Alle neuen Kontakte sind in Bearbeitung." showWait />
+      <ContactList items={p.waiting.items} now={now} empty="Keine offenen Anfragen. Alle neuen Kontakte sind in Bearbeitung." mode="wait" />
     </section>
   );
+  const stalled = p.stalled && (
+    <section aria-labelledby="ov-stalled">
+      <SectionHead
+        id="ov-stalled"
+        title="Ohne nächsten Schritt"
+        hint={`In Bearbeitung, aber kein ${staff ? 'Rückruf' : 'Termin'} geplant – längste Stille zuerst`}
+        count={p.stalled.total}
+        link={{ to: p.stalled.to, label: 'Alle' }}
+      />
+      <ContactList items={p.stalled.items} now={now} empty="Jeder Kontakt in Bearbeitung hat einen nächsten Schritt." mode="quiet" />
+    </section>
+  );
+  const pipeline = p.pipeline && <Pipeline {...p.pipeline} />;
   return (
     <main className="min-w-0 flex-1 overflow-y-auto px-8 pb-12 pt-7">
       <PageHeader title={`${greeting(now)}, ${p.name.split(' ')[0]}`} description={dateLong.format(now)} />
@@ -137,6 +174,8 @@ export function OverviewView(p: OverviewViewProps) {
 
       <div className="mt-10 grid items-start gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
         <div className="grid gap-10">
+          {p.week && <Week days={p.week} now={now} noun={noun} />}
+
           <section aria-labelledby="ov-now">
             <SectionHead id="ov-now" title="Jetzt dran" link={p.datesTo ? { to: p.datesTo, label: `Alle ${noun}` } : undefined} />
             {p.overdue.length > 0 && <Overdue items={p.overdue} now={now} onOpen={p.onOpen} noun={noun} />}
@@ -156,10 +195,13 @@ export function OverviewView(p: OverviewViewProps) {
             </div>
           </section>
 
+          {stalled}
           {staff && waiting}
         </div>
 
         <div className="grid gap-10">
+          {staff && pipeline}
+
           {p.trend && (
             <section aria-labelledby="ov-trend">
               <SectionHead id="ov-trend" title={p.trend.title} hint={p.trend.period} link={p.trend.to ? { to: p.trend.to, label: 'Statistik' } : undefined} />
@@ -184,6 +226,7 @@ export function OverviewView(p: OverviewViewProps) {
             </section>
           )}
 
+          {!staff && pipeline}
           {!staff && waiting}
 
           {p.unconfirmed && (
@@ -311,7 +354,8 @@ function Overdue({ items, now, noun, onOpen }: { items: Appointment[]; now: Date
   );
 }
 
-function ContactList({ items, now, empty, showWait }: { items: WaitingContact[]; now: Date; empty: string; showWait?: boolean }) {
+/** Kontaktliste mit Wartezeit (wait), Stille seit letzter Aktivität samt Phase (quiet) oder nur Eingang (plain). */
+function ContactList({ items, now, empty, mode = 'plain' }: { items: WaitingContact[]; now: Date; empty: string; mode?: 'wait' | 'quiet' | 'plain' }) {
   if (!items.length) return <Card>{<EmptyState icon={<Inbox />} title={empty} illustration={false} />}</Card>;
   return (
     <Card className="p-1.5">
@@ -329,15 +373,20 @@ function ContactList({ items, now, empty, showWait }: { items: WaitingContact[];
                   <span className="min-w-0">
                     <b className="block truncate font-medium">{c.name}</b>
                     <small className="num block truncate text-[13px] leading-[18px] text-muted-foreground">
-                      {[c.tel, c.city].filter(Boolean).join(' · ') || 'keine Telefonnummer'}
+                      {[c.tel, c.city, c.note].filter(Boolean).join(' · ') || 'keine Telefonnummer'}
                     </small>
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
-                  {showWait && !c.confirmed && <Badge variant="outline">unbestätigt</Badge>}
-                  {showWait ? (
+                  {mode === 'wait' && !c.confirmed && <Badge variant="outline">unbestätigt</Badge>}
+                  {mode === 'quiet' && c.phase && <PhaseChip phase={c.phase} />}
+                  {mode === 'wait' ? (
                     <Badge variant={days >= 3 ? 'due' : 'neutral'} className="num">
                       {waitLabel(days)}
+                    </Badge>
+                  ) : mode === 'quiet' ? (
+                    <Badge variant={days >= 7 ? 'due' : 'neutral'} className="num min-w-[88px] justify-center">
+                      {days === 0 ? 'heute aktiv' : `${days} Tage still`}
                     </Badge>
                   ) : (
                     <span className="num text-[13px] text-muted-foreground">{waitLabel(days)}</span>
@@ -349,5 +398,115 @@ function ContactList({ items, now, empty, showWait }: { items: WaitingContact[];
         })}
       </ul>
     </Card>
+  );
+}
+
+/**
+ * Phasenleiste: ein Balken je Stufe, Länge = Anzahl. Der Anteil, der schon länger als `staleDays` dort liegt,
+ * ist ockerfarben – so sieht man, wo sich Kontakte stauen, nicht nur wo viele sind.
+ */
+function Pipeline({ items, staleDays }: { items: PhaseLoad[]; staleDays: number }) {
+  const max = Math.max(1, ...items.map((i) => i.count));
+  const anyStale = items.some((i) => (i.stale ?? 0) > 0);
+  return (
+    <section aria-labelledby="ov-pipeline">
+      <SectionHead id="ov-pipeline" title="Wo Kontakte stehen" hint="Offene Kontakte je Phase" />
+      <Card className="p-1.5">
+        <ul>
+          {items.map((i) => {
+            const stale = Math.min(i.stale ?? 0, i.count);
+            return (
+              <li key={i.phase}>
+                <Link
+                  to={i.to}
+                  aria-label={`${phaseLabel(i.phase)}: ${i.count} Kontakte${stale ? `, davon ${stale} länger als ${staleDays} Tage` : ''}`}
+                  className="grid min-h-11 grid-cols-[172px_minmax(0,1fr)_64px] items-center gap-3 rounded-[12px] px-3 py-1.5 outline-none transition-colors hover:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]"
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-[13px]">
+                    <PhaseSwatch phase={i.phase} />
+                    <span className="truncate">{phaseLabel(i.phase)}</span>
+                  </span>
+                  <span className="flex h-2.5 gap-0.5" aria-hidden>
+                    {i.count - stale > 0 && (
+                      <i
+                        className="h-full rounded-l-[4px] bg-[color-mix(in_oklab,var(--primary)_55%,transparent)] last:rounded-r-[4px]"
+                        style={{ width: `${((i.count - stale) / max) * 100}%` }}
+                      />
+                    )}
+                    {stale > 0 && (
+                      <i className="h-full rounded-r-[4px] bg-highlight first:rounded-l-[4px]" style={{ width: `${(stale / max) * 100}%` }} />
+                    )}
+                  </span>
+                  <span className="text-right leading-4">
+                    <b className="num block text-[15px] font-semibold">{i.count}</b>
+                    {stale > 0 && <small className="num block text-[11px] font-medium text-highlight-ink">{stale} lange</small>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {anyStale && (
+          <p className="flex items-center gap-4 px-3 pb-1.5 pt-2 text-[12px] text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <i className="h-2 w-3 rounded-[3px] bg-[color-mix(in_oklab,var(--primary)_55%,transparent)]" aria-hidden />
+              in Bewegung
+            </span>
+            <span className="flex items-center gap-1.5">
+              <i className="h-2 w-3 rounded-[3px] bg-highlight" aria-hidden />
+              länger als {staleDays} Tage in der Phase
+            </span>
+          </p>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+
+/** Nächste 7 Tage: Säule je Tag zeigt die Auslastung, Lücken und volle Tage fallen sofort auf. */
+function Week({ days, now, noun }: { days: WeekDay[]; now: Date; noun: string }) {
+  const max = Math.max(1, ...days.map((d) => d.count));
+  const total = days.reduce((n, d) => n + d.count, 0);
+  return (
+    <section aria-labelledby="ov-week">
+      <SectionHead id="ov-week" title="Nächste 7 Tage" hint={`${total} ${noun}`} />
+      <Card className="grid grid-cols-7 gap-1 p-1.5">
+        {days.map((d) => {
+          const today = d.date.toDateString() === now.toDateString();
+          const weekend = d.date.getDay() === 0 || d.date.getDay() === 6;
+          return (
+            <Link
+              key={d.date.toISOString()}
+              to={d.to}
+              aria-current={today ? 'date' : undefined}
+              aria-label={`${dateLong.format(d.date)}: ${d.count} ${noun}`}
+              className={cn(
+                'group flex flex-col items-center gap-2 rounded-[14px] px-1 pb-2.5 pt-2 outline-none transition-[background-color,box-shadow] hover:bg-[var(--plate-hi)] focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_45%,transparent)]',
+                today && 'bg-[var(--plate-hi)] shadow-[inset_0_1px_0_var(--rim-hi),0_0_0_1px_var(--plate-edge)]',
+              )}
+            >
+              <span className={cn('text-[12px] leading-4', today ? 'font-semibold text-primary' : weekend ? 'text-muted-foreground/70' : 'text-muted-foreground')}>
+                {today ? 'Heute' : weekday.format(d.date).replace('.', '')} <span className="num">{d.date.getDate()}.</span>
+              </span>
+              <span className="flex h-14 w-full flex-col items-center justify-end gap-1" aria-hidden>
+                <span className={cn('num text-[13px] font-semibold leading-4', d.count === 0 && 'font-normal text-muted-foreground/60')}>
+                  {d.count}
+                </span>
+                {d.count > 0 ? (
+                  <i
+                    className={cn('w-6 rounded-t-[4px]', today ? 'bg-primary' : 'bg-[color-mix(in_oklab,var(--primary)_45%,transparent)]')}
+                    style={{ height: `${Math.max(8, (d.count / max) * 36)}px` }}
+                  />
+                ) : (
+                  <i className="h-0.5 w-6 rounded-full bg-[var(--plate-edge)]" />
+                )}
+              </span>
+            </Link>
+          );
+        })}
+      </Card>
+    </section>
   );
 }

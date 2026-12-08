@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { Appointment } from '@/api/dates';
 import { AppSidebar } from '@/components/app/app-sidebar';
-import { OverviewView, type OverviewViewProps, type WaitingContact } from '@/components/app/overview-view';
+import { OverviewView, type OverviewViewProps, type PhaseLoad, type WaitingContact, type WeekDay } from '@/components/app/overview-view';
 import { accessFor, navFor, roleLabel } from '@/lib/access';
 import { users } from './fixtures';
 
@@ -67,6 +67,24 @@ const unconfirmed = [
   contact(35, 'Ursula Krause', 1, false, 'Unna'),
 ];
 
+const quiet = (c: WaitingContact, phase: number, note?: string): WaitingContact => ({ ...c, phase, note });
+const stalled = [
+  quiet(contact(51, 'Bernd Hartmann', 16, true, 'Witten'), 2, 'Mailbox, zweimal versucht'),
+  quiet(contact(52, 'Monika Lange', 11, true, 'Dortmund'), 4, 'wartet auf Heil- und Kostenplan'),
+  quiet(contact(53, 'Stefan Kühn', 8, true, 'Bochum'), 2),
+  quiet(contact(54, 'Ayşe Kaya', 5, true, 'Gelsenkirchen'), 3, 'Termin abgesagt'),
+  quiet(contact(55, 'Wolfgang Peters', 3, true, 'Essen'), 4),
+];
+
+const phases = (counts: [number, number][]): PhaseLoad[] =>
+  counts.map(([count, stale], i) => ({ phase: i + 1, count, stale, to: `/kontakte?phase=${i + 1}` }));
+
+const week = (counts: number[]): WeekDay[] =>
+  counts.map((count, i) => {
+    const date = at(i, 0);
+    return { date, count, to: `/termine?tag=${date.toISOString().slice(0, 10)}` };
+  });
+
 const staffProps: Omit<OverviewViewProps, 'name' | 'onOpen'> = {
   kind: 'staff',
   today: [
@@ -79,6 +97,8 @@ const staffProps: Omit<OverviewViewProps, 'name' | 'onOpen'> = {
   upcoming,
   datesTo: '/termine',
   waiting: { items: waiting, total: 41, to: '/kontakte?phase=1&sort=patients.created_at.asc' },
+  stalled: { items: stalled, total: 23, to: '/kontakte?ohne_schritt=1' },
+  pipeline: { staleDays: 14, items: phases([[41, 9], [86, 31], [24, 3], [57, 12], [9, 0]]) },
   unconfirmed: { items: unconfirmed, total: 12, to: '/kontakte?status=unconfirmed' },
   trend: {
     title: 'Letzte 30 Tage',
@@ -118,6 +138,9 @@ const labProps: Omit<OverviewViewProps, 'name' | 'onOpen'> = {
   upcoming: upcoming.filter((a) => a.phase >= 3).concat(appt('Anna Hoffmann', 1, 11, 0, 3, { text: 'Erstberatung' })),
   datesTo: '/termine',
   waiting: { items: waiting.slice(0, 3), total: 4, to: '/kontakte?phase=1&sort=patients.created_at.asc' },
+  stalled: { items: stalled.filter((c) => c.phase! >= 3), total: 3, to: '/kontakte?ohne_schritt=1' },
+  pipeline: { staleDays: 14, items: phases([[4, 1], [6, 2], [5, 0], [16, 4], [3, 0]]) },
+  week: week([2, 3, 0, 4, 1, 0, 0]),
   trend: {
     title: 'Ihr Labor',
     period: 'Letzte 30 Tage, Vergleich mit den 30 Tagen davor',
@@ -138,6 +161,8 @@ const quietProps: Omit<OverviewViewProps, 'name' | 'onOpen'> = {
   waiting: { items: [], total: 0, to: '/kontakte?phase=1' },
   unconfirmed: { items: [], total: 0, to: '/kontakte?status=unconfirmed' },
   attention: staffProps.attention!.map((a) => ({ ...a, count: 0 })),
+  stalled: { items: [], total: 0, to: '/kontakte?ohne_schritt=1' },
+  pipeline: { staleDays: 14, items: phases([[0, 0], [12, 0], [8, 0], [30, 0], [4, 0]]) },
 };
 
 function Page({ user, props }: { user: string; props: Omit<OverviewViewProps, 'name' | 'onOpen'> }) {
