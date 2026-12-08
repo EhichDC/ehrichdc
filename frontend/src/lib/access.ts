@@ -105,6 +105,7 @@ const BUILT: Partial<Record<NavId, string>> = {
   mails: '/email-vorlagen',
   settings: '/einstellungen',
   logs: '/protokoll',
+  map: '/karte',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {

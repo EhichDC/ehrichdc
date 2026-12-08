@@ -156,13 +156,16 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
   - `getLocation()` fragt seit `c63c3b1` (10.06.2021, „remove completly googlemaps“) keine Koordinaten mehr ab und liefert `null`. Für die Verteilung heißt das: Labore ohne Koordinaten haben Entfernung 0 und kommen immer in Frage, Labore mit vor 2021 gespeicherten Koordinaten liegen rechnerisch tausende Kilometer entfernt und bekommen nie einen Kontakt. Lokal betrifft das 5 aktive deutsche Labore. Die Seite zeigt deshalb keine Entfernungen, sondern einen Hinweis.
   - `/api/patients/export` prüft nur, ob jemand angemeldet ist. Jeder Login (auch Labore) kann alle Kontakte exportieren. Der Export schreibt bei jedem Lauf CSV-Dateien nach `storage/exports/`, die liegen bleiben.
 
-### 8 · Rest (S)
+### 8 · Rest (S) ✓ erledigt
 
 - **Geklärt (08.12.):**
   - `/app/test` zeigt nur „This is test!“ und entfällt.
   - Upgrades: die Links darauf sind im alten Dashboard auskommentiert, entfällt. Dokumentation ist ein externes Google-Dokument und bleibt ein Link.
   - Rolle `dent`: 26 Konten von 2015/16 ohne Labor und ohne Menüpunkte; das Backend prüft die Rolle nirgends. Die alten Ansichten `/app/zahnaerzte/*` sind tot (Schritt 5), es gibt nichts nachzubauen.
-  - Padento-Karte: wird neu gebaut (offen). In `labs` sind `lat` und `lon` vertauscht gespeichert; nur 6 von 58 aktiven Laboren haben Koordinaten, weil die Geokodierung seit 2021 aus ist.
+- ✓ **Padento-Karte** (`/karte`, Admin, ersetzt `/dashboard/karte`): OpenStreetMap über Leaflet wie bisher, aktive Labore als Punkte; daneben eine Liste mit Suche, ein Klick hebt das Labor auf der Karte hervor. Labore ohne Standort stehen darunter mit Link ins Labor-Detail und einem Hinweis. Dunkler Modus über einen Filter auf den Kacheln.
+  - Befund: In `labs` stehen `lat` und `lon` vertauscht (die alte Karte las sie über Kreuz). Die neue Karte erkennt die Reihenfolge, in Europa ist die Breite größer als die Länge.
+  - Befund: Nur 6 von 58 aktiven Laboren haben einen Standort, weil die Geokodierung seit 2021 aus ist (siehe Schritt 7).
+  - Befund: `pAPI/labscoords` liefert ohne Anmeldung Name, Slug und Koordinaten aller aktiven Labore. Die neue Karte nutzt `/api/labs`.
 - **Login-Umfeld:** ✓ Passwort vergessen (`/passwort-vergessen`) und neues Passwort (`/passwort-neu/:token`) im neuen Look. Die Antwort verrät nicht, ob ein Konto existiert.
 - ✓ Guide, Downloads, Partner als Linklisten (die alten Seiten zeigen fehlende Bilder).
 
