@@ -53,7 +53,7 @@ export function ContactDetail({ id, onClose, nav, className }: ContactDetailProp
   const { data: c, isLoading, isError } = useContact(id);
 
   return (
-    <aside aria-label="Kontakt" className={cn('flex h-full min-w-0 shrink-0 flex-col border-l border-border bg-background', className ?? 'w-[540px]')}>
+    <aside aria-label="Kontakt" className={cn('flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
           <div className="p-6">

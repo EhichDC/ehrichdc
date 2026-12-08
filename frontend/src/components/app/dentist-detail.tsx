@@ -45,7 +45,7 @@ export function DentistDetail({ id, onClose, nav, className }: { id: number; onC
   const { data: d, isLoading, isError } = useDentist(id);
 
   return (
-    <aside aria-label="Zahnarzt" className={cn('flex h-full min-w-0 shrink-0 flex-col border-l border-border bg-background', className ?? 'w-[540px]')}>
+    <aside aria-label="Zahnarzt" className={cn('flex h-full min-w-0 shrink-0 flex-col', className ?? 'w-[540px]')}>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
           <div className="p-6">

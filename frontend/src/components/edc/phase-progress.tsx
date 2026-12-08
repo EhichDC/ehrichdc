@@ -41,7 +41,7 @@ export function PhaseProgress({ phase, onSelect, disabled, aside, className, ste
                 'block h-2 rounded-full transition-colors',
                 state === 'done' && 'bg-[color-mix(in_oklab,var(--primary)_45%,var(--card))]',
                 state === 'cur' && 'bg-primary',
-                state === 'todo' && 'bg-muted group-hover:bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)]',
+                state === 'todo' && 'bg-foreground/[0.08] group-hover:bg-foreground/[0.16]',
               )}
             />
           );

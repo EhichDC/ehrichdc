@@ -1,16 +1,28 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useDefaultLayout } from 'react-resizable-panels';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { RecordNavProps } from '@/components/edc/record-nav';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { useHotkeys } from '@/lib/hotkeys';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
 
-/** Ab dieser Breite steht das Detail neben der Liste, darunter schwebt es darüber. */
+/** Ab dieser Breite rückt die Liste neben den Drawer und bleibt bedienbar, darunter liegt er mit Abdunklung darüber. */
 export const useWideWorkspace = () => useMediaQuery('(min-width: 1280px)');
 
+const MIN = 440;
+const MAX = 760;
+const DEFAULT = 540;
+const clamp = (w: number) => Math.round(Math.min(MAX, Math.max(MIN, w)));
+
+/** Drawer-Breite je Arbeitsfläche, gemerkt im Browser. */
+function useStoredWidth(id: string) {
+  const key = `edc-drawer-${id}`;
+  const [width, setWidth] = useState(() => clamp(Number(localStorage.getItem(key)) || DEFAULT));
+  useEffect(() => localStorage.setItem(key, String(width)), [key, width]);
+  return [width, setWidth] as const;
+}
+
 /**
- * Liste links, Detail rechts mit ziehbarer Breite (gemerkt je `id`). In schmalen Fenstern
- * schwebt das Detail über der Liste, statt sie zu quetschen.
+ * Liste mit schwebendem Detail-Drawer (Glas, 8px vom Rand, gleitet von rechts herein). Breit: Die Liste rückt um die
+ * Drawer-Breite zur Seite und bleibt bedienbar, Breite an der linken Kante ziehbar. Schmal: Drawer über der Liste mit Abdunklung.
  */
 export function RecordWorkspace({
   id,
@@ -21,35 +33,66 @@ export function RecordWorkspace({
 }: {
   id: string;
   list: ReactNode;
-  /** Das offene Detail oder null; `wide` sagt, ob es im Panel (volle Breite) oder als Overlay steht. */
+  /** Das offene Detail oder null; `wide` sagt, ob die Liste daneben bedienbar bleibt. */
   detail: (wide: boolean) => ReactNode;
   onClose: () => void;
   closeLabel: string;
 }) {
   const wide = useWideWorkspace();
   const shown = detail(wide);
-  const layout = useDefaultLayout({ id, panelIds: shown && wide ? ['liste', 'detail'] : ['liste'] });
+  const [width, setWidth] = useStoredWidth(id);
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<{ x: number; w: number } | null>(null);
 
   return (
-    <div className="flex min-w-0 flex-1">
-      <ResizablePanelGroup defaultLayout={layout.defaultLayout} onLayoutChanged={layout.onLayoutChanged}>
-        <ResizablePanel id="liste" minSize={560}>
-          {list}
-        </ResizablePanel>
-        {shown && wide && (
-          <>
-            <ResizableHandle aria-label="Breite des Details ändern" />
-            <ResizablePanel id="detail" defaultSize={540} minSize={440} maxSize={760}>
-              {shown}
-            </ResizablePanel>
-          </>
-        )}
-      </ResizablePanelGroup>
-      {shown && !wide && (
-        <div className="fixed inset-0 z-40 flex justify-end">
-          <button type="button" aria-label={closeLabel} className="absolute inset-0 cursor-default bg-scrim" onClick={onClose} />
-          <div className="relative h-full shadow-float animate-in slide-in-from-right-8 fade-in-0">{shown}</div>
-        </div>
+    <div className="relative flex min-w-0 flex-1">
+      <div
+        className={cn('h-full min-w-0 flex-1', !dragging && 'transition-[padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]')}
+        style={{ paddingRight: shown && wide ? width + 16 : 0 }}
+      >
+        {list}
+      </div>
+      {shown && (
+        <>
+          {!wide && <button type="button" aria-label={closeLabel} className="fixed inset-0 z-40 cursor-default bg-scrim animate-in fade-in-0" onClick={onClose} />}
+          <div
+            className="sheet-glass fixed inset-y-2 right-2 z-40 flex overflow-hidden rounded-sheet shadow-float animate-in fade-in-0 slide-in-from-right-16 duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+            style={{ width: wide ? width : 'min(540px, calc(100vw - 16px))' }}
+          >
+            {wide && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Breite des Details ändern"
+                aria-valuemin={MIN}
+                aria-valuemax={MAX}
+                aria-valuenow={width}
+                tabIndex={0}
+                className="group/grip absolute inset-y-0 left-0 z-10 w-2 cursor-col-resize outline-none"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  start.current = { x: e.clientX, w: width };
+                  setDragging(true);
+                }}
+                onPointerMove={(e) => start.current && setWidth(clamp(start.current.w + start.current.x - e.clientX))}
+                onPointerUp={() => {
+                  start.current = null;
+                  setDragging(false);
+                }}
+                onDoubleClick={() => setWidth(DEFAULT)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') setWidth((w) => clamp(w + 24));
+                  else if (e.key === 'ArrowRight') setWidth((w) => clamp(w - 24));
+                  else return;
+                  e.preventDefault();
+                }}
+              >
+                <span className="absolute inset-y-3 left-0.5 w-0.5 rounded-full bg-primary/50 opacity-0 transition-opacity group-hover/grip:opacity-100 group-focus-visible/grip:opacity-100" />
+              </div>
+            )}
+            {shown}
+          </div>
+        </>
       )}
     </div>
   );

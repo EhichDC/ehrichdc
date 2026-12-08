@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter/opsz.css";
 @import "./tokens.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -9,6 +9,7 @@
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
+  --radius-sheet: var(--radius-sheet);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -61,6 +62,7 @@
   --shadow-primary: var(--shadow-primary);
   --shadow-solid: var(--shadow-solid);
   --shadow-cta: var(--shadow-cta);
+  --shadow-lift: var(--shadow-lift);
 }
 
 @layer base {
@@ -77,7 +79,15 @@
     font-size: 14px;
     line-height: 20px;
     font-feature-settings: "cv11";
-    background: var(--background);
+    /* Inter mit optischer Größe: Titel bekommen automatisch den engeren Display-Schnitt */
+    font-optical-sizing: auto;
+    /* Kühler Grund mit weichem Petrol-Schein oben, damit Glas und Karten etwas haben, worauf sie liegen */
+    background:
+      radial-gradient(1100px 520px at 12% -8%, var(--background-glow), transparent 70%),
+      radial-gradient(900px 480px at 100% -12%, color-mix(in oklab, var(--background-glow) 60%, transparent), transparent 70%),
+      linear-gradient(to bottom, var(--background-tint), var(--background) 420px) fixed,
+      var(--background);
+    background-attachment: fixed;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 22%, transparent);
@@ -92,27 +102,44 @@
   }
 }
 
-/* Schwebende Ebenen (Popover, Menüs, Dialoge): flach wie shadcn, 1px Rahmen. Der Name stammt aus dem Glas-Look. */
+/* Schwebende Ebenen (Drawer, Popover, Menüs, Dialoge, ⌘K): echtes Glas mit Unschärfe, feiner Kante und Lichtkante oben.
+   Den Schatten (shadow-float) setzt die Ebene selbst. Ohne backdrop-filter-Unterstützung fast deckend. */
 @utility glass {
-  background: var(--surface-glass);
+  background:
+    linear-gradient(to bottom, var(--surface-highlight), transparent 1.5px) border-box,
+    var(--surface-glass);
   border: 1px solid var(--surface-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface-glass-hi);
+  }
 }
 
-/* Feste Arbeitsfläche für Daten (Tabelle, Drawer-Inhalt, Formulare): wie die Karten auf rainerehrich.de.
-   Glas bleibt Rahmen und schwebenden Ebenen vorbehalten, damit Daten nie über Durchscheinendem stehen. */
+/* Drawer: dichteres Glas (Daten stehen darauf), stärkere Unschärfe */
+@utility sheet-glass {
+  background:
+    linear-gradient(to bottom, var(--surface-highlight), transparent 1.5px) border-box,
+    var(--surface-glass-hi);
+  border: 1px solid var(--surface-edge);
+  -webkit-backdrop-filter: blur(32px) saturate(1.8);
+  backdrop-filter: blur(32px) saturate(1.8);
+}
+
+/* Feste Arbeitsfläche für Daten (Karten, Tabellen, Kennzahlen): massiv, mehrschichtiger Schatten statt Rahmen.
+   Daten stehen nie auf Durchscheinendem. */
 @utility surface {
   background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-solid);
+  box-shadow: var(--shadow-card);
 }
 
-/* Hauptaktion: flaches Petrol */
+/* Hauptaktion: Petrol mit feinem Verlauf, Lichtkante und farbigem Schatten */
 @utility cta {
-  background: var(--primary);
+  background: linear-gradient(to bottom, var(--cta-from), var(--cta-to));
   box-shadow: var(--shadow-cta);
 }
 
-/* Eingabefelder und Outline-Buttons: shadcn-Rahmen (als Schatten, damit sich die Größe nicht ändert) */
+/* Eingabefelder und Outline-Buttons: weiß, feine Kante (als Schatten, damit sich die Größe nicht ändert) */
 @utility frost {
   background: var(--control-glass);
   box-shadow: var(--shadow-xs), 0 0 0 1px var(--control-line);

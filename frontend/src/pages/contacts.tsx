@@ -143,7 +143,7 @@ export function ContactsPage() {
         id="kontakte-detail"
         onClose={close}
         closeLabel="Kontakt schließen"
-        detail={(w) => selectedId && <ContactDetail id={selectedId} onClose={close} nav={nav} className={w ? 'w-full' : 'w-[min(540px,100vw)]'} />}
+        detail={() => selectedId && <ContactDetail id={selectedId} onClose={close} nav={nav} className="w-full" />}
         list={
           <main className="h-full min-w-0 overflow-y-auto px-8 pt-7">
             <PageHeader

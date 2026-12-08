@@ -27,11 +27,11 @@ const STORE_KEY = 'edc-nav-collapsed';
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg+';
 
 const row =
-  'group/item flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-foreground/80 outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg:first-child]:size-4 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted-foreground';
+  'group/item flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-foreground/75 outline-none transition-[color,background-color,box-shadow] hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg:first-child]:size-4 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted-foreground';
 // Aktiv über aria-current (setzt NavLink selbst): className bleibt ein String. Eine className-Funktion würde der
 // Tooltip-Slot (asChild) beim Zusammenführen zu Text machen, die Zeile verlöre im eingeklappten Zustand alle Klassen.
 const active =
-  'aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:font-medium aria-[current=page]:[&>svg:first-child]:text-primary';
+  'aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[var(--shadow-xs),0_0_0_1px_var(--surface-edge)] aria-[current=page]:[&>svg:first-child]:text-primary';
 
 function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const Icon = NAV_ICON[item.id];
@@ -92,13 +92,13 @@ export function AppSidebar({
   useEffect(() => localStorage.setItem(STORE_KEY, collapsed ? '1' : '0'), [collapsed]);
 
   const iconBtn =
-    'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4';
+    'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4';
 
   return (
     <nav
       aria-label="Hauptnavigation"
       className={cn(
-        'flex shrink-0 flex-col border-r border-border bg-[color-mix(in_oklab,var(--muted)_45%,var(--background))] text-foreground transition-[width] duration-200',
+        'flex shrink-0 flex-col border-r border-[var(--surface-edge)] bg-[var(--surface-glass)] text-foreground backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-200',
         collapsed ? 'w-[64px]' : 'w-[240px]',
       )}
     >
