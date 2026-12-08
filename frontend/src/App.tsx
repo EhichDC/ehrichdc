@@ -19,6 +19,7 @@ import { ZipCodesPage } from '@/pages/zip-codes';
 import { ToolsPage } from '@/pages/tools';
 import { LabsPage } from '@/pages/labs';
 import { LabDetailPage } from '@/pages/lab-detail';
+import { LabSettingsPage } from '@/pages/lab-settings';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -86,6 +87,7 @@ export function App() {
             {has('labs') && <Route path="/labore" element={<LabsPage />} />}
             {has('labs') && <Route path="/labore/:id" element={<LabDetailPage mode="staff" />} />}
             {has('labProfile') && <Route path="/profil" element={<LabDetailPage mode="self" />} />}
+            {has('labSettings') && <Route path="/termin-einstellungen" element={<LabSettingsPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>

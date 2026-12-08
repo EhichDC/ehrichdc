@@ -29,6 +29,7 @@ export * from './todo-templates';
 export * from './zip';
 export * from './tools';
 export * from './labs';
+export * from './lab-settings';
 
 /** Rollen und Menü des angemeldeten Nutzers. Nur innerhalb des Login-Gates verwenden. */
 export function useAccess() {

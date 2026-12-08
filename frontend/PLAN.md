@@ -108,7 +108,7 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
   - `POST /api/user/{id}` prüft E-Mail-Adressen weder auf Format noch auf Dubletten.
   - Zeitfenster sind Teil der Termin-Einstellungen (unten).
 - ✓ **Bilder und Zertifikate** als Abschnitt im Labor-Detail (Admin und Inhaber; die alte Seite `/app/labor-bilder/:id` war nirgends verlinkt): Hochladen per Button oder Ziehen, JPEG/PNG bis 1 MB (wie der alte Hinweis), Sortieren per Ziehen oder Tastatur, Löschen mit Bestätigung. Logo und Kontaktfoto waren im alten CRM schon ausgeblendet und fehlen auch hier. Backend-Fund: `DELETE /api/images/{id}` und `POST /api/images/sort` prüfen keine Rolle.
-- **Selbstverwaltung fürs Labor:** Mein Labor, Termin-Einstellungen (`settings/lab`, Ausschlusstage)
+- ✓ **Termin-Einstellungen** (`/termin-einstellungen`, ersetzt `/app/lab-settings`): Zeiträume je Wochentag anlegen und löschen (nur Inhaber), Termindauer (nur Inhaber mit Gruppe 1, wie bisher), Tage freihalten als Einzeltag oder Zeitraum; aufeinanderfolgende Tage erscheinen als Block, vergangene eingeklappt. „Mein Labor“ ist das eigene Profil (`/profil`, oben). Backend-Funde: `DELETE /api/settings/lab/{id}` prüft nicht, ob die Einstellung zum eigenen Labor gehört. Sonntag ist in `timeframes.day_of_week` die 7, FullCalendar zählt Sonntag als 0; ob Sonntags-Zeiträume im Kalender ankommen, beim Zahnarzt-Kalender (Schritt 5) prüfen.
 
 ### 5 · Zahnarzt-CRM (L)
 
