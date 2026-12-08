@@ -13,7 +13,7 @@ export function DropdownMenuContent({ className, align = 'end', sideOffset = 6, 
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'glass shadow-float relative z-50 min-w-[200px] rounded-xl p-1.5 outline-none',
+          'float-glass relative z-50 min-w-[200px] rounded-xl p-1.5 outline-none',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
           className,
         )}

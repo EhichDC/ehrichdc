@@ -175,9 +175,10 @@
   }
 }
 
-/* Toast: helles, schwebendes Klarglas wie der Dialog. Form aus Lichtkante und hellem Innenrand, Tiefe aus einem
-   großen, weichen, getönten Schatten. Ohne ::before, das braucht Sonner für die Wischgeste. */
-@utility toast-glass {
+/* Schwebende Ebene (Menüs, Auswahllisten, Popover, ⌘K, Toasts): helles Klarglas wie der Dialog. Form aus Lichtkante
+   und hellem Innenrand, Tiefe aus einem großen, weichen, getönten Schatten. Ohne ::before (Sonner braucht es für die
+   Wischgeste). Die Ebene muss positioniert sein. */
+@utility float-glass {
   background: var(--surface-modal);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   backdrop-filter: blur(24px) saturate(1.8);
@@ -190,7 +191,7 @@
 }
 
 /* Drawer und Dialoge: dichteres Glas (Daten stehen darauf), stärkere Unschärfe, ein Hauch der Bereichsfarbe.
-   Dialoge setzen --sheet-bg auf surface-modal, damit sie über der Abdunklung hell bleiben. */
+   Über --sheet-bg lässt sich die Fläche tönen. */
 @utility sheet-glass {
   background:
     var(--grain),

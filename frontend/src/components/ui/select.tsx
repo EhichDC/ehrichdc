@@ -65,7 +65,7 @@ export function SelectContent({
         position={position}
         sideOffset={8}
         className={cn(
-          'glass shadow-float relative z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl p-1.5',
+          'float-glass relative z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl p-1.5',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
           className,
         )}

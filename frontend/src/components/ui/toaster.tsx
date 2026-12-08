@@ -17,7 +17,7 @@ export function Toaster() {
         classNames: {
           toast:
             // Hinter dem vordersten Toast (zugeklappter Stapel) bleibt das Schließen-Kreuz verborgen
-            'toast-glass flex w-[360px] items-start gap-3 rounded-[14px] py-3 pl-4 pr-10 text-sm text-foreground [&_[data-icon]]:mt-0.5 [&_[data-icon]_svg]:size-4 [&[data-front=false][data-expanded=false]_[data-close-button]]:opacity-0',
+            'float-glass flex w-[360px] items-start gap-3 rounded-[14px] py-3 pl-4 pr-10 text-sm text-foreground [&_[data-icon]]:mt-0.5 [&_[data-icon]_svg]:size-4 [&[data-front=false][data-expanded=false]_[data-close-button]]:opacity-0',
           title: 'font-medium',
           description: 'mt-0.5 text-muted-foreground',
           success: '[&_[data-icon]]:text-success',

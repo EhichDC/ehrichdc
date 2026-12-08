@@ -33,9 +33,9 @@ export function Calendar({ className, classNames, ...props }: DayPickerProps) {
           'grid size-9 cursor-pointer place-items-center rounded-full outline-none transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring/50',
         today: '[&>button]:shadow-[inset_0_0_0_1.5px_var(--primary)] [&>button]:font-semibold',
         selected:
-          '[&>button]:bg-gradient-to-b [&>button]:from-primary-hi [&>button]:to-primary [&>button]:text-primary-foreground [&>button]:shadow-[var(--shadow-xs)]',
-        range_start: 'rounded-l-full bg-primary/12 [&>button]:bg-gradient-to-b [&>button]:from-primary-hi [&>button]:to-primary [&>button]:text-primary-foreground',
-        range_end: 'rounded-r-full bg-primary/12 [&>button]:bg-gradient-to-b [&>button]:from-primary-hi [&>button]:to-primary [&>button]:text-primary-foreground',
+          '[&>button]:bg-[var(--cta-from)] [&>button]:text-primary-foreground [&>button]:shadow-[var(--shadow-xs)]',
+        range_start: 'rounded-l-full bg-primary/12 [&>button]:bg-[var(--cta-from)] [&>button]:text-primary-foreground',
+        range_end: 'rounded-r-full bg-primary/12 [&>button]:bg-[var(--cta-from)] [&>button]:text-primary-foreground',
         range_middle: 'bg-primary/12 [&>button]:rounded-none [&>button]:bg-none! [&>button]:text-foreground! [&>button]:shadow-none!',
         outside: 'text-muted-foreground/55',
         disabled: 'pointer-events-none opacity-35',

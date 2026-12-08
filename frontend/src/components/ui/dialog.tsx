@@ -14,7 +14,7 @@ export function DialogContent({ className, children, ...props }: React.Component
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-scrim backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
       <DialogPrimitive.Content
         className={cn(
-          'sheet-glass [--sheet-bg:var(--surface-modal)] shadow-float fixed left-1/2 top-1/2 z-50 w-[min(488px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 outline-none',
+          'float-glass fixed left-1/2 top-1/2 z-50 w-[min(488px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 outline-none',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           className,
         )}
