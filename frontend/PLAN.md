@@ -142,7 +142,9 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
   - Felder werden über den Namen zugeordnet, weil der Code Einstellungen per Name sucht; Unbekanntes erscheint unter „Weitere“
   - Felder für fremde Adressen und Passwörter sind für Passwort-Manager gesperrt (`noAutofill`)
   - Patienten-Eigenschaften nicht übernommen: im Menü schon auskommentiert, keine aktive Eigenschaft, und `changePropertyStatus` schreibt `Aktiv`/`Deaktiviert` in ein Enum `aktiv`/`deaktiviert`
-- **Logs** (`api/logs`)
+- **Protokoll** ✓ erledigt (`/protokoll`)
+  - Aktivitätsprotokoll über Kontakte, Zahnärzte und Labore: Zeitpunkt, Wer, Aktion, Details, Bezug (Link per ID, ohne Namen zu laden); Filter Aktion und Bezug; 50 je Seite
+  - Backend: `api/logs` antwortete mit 500 (`with('user')` gibt es nicht). Jetzt paginiert, filterbar (`action`, `type`) und schlank (keine geladenen Kontakte)
 
 ### 7 · Pflegeseiten (M) ✓ erledigt
 

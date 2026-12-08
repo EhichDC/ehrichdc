@@ -63,7 +63,7 @@ export type NavId =
   | 'overview' | 'contacts' | 'dates' | 'dentists' | 'dentistDates' | 'labs'
   | 'stats' | 'dentistStats'
   | 'labProfile' | 'labPublic' | 'labSettings' | 'labUsers'
-  | 'users' | 'mails' | 'settings' | 'zip' | 'todo' | 'links' | 'tools' | 'map'
+  | 'users' | 'mails' | 'settings' | 'logs' | 'zip' | 'todo' | 'links' | 'tools' | 'map'
   | 'guide' | 'checklist' | 'dateGuide' | 'phoneService' | 'mailTemplates' | 'downloads' | 'partner' | 'docs' | 'behindScenes' | 'avv';
 
 export interface NavItem {
@@ -104,6 +104,7 @@ const BUILT: Partial<Record<NavId, string>> = {
   users: '/nutzer',
   mails: '/email-vorlagen',
   settings: '/einstellungen',
+  logs: '/protokoll',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
@@ -124,6 +125,7 @@ function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
     users: { label: 'Nutzer', group: 'verwaltung', href: '/app/settings/users/' },
     mails: { label: 'E-Mail-Vorlagen', group: 'verwaltung', href: '/app/settings/mails/' },
     settings: { label: 'Einstellungen', group: 'verwaltung', href: '/app/settings/' },
+    logs: { label: 'Protokoll', group: 'verwaltung', href: '/neu/protokoll' },
     zip: { label: 'Postleitzahlen', group: 'verwaltung', href: '/app/countries' },
     todo: { label: 'ToDo-Vorlagen', group: 'verwaltung', href: '/app/todo' },
     links: { label: 'Links', group: 'verwaltung', href: '/app/links' },
@@ -157,7 +159,7 @@ export function navFor(a: Access): NavItem[] {
   const inM = (...xs: number[]) => m !== null && xs.includes(m);
 
   if (a.isAdmin) {
-    add('overview', 'contacts', 'dentists', 'labs', 'dentistStats', 'users', 'mails', 'settings', 'zip', 'todo', 'links', 'docs', 'tools', 'map', 'avv');
+    add('overview', 'contacts', 'dentists', 'labs', 'dentistStats', 'users', 'mails', 'settings', 'logs', 'zip', 'todo', 'links', 'docs', 'tools', 'map', 'avv');
   }
   if (a.roles.has('user')) {
     add('overview', 'contacts', 'labs');

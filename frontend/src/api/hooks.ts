@@ -40,3 +40,4 @@ export * from './lab-users';
 export * from './users';
 export * from './emails';
 export * from './settings';
+export * from './logs';

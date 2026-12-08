@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import {
   ArrowUpRight, BookOpen, CalendarCheck, CalendarClock, CalendarDays, ChartColumn, ChartSpline, Clapperboard,
-  ClipboardCheck, Download, FileText, FlaskConical, Globe, Handshake, LayoutDashboard, Link2, ListTodo, LogOut,
+  ClipboardCheck, Download, FileText, FlaskConical, Globe, Handshake, History, LayoutDashboard, Link2, ListTodo, LogOut,
   Mail, MailOpen, Map, MapPinned, Moon, PanelLeftClose, PanelLeftOpen, Phone, ScrollText, Settings, Settings2,
   Stethoscope, Store, Sun, UserCog, Users, UsersRound, Wrench, type LucideIcon,
 } from 'lucide-react';
@@ -15,7 +15,7 @@ import { NAV_GROUP_LABEL, type NavGroup, type NavId, type NavItem } from '@/lib/
 const ICON: Record<NavId, LucideIcon> = {
   overview: LayoutDashboard, contacts: Users, dates: CalendarDays, dentists: Stethoscope, dentistDates: CalendarClock,
   labs: FlaskConical, stats: ChartColumn, dentistStats: ChartSpline, labProfile: Store, labPublic: Globe,
-  labSettings: Settings2, labUsers: UsersRound, users: UserCog, mails: Mail, settings: Settings, zip: MapPinned,
+  labSettings: Settings2, labUsers: UsersRound, users: UserCog, mails: Mail, settings: Settings, logs: History, zip: MapPinned,
   todo: ListTodo, links: Link2, tools: Wrench, map: Map, guide: BookOpen, checklist: ClipboardCheck,
   dateGuide: CalendarCheck, phoneService: Phone, mailTemplates: MailOpen, downloads: Download, partner: Handshake,
   docs: FileText, behindScenes: Clapperboard, avv: ScrollText,
