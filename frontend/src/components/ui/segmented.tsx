@@ -19,7 +19,7 @@ export function Segmented<V extends string>({
   value: V | null | undefined;
   onChange: (v: V) => void;
   className?: string;
-} & Omit<React.ComponentProps<typeof R.Root>, 'value' | 'onValueChange' | 'defaultValue'>) {
+} & Omit<React.ComponentProps<typeof R.Root>, 'value' | 'onValueChange' | 'defaultValue' | 'onChange'>) {
   return (
     <R.Root
       value={value ?? ''}

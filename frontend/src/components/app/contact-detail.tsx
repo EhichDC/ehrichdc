@@ -20,6 +20,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -98,6 +99,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [feed, setFeed] = useState<'all' | 'notes' | 'system'>('all');
   const [details, setDetails] = useState<string[]>([]);
   const detailsRef = useRef<HTMLDivElement>(null);
   const showPrivacy = () => {
@@ -115,6 +117,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
 
   const focusNote = () => {
     setTab('history');
+    setFeed((f) => (f === 'system' ? 'all' : f));
     setTimeout(() => noteRef.current?.focus(), 30);
   };
   const keys = useMemo(
@@ -360,8 +363,19 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
             </TabsContent>
 
             <TabsContent value="history" className="mt-5 grid gap-5">
-              <NotesSection c={c} noteRef={noteRef} canDelete={access.isAdmin} />
-              <TimelineSection id={c.id} />
+              <Segmented
+                aria-label="Verlauf filtern"
+                className="justify-self-start"
+                value={feed}
+                onChange={setFeed}
+                options={[
+                  { value: 'all', label: 'Alle' },
+                  { value: 'notes', label: 'Notizen' },
+                  { value: 'system', label: 'Änderungen' },
+                ]}
+              />
+              {feed !== 'system' && <NotesSection c={c} noteRef={noteRef} canDelete={access.isAdmin} />}
+              {feed !== 'notes' && <TimelineSection id={c.id} />}
             </TabsContent>
           </Tabs>
           )}

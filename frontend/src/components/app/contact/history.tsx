@@ -3,6 +3,7 @@ import { Loader2, Trash2 } from 'lucide-react';
 import { useAddNote, useDeleteNote, useTimeline } from '@/api/hooks';
 import type { RecordKind } from '@/api/hooks';
 import type { Note } from '@/api/types';
+import { Avatar } from '@/components/edc/avatar';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Textarea } from '@/components/ui/input';
@@ -69,7 +70,9 @@ export function NotesSection({
         {notes.map((n) => {
           const at = parseDate(n.created_at);
           return (
-            <li key={n.id} className="group rounded-md bg-primary/4 px-3.5 py-2.5">
+            <li key={n.id} className="group flex gap-2.5">
+              <Avatar name={author(n)} className="mt-0.5 size-7 text-[11px]" />
+              <div className="min-w-0 flex-1 rounded-[14px] rounded-tl-[4px] bg-accent/60 px-3.5 py-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="num text-[13px] leading-[18px] text-muted-foreground">
                   <span className="font-medium text-foreground">{author(n)}</span>
@@ -88,6 +91,7 @@ export function NotesSection({
                 )}
               </div>
               <p className="mt-1 whitespace-pre-line">{htmlToText(n.msg)}</p>
+              </div>
             </li>
           );
         })}

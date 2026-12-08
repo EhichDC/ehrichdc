@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Paperclip, RefreshCw, SearchX } from 'lucide-react';
 import type { Contact } from '@/api/types';
 import { Avatar } from '@/components/edc/avatar';
@@ -25,7 +25,7 @@ export interface ContactsTableProps {
 }
 
 /** Spalten-ID = Sortierfeld im Bestand (orderby.name). */
-const columns = (showLab: boolean, showInternal: boolean, compact: boolean): Column<Contact>[] => [
+const columns = (showLab: boolean, showInternal: boolean, compact: boolean, moved: Set<number>): Column<Contact>[] => [
   {
     id: 'patientmeta.name',
     header: 'Name',
@@ -80,7 +80,13 @@ const columns = (showLab: boolean, showInternal: boolean, compact: boolean): Col
           cell: (c: Contact) => [c.patientmeta?.zip, c.patientmeta?.city].filter(Boolean).join(' ') || '–',
         },
       ]),
-  { id: 'phase', header: 'Phase', width: compact ? '184px' : '196px', sortable: true, cell: (c) => <PhaseChip phase={c.phase} className="max-w-full" /> },
+  { id: 'phase', header: 'Phase', width: compact ? '184px' : '196px', sortable: true, cell: (c) =>
+      moved.has(c.id) ? (
+        // Phase gerade geändert: der Chip gleitet einen Reiter weiter
+        <PhaseChip key={c.phase} phase={c.phase} className="max-w-full animate-in fade-in-0 slide-in-from-left-4 duration-[320ms] ease-[cubic-bezier(.2,.8,.2,1)]" />
+      ) : (
+        <PhaseChip phase={c.phase} className="max-w-full" />
+      ) },
   { id: 'labDate', header: 'Fällig', width: compact ? '132px' : '176px', sortable: true, className: 'truncate', cell: (c) => <NextStep empDate={c.empDate} labDate={c.labDate} /> },
   ...(showLab
     ? [{ id: 'labs.name', header: 'Labor', width: 'minmax(0,1fr)', sortable: true, className: 'truncate text-muted-foreground', cell: (c: Contact) => c.lab?.name ?? 'ohne Labor' }]
@@ -110,11 +116,18 @@ export function ContactsTable({
   onSortChange,
   rowActions,
 }: ContactsTableProps) {
+  // Merkt sich die Phase je Zeile, um nur echte Wechsel zu animieren (nicht jedes Neuladen)
+  const seen = useRef(new Map<number, number>());
+  const moved = new Set(contacts.filter((c) => seen.current.has(c.id) && seen.current.get(c.id) !== c.phase).map((c) => c.id));
+  useEffect(() => {
+    for (const c of contacts) seen.current.set(c.id, c.phase);
+  }, [contacts]);
+
   return (
     <DataTable
       label="Kontakte"
       rows={contacts}
-      columns={columns(showLab, showInternal, compact)}
+      columns={columns(showLab, showInternal, compact, moved)}
       sort={sort}
       onSortChange={onSortChange}
       rowActions={rowActions}
