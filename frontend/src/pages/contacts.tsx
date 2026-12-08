@@ -55,12 +55,13 @@ export function ContactsPage() {
   const lab = params.get('labor') ?? 'reset';
   const queued = params.get('schleife') ?? 'reset';
   const documents = params.get('dokumente') ?? 'reset';
+  const nextStep = params.get('schritt') === 'ohne' ? 'none' : 'reset';
 
   const [search, setSearch] = useState(params.get('suche') ?? '');
   const q = useDebounced(search.trim());
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const filters: Omit<ContactFilters, 'phase'> = { search: q, status, lab, queued, documents };
+  const filters: Omit<ContactFilters, 'phase'> = { search: q, status, lab, queued, documents, nextStep };
   const counts = usePhaseCounts(filters);
   const { data, isFetching, isError, isPlaceholderData } = useContacts({ ...filters, phase, page, perPage, sort: { name: sort.id, dir: sort.dir } });
   const contacts = data?.data.data ?? [];
@@ -130,7 +131,7 @@ export function ContactsPage() {
   }, [params]);
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
-  const anyFilter = status !== 'reset' || lab !== 'reset' || queued !== 'reset' || documents !== 'reset';
+  const anyFilter = status !== 'reset' || lab !== 'reset' || queued !== 'reset' || documents !== 'reset' || nextStep !== 'reset';
   const total = pg?.total;
   const subtitle = useMemo(() => {
     if (total === undefined) return 'Lädt …';
@@ -181,6 +182,15 @@ export function ContactsPage() {
 
             <div role="toolbar" aria-label="Filter" className="mt-4 flex flex-wrap items-center gap-2">
               <FilterSelect label="Status" value={status} options={STATUS} onChange={(v) => setFilter('status', v)} />
+              <FilterSelect
+                label="Nächster Schritt"
+                value={nextStep === 'none' ? 'ohne' : 'reset'}
+                options={[
+                  { value: 'reset', label: 'Alle' },
+                  { value: 'ohne', label: isStaff ? 'Ohne Rückruf' : 'Ohne kommenden Termin' },
+                ]}
+                onChange={(v) => setFilter('schritt', v)}
+              />
               {access.isAdmin && (
                 <div className="w-[240px]">
                   <Combobox
@@ -232,7 +242,7 @@ export function ContactsPage() {
                 </>
               )}
               {anyFilter && (
-                <Button variant="ghost" size="sm" onClick={() => update({ status: null, labor: null, schleife: null, dokumente: null, seite: null })}>
+                <Button variant="ghost" size="sm" onClick={() => update({ status: null, labor: null, schleife: null, dokumente: null, schritt: null, seite: null })}>
                   <X /> Filter zurücksetzen
                 </Button>
               )}

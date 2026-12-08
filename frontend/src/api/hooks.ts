@@ -22,6 +22,7 @@ export function useCurrentUser() {
 
 export * from './contacts';
 export * from './dates';
+export * from './overview';
 export * from './dentists';
 export * from './stats';
 export * from './links';

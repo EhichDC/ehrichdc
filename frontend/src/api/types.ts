@@ -169,6 +169,8 @@ export interface ContactFilters {
   queued: string;
   /** Admin: Dokumente „0“/„1“/„reset“. */
   documents: string;
+  /** „none“: in Bearbeitung, aber kein Rückruf bzw. kommender Termin geplant (wie die Übersicht). */
+  nextStep?: string;
 }
 
 export interface ContactsQuery extends ContactFilters {

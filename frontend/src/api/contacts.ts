@@ -21,6 +21,7 @@ function body(f: ContactFilters, page: number, perPage: number, sort?: ContactsQ
       lab: { selected: f.lab },
       queued: { selected: f.queued },
       documents: { selected: f.documents },
+      next_step: { selected: f.nextStep ?? 'reset' },
     },
     orderby: { name: sort?.name ?? 'patients.created_at', sort: sort?.dir ?? 'desc' },
     searchfor: f.search || undefined,

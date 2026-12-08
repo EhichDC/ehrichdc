@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, CalendarClock, Inbox } from 'lucide-react';
 import type { Appointment } from '@/api/dates';
@@ -8,6 +9,7 @@ import { PhaseChip, PhaseSwatch } from '@/components/edc/phase-chip';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay, formatTime } from '@/lib/format';
 import { phaseLabel } from '@/lib/phases';
 import { cn } from '@/lib/utils';
@@ -98,7 +100,12 @@ export interface OverviewViewProps {
   trend?: { title: string; period: string; figures: TrendFigure[]; to?: string };
   attention?: AttentionItem[];
   activity?: { items: ActivityEntry[]; to: string };
+  /** Termine laden noch (Agenda) */
   loading?: boolean;
+  /** Listen und Zahlen laden noch: Platzhalter statt leerer Abschnitte */
+  sectionsLoading?: boolean;
+  /** Zusätzlicher Abschnitt am Ende der rechten Spalte (z. B. neueste Zahnärzte) */
+  extra?: ReactNode;
   onOpen: (a: Pick<Appointment, 'kind' | 'contactId'>) => void;
 }
 
@@ -110,7 +117,13 @@ function greeting(d: Date) {
 }
 
 const daysBetween = (a: Date, b: Date) => Math.max(0, Math.floor((b.getTime() - a.getTime()) / 86_400_000));
-const waitLabel = (days: number) => (days === 0 ? 'seit heute' : days === 1 ? 'seit gestern' : `seit ${days} Tagen`);
+/** Dauer kurz: Tage, ab 60 Tagen Monate, ab einem Jahr Jahre (Altbestand liegt teils Jahre zurück). */
+const span = (days: number, dative = false) => {
+  const [n, one, many] =
+    days >= 365 ? [Math.floor(days / 365), 'Jahr', dative ? 'Jahren' : 'Jahre'] : days >= 60 ? [Math.floor(days / 30), 'Monat', dative ? 'Monaten' : 'Monate'] : [days, 'Tag', dative ? 'Tagen' : 'Tage'];
+  return `${n} ${n === 1 ? one : many}`;
+};
+const waitLabel = (days: number) => (days === 0 ? 'seit heute' : days === 1 ? 'seit gestern' : `seit ${span(days, true)}`);
 
 /**
  * Übersicht: Was heute zu tun ist (Leiste „Heute“, „Jetzt dran“, „Warten am längsten“) und ob es läuft
@@ -195,11 +208,16 @@ export function OverviewView(p: OverviewViewProps) {
             </div>
           </section>
 
-          {stalled}
-          {staff && waiting}
+          {p.sectionsLoading ? <SectionSkeleton /> : (
+            <>
+              {stalled}
+              {staff && waiting}
+            </>
+          )}
         </div>
 
         <div className="grid gap-10">
+          {p.sectionsLoading && <SectionSkeleton />}
           {staff && pipeline}
 
           {p.trend && (
@@ -290,9 +308,24 @@ export function OverviewView(p: OverviewViewProps) {
               </Card>
             </section>
           )}
+
+          {p.extra}
         </div>
       </div>
     </main>
+  );
+}
+
+function SectionSkeleton() {
+  return (
+    <div className="grid gap-3" aria-busy aria-label="Lädt">
+      <Skeleton className="h-5 w-40" />
+      <Card className="grid gap-2 p-3">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-10" />
+        ))}
+      </Card>
+    </div>
   );
 }
 
@@ -386,7 +419,7 @@ function ContactList({ items, now, empty, mode = 'plain' }: { items: WaitingCont
                     </Badge>
                   ) : mode === 'quiet' ? (
                     <Badge variant={days >= 7 ? 'due' : 'neutral'} className="num min-w-[88px] justify-center">
-                      {days === 0 ? 'heute aktiv' : `${days} Tage still`}
+                      {days === 0 ? 'heute aktiv' : `${span(days)} still`}
                     </Badge>
                   ) : (
                     <span className="num text-[13px] text-muted-foreground">{waitLabel(days)}</span>
