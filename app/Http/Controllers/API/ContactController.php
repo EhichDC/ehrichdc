@@ -118,6 +118,9 @@ class ContactController extends Controller
                 if ($key == 'queued' && $filter['selected'] != '' && $filter['selected'] != 'reset') {
                     $results = $results->where('patients.queued', intval($filter['selected']));
                 }
+                if ($key == 'next_step' && $filter['selected'] == 'none') {
+                    $results = OverviewController::applyNextStepNone($results, $user->hasRole('admin') || $user->hasRole('user'));
+                }
                 if ($key == 'documents' && $filter['selected'] != '' && $filter['selected'] != 'reset') {
                     if ($filter['selected'] == '0') {
                         $results = $results->whereDoesntHave('attachments');

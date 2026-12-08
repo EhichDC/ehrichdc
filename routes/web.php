@@ -231,6 +231,7 @@ Route::group(['prefix' => 'api', 'namespace' => 'API'], function () {
     Route::post('allcontacts', 'ContactController@allContacts')->name('api.all.contacts');
     Route::get('latestcontacts', 'ContactController@latestContacts')->name('api.all.contacts');
     Route::get('contact-stats', 'ContactController@contactStats')->name('api.contactstats');
+    Route::get('overview', 'OverviewController@index')->name('api.overview');
     Route::post('contact/delete', 'ContactController@deleteContact');
     Route::post('contact/moveback', 'ContactController@movebackContact');
     Route::post('contact/sendReminder', 'ContactController@sendReminder');
