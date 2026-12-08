@@ -93,6 +93,7 @@ const BUILT: Partial<Record<NavId, string>> = {
   links: '/links',
   todo: '/todo-vorlagen',
   zip: '/postleitzahlen',
+  tools: '/tools',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
@@ -116,7 +117,7 @@ function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
     zip: { label: 'Postleitzahlen', group: 'verwaltung', href: '/app/countries' },
     todo: { label: 'ToDo-Vorlagen', group: 'verwaltung', href: '/app/todo' },
     links: { label: 'Links', group: 'verwaltung', href: '/app/links' },
-    tools: { label: 'Verteilung prüfen', group: 'verwaltung', href: '/app/tools/' },
+    tools: { label: 'Tools', group: 'verwaltung', href: '/app/tools/' },
     map: { label: 'Padento-Karte', group: 'verwaltung', href: '/dashboard/karte', newTab: true },
     guide: { label: 'Padento Guide', group: 'hilfe', href: '/app/guides/' },
     checklist: { label: 'Checkliste Gespräche', group: 'hilfe', href: '/downloads/padento_checkliste_gespraeche', newTab: true },

@@ -3,13 +3,31 @@ import { Select as SelectPrimitive } from 'radix-ui';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export const Select = SelectPrimitive.Root;
+type FieldProps = { id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string };
+const FieldContext = React.createContext<FieldProps>({});
+
+/**
+ * Wie Radix-Select, nimmt aber `id` und ARIA-Attribute von `FormField` an und gibt sie an den
+ * Trigger weiter. Sonst landen sie auf der Root, und das Label zeigt ins Leere.
+ */
+export function Select({ id, 'aria-invalid': invalid, 'aria-describedby': describedBy, ...props }: React.ComponentProps<typeof SelectPrimitive.Root> & FieldProps) {
+  const field = React.useMemo(() => ({ id, 'aria-invalid': invalid, 'aria-describedby': describedBy }), [id, invalid, describedBy]);
+  return (
+    <FieldContext.Provider value={field}>
+      <SelectPrimitive.Root {...props} />
+    </FieldContext.Provider>
+  );
+}
 export const SelectValue = SelectPrimitive.Value;
 export const SelectGroup = SelectPrimitive.Group;
 
 export function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
+  const field = React.useContext(FieldContext);
   return (
     <SelectPrimitive.Trigger
+      id={field.id}
+      aria-invalid={field['aria-invalid']}
+      aria-describedby={field['aria-describedby']}
       className={cn(
         'frost flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-sm outline-none transition-shadow',
         'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_5px_color-mix(in_oklab,var(--ring)_18%,transparent)]',

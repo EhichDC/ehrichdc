@@ -130,7 +130,10 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - ✓ ToDo-Vorlagen (`/todo-vorlagen`): zwei Listen mit und ohne Telefonservice, Hinzufügen, Bearbeiten direkt in der Zeile, Sortieren, Löschen mit Bestätigung. Vorlagen werden beim Anlegen eines Kontakts kopiert (`Patient::createToDos`), bestehende Kontakte ändern sich nicht.
 - ✓ Postleitzahlen und Länder (`/postleitzahlen`): Länder anlegen, umbenennen, löschen; PLZ je Land suchen (Server liefert höchstens 10 Treffer), hinzufügen mit Dublettenprüfung, löschen. Die Tabelle `zip_codes` wird sonst nirgends im Code gelesen.
 - ✓ Links (`/links`): Liste mit Suche, Anlegen und Bearbeiten mit übergeordnetem Link, Sortieren per Ziehen oder Tastatur (`@dnd-kit`), Löschen mit Bestätigung. Backend-Fund: `LinkController` prüft keine Rolle, jeder angemeldete Nutzer kann Links ändern.
-- Tools: Verteilung nach PLZ prüfen, CSV-Export aller Kontakte (`patients/export`)
+- ✓ Tools (`/tools`): Verteilung nach PLZ simulieren (mit optionaler E-Mail für bestehende Kontakte), CSV-Export aller Kontakte mit Fortschritt und Abbrechen. Die Google-Karte entfällt (war schon abgeschaltet).
+- **Backend-Funde (Tools):**
+  - `getLocation()` fragt seit `c63c3b1` (10.06.2021, „remove completly googlemaps“) keine Koordinaten mehr ab und liefert `null`. Für die Verteilung heißt das: Labore ohne Koordinaten haben Entfernung 0 und kommen immer in Frage, Labore mit vor 2021 gespeicherten Koordinaten liegen rechnerisch tausende Kilometer entfernt und bekommen nie einen Kontakt. Lokal betrifft das 5 aktive deutsche Labore. Die Seite zeigt deshalb keine Entfernungen, sondern einen Hinweis.
+  - `/api/patients/export` prüft nur, ob jemand angemeldet ist. Jeder Login (auch Labore) kann alle Kontakte exportieren. Der Export schreibt bei jedem Lauf CSV-Dateien nach `storage/exports/`, die liegen bleiben.
 
 ### 8 · Rest (S)
 
@@ -184,6 +187,8 @@ Nach Schritt 3 ist die Arbeit der Labore komplett im neuen Frontend. Damit ist d
 ## Offene Fragen
 
 - `/api/stats/contacts` für Nicht-Admins serverseitig auf das eigene Labor begrenzen? Kleine Backend-Änderung, schließt eine Datenlücke.
+- `/api/patients/export` auf Admins begrenzen und die Exportdateien nach dem Download löschen?
+- Verteilung: Geokodierung wieder einschalten oder die alten Laborkoordinaten leeren, damit alle aktiven Labore gleich behandelt werden? Das ist eine fachliche Entscheidung.
 
 - Welche Seiten aus Schritt 8 werden noch genutzt?
 - Testzugänge: Wir brauchen lokale Logins für Labor (Mitgliedschaft 0, 5, 6), dentist-crm-user und crm-user. Ich lege in der lokalen DB Test-Nutzer an, die echten bleiben unangetastet.
