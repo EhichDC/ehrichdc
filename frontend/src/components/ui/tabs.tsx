@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils';
 
 export const Tabs = TabsPrimitive.Root;
 
-/** Segment-Umschalter im Milchglas. Für Phasen gibt es den Zahnfarbring. */
+/** Segment-Umschalter wie bei shadcn: graue Spur, aktiver Reiter hell. Für Phasen gibt es den Zahnfarbring. */
 export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn('frost inline-flex h-9 items-center gap-0.5 rounded-md p-[3px]', className)} {...props} />;
+  return <TabsPrimitive.List className={cn('inline-flex h-9 items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground', className)} {...props} />;
 }
 
 export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
@@ -15,7 +15,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
       className={cn(
         'inline-flex h-full cursor-pointer items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium text-muted-foreground outline-none transition-[background,color,box-shadow]',
         'hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50',
-        'data-[state=active]:bg-[var(--surface-glass-hi)] data-[state=active]:text-foreground data-[state=active]:shadow-[var(--shadow-xs),0_0_0_1px_var(--control-line)]',
+        'data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs dark:data-[state=active]:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--muted))]',
         '[&_svg]:size-4',
         className,
       )}

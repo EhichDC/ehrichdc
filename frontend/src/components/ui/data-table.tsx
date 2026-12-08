@@ -66,7 +66,7 @@ export function DataTable<T>({
       <div
         role="row"
         style={grid}
-        className="sticky top-0 z-[5] grid h-[42px] items-center gap-3 rounded-t-[21px] border-b border-border/80 bg-[color-mix(in_oklab,var(--card)_72%,transparent)] pl-5 pr-3 text-xs font-medium text-muted-foreground backdrop-blur-xl"
+        className="sticky top-0 z-[5] grid h-10 items-center gap-3 rounded-t-[11px] border-b border-border bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] pl-4 pr-3 text-xs font-medium text-muted-foreground"
       >
         {columns.map((c) => {
           const active = sort?.id === c.id;
@@ -104,7 +104,7 @@ export function DataTable<T>({
 
       {showSkeleton &&
         Array.from({ length: 8 }, (_, i) => (
-          <div key={i} style={{ ...grid, height: rowHeight }} className="grid items-center gap-3 border-t border-border/60 pl-5 pr-3 first-of-type:border-t-0" aria-hidden>
+          <div key={i} style={{ ...grid, height: rowHeight }} className="grid items-center gap-3 border-t border-border pl-4 pr-3 first-of-type:border-t-0" aria-hidden>
             {columns.map((c, j) => (
               <Skeleton key={c.id} className={cn('h-3.5', j === 0 ? 'w-3/4' : 'w-1/2')} />
             ))}
@@ -136,10 +136,10 @@ export function DataTable<T>({
             }
             style={{ ...grid, height: rowHeight }}
             className={cn(
-              'grid items-center gap-3 pl-5 pr-3 outline-none transition-colors last:rounded-b-[21px]',
-              i > 0 && 'border-t border-border/80',
-              interactive && 'cursor-pointer hover:bg-primary/4 focus-visible:bg-primary/6',
-              sel && 'bg-primary/9 hover:bg-primary/9',
+              'grid items-center gap-3 pl-4 pr-3 outline-none transition-colors last:rounded-b-[11px]',
+              i > 0 && 'border-t border-border',
+              interactive && 'cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/60',
+              sel && 'bg-muted hover:bg-muted shadow-[inset_2px_0_0_var(--primary)]',
             )}
           >
             {columns.map((c) => (

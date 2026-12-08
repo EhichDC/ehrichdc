@@ -14,7 +14,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, Kbd } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -54,16 +53,16 @@ export function ContactDetail({ id, onClose, nav, className }: ContactDetailProp
   const { data: c, isLoading, isError } = useContact(id);
 
   return (
-    <aside aria-label="Kontakt" className={cn('flex h-full min-w-0 shrink-0 flex-col p-6 pl-0', className ?? 'w-[540px]')}>
-      <Card className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+    <aside aria-label="Kontakt" className={cn('flex h-full min-w-0 shrink-0 flex-col border-l border-border bg-background', className ?? 'w-[540px]')}>
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
-          <div className="p-7">
+          <div className="p-6">
             <DetailSkeleton />
           </div>
         )}
-        {isError && <p className="p-7 text-destructive">Kontakt konnte nicht geladen werden.</p>}
+        {isError && <p className="p-6 text-destructive">Kontakt konnte nicht geladen werden.</p>}
         {!isLoading && !isError && !c && (
-          <p className="p-7 pr-16 text-muted-foreground">Dieser Kontakt ist gelöscht oder für Ihr Konto nicht sichtbar.</p>
+          <p className="p-6 pr-16 text-muted-foreground">Dieser Kontakt ist gelöscht oder für Ihr Konto nicht sichtbar.</p>
         )}
         {c && <DetailBody key={c.id} c={c} onClose={onClose} nav={nav} />}
         {!c && (
@@ -71,7 +70,7 @@ export function ContactDetail({ id, onClose, nav, className }: ContactDetailProp
             <X />
           </Button>
         )}
-      </Card>
+      </div>
     </aside>
   );
 }
@@ -156,8 +155,8 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
     <>
       <header
         className={cn(
-          'relative z-[2] shrink-0 border-b px-7 pb-5 pt-4 transition-[border-color,box-shadow] duration-200',
-          scrolled ? 'border-border/80 shadow-[0_10px_20px_-16px_rgba(20,40,60,0.35)]' : 'border-transparent',
+          'relative z-[2] shrink-0 border-b border-border px-6 pb-5 pt-3 transition-shadow duration-200',
+          scrolled && 'shadow-[0_8px_16px_-12px_rgba(0,0,0,0.18)]',
         )}
       >
         <div className="-mx-2 mb-2 flex min-h-8 items-center justify-between gap-2">
@@ -208,7 +207,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
           </div>
         </div>
 
-        <h2 className="text-[28px] font-[650] leading-[34px] tracking-[-0.02em]">
+        <h2 className="text-xl font-semibold tracking-tight">
           {m?.salutation && <span className="sr-only">{m.salutation} </span>}
           {name}
         </h2>
@@ -235,7 +234,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
             <section aria-label="Erreichbarkeit" className="mt-5">
               {phone ? (
                 <div className="flex items-center gap-2">
-                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="num text-[30px] font-bold leading-9 tracking-[-0.01em] hover:text-primary-dark">
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="num text-xl font-semibold tracking-tight hover:text-primary">
                     {phone}
                   </a>
                   <Button
@@ -266,7 +265,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
                   </a>
                 </Button>
                 <Button variant="outline" onClick={() => setDialog('date')}>
-                  <CalendarPlus /> Termin eintragen <Kbd>T</Kbd>
+                  <CalendarPlus /> Termin <Kbd>T</Kbd>
                 </Button>
                 <Button variant="outline" title="Notiz schreiben (N)" onClick={focusNote}>
                   <NotebookPen /> Notiz
@@ -299,7 +298,7 @@ function DetailBody({ c, onClose, nav }: { c: Detail; onClose: () => void; nav?:
       </header>
 
       <ScrollArea className="min-h-0 flex-1" onViewportScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
-        <div className="px-7 pb-7 pt-1">
+        <div className="px-6 pb-6 pt-5">
           {locked ? (
             <Alert variant="due" role="alert">
               <Lock />

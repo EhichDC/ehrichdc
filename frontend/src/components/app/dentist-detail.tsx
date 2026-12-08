@@ -14,7 +14,6 @@ import { RecordNav, type RecordNavProps } from '@/components/edc/record-nav';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, Kbd } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { FormField } from '@/components/ui/form-field';
@@ -46,22 +45,22 @@ export function DentistDetail({ id, onClose, nav, className }: { id: number; onC
   const { data: d, isLoading, isError } = useDentist(id);
 
   return (
-    <aside aria-label="Zahnarzt" className={cn('flex h-full min-w-0 shrink-0 flex-col p-6 pl-0', className ?? 'w-[540px]')}>
-      <Card className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+    <aside aria-label="Zahnarzt" className={cn('flex h-full min-w-0 shrink-0 flex-col border-l border-border bg-background', className ?? 'w-[540px]')}>
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading && (
-          <div className="p-7">
+          <div className="p-6">
             <DetailSkeleton />
           </div>
         )}
-        {isError && <p className="p-7 text-destructive">Zahnarzt konnte nicht geladen werden.</p>}
-        {!isLoading && !isError && !d && <p className="p-7 pr-16 text-muted-foreground">Dieser Zahnarzt ist gelöscht oder für Ihr Konto nicht sichtbar.</p>}
+        {isError && <p className="p-6 text-destructive">Zahnarzt konnte nicht geladen werden.</p>}
+        {!isLoading && !isError && !d && <p className="p-6 pr-16 text-muted-foreground">Dieser Zahnarzt ist gelöscht oder für Ihr Konto nicht sichtbar.</p>}
         {d && <DetailBody key={d.id} d={d} onClose={onClose} nav={nav} />}
         {!d && (
           <Button variant="ghost" size="icon-sm" className="absolute right-4 top-4" onClick={onClose} aria-label="Detail schließen">
             <X />
           </Button>
         )}
-      </Card>
+      </div>
     </aside>
   );
 }
@@ -130,8 +129,8 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
     <>
       <header
         className={cn(
-          'relative z-[2] shrink-0 border-b px-7 pb-5 pt-4 transition-[border-color,box-shadow] duration-200',
-          scrolled ? 'border-border/80 shadow-[0_10px_20px_-16px_rgba(20,40,60,0.35)]' : 'border-transparent',
+          'relative z-[2] shrink-0 border-b border-border px-6 pb-5 pt-3 transition-shadow duration-200',
+          scrolled && 'shadow-[0_8px_16px_-12px_rgba(0,0,0,0.18)]',
         )}
       >
         <div className="-mx-2 mb-2 flex min-h-8 items-center justify-between gap-2">
@@ -172,7 +171,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
           </div>
         </div>
 
-        <h2 className="text-[28px] font-[650] leading-[34px] tracking-[-0.02em]">{praxis}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{praxis}</h2>
         {m.praxisname && m.name && <p className="mt-0.5 font-medium">{[m.salutation, m.name].filter(Boolean).join(' ')}</p>}
         <p className="mt-1 text-muted-foreground">{meta}</p>
         {(!confirmed || archived) && (
@@ -191,7 +190,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
             <section aria-label="Erreichbarkeit" className="mt-5">
               {phone ? (
                 <div className="flex items-center gap-2">
-                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="num text-[30px] font-bold leading-9 tracking-[-0.01em] hover:text-primary-dark">
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="num text-xl font-semibold tracking-tight hover:text-primary">
                     {phone}
                   </a>
                   <Button
@@ -224,7 +223,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
                 </Button>
                 {showDates && (
                   <Button variant="outline" onClick={() => setDialog('date')}>
-                    <CalendarPlus /> Termin eintragen <Kbd>T</Kbd>
+                    <CalendarPlus /> Termin <Kbd>T</Kbd>
                   </Button>
                 )}
                 <Button variant="outline" title="Notiz schreiben (N)" onClick={focusNote}>
@@ -260,7 +259,7 @@ function DetailBody({ d, onClose, nav }: { d: Detail; onClose: () => void; nav?:
       </header>
 
       <ScrollArea className="min-h-0 flex-1" onViewportScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
-        <div className="px-7 pb-7 pt-1">
+        <div className="px-6 pb-6 pt-5">
           {locked ? (
             <Alert variant="due" role="alert">
               <Lock />

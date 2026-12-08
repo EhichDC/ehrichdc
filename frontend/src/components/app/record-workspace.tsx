@@ -48,7 +48,7 @@ export function RecordWorkspace({
       {shown && !wide && (
         <div className="fixed inset-0 z-40 flex justify-end">
           <button type="button" aria-label={closeLabel} className="absolute inset-0 cursor-default bg-scrim" onClick={onClose} />
-          <div className="relative h-full pl-6 animate-in slide-in-from-right-8 fade-in-0">{shown}</div>
+          <div className="relative h-full shadow-float animate-in slide-in-from-right-8 fade-in-0">{shown}</div>
         </div>
       )}
     </div>

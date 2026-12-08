@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
+import { Kbd } from '@/components/ui/button';
 import { useTheme } from '@/lib/theme';
 import { Logo } from '@/components/edc/logo';
 import { NAV_GROUP_LABEL, type NavGroup, type NavId, type NavItem } from '@/lib/access';
@@ -26,8 +27,11 @@ const STORE_KEY = 'edc-nav-collapsed';
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg+';
 
 const row =
-  'group/item flex h-9 items-center gap-3 rounded-md px-2.5 text-[13.5px] font-[450] text-white/78 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 [&>svg:first-child]:size-[18px] [&>svg:first-child]:shrink-0';
-const active = 'bg-white/16 text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,.18)]';
+  'group/item flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-foreground/80 outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg:first-child]:size-4 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted-foreground';
+// Aktiv über aria-current (setzt NavLink selbst): className bleibt ein String. Eine className-Funktion würde der
+// Tooltip-Slot (asChild) beim Zusammenführen zu Text machen, die Zeile verlöre im eingeklappten Zustand alle Klassen.
+const active =
+  'aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:font-medium aria-[current=page]:[&>svg:first-child]:text-primary';
 
 function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const Icon = NAV_ICON[item.id];
@@ -46,7 +50,7 @@ function Entry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
     </>
   );
   const link = item.to ? (
-    <NavLink to={item.to} className={({ isActive }) => cn(row, collapsed && 'justify-center px-0', isActive && active)}>
+    <NavLink to={item.to} className={cn(row, active, collapsed && 'justify-center px-0')}>
       {body}
     </NavLink>
   ) : (
@@ -88,18 +92,18 @@ export function AppSidebar({
   useEffect(() => localStorage.setItem(STORE_KEY, collapsed ? '1' : '0'), [collapsed]);
 
   const iconBtn =
-    'grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-white/72 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 [&_svg]:size-[18px]';
+    'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4';
 
   return (
     <nav
       aria-label="Hauptnavigation"
       className={cn(
-        'flex shrink-0 flex-col bg-gradient-to-b from-primary to-primary-dark text-white shadow-[inset_-1px_0_0_rgba(255,255,255,.08)] transition-[width] duration-200 dark:from-[#16343d] dark:to-[#0f2229]',
-        collapsed ? 'w-[72px]' : 'w-[248px]',
+        'flex shrink-0 flex-col border-r border-border bg-[color-mix(in_oklab,var(--muted)_45%,var(--background))] text-foreground transition-[width] duration-200',
+        collapsed ? 'w-[64px]' : 'w-[240px]',
       )}
     >
       <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
-        <Logo className="h-8 w-11 bg-white" position={collapsed ? 'center' : 'left'} />
+        <Logo className="h-7 w-10 bg-[var(--logo-violet)] dark:bg-white" position={collapsed ? 'center' : 'left'} />
       </div>
 
       {onSearch && (
@@ -115,26 +119,26 @@ export function AppSidebar({
             <button
               type="button"
               onClick={onSearch}
-              className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-full bg-white/10 pl-3 pr-1.5 text-[13.5px] text-white/70 shadow-[inset_0_0_0_1px_rgba(255,255,255,.12)] outline-none transition-colors hover:bg-white/14 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
+              className="frost flex h-8 w-full cursor-pointer items-center gap-2 rounded-md pl-2.5 pr-1.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Search className="size-4" strokeWidth={1.75} />
               <span className="flex-1 text-left">Suchen</span>
-              <kbd className="rounded-full bg-white/12 px-2 py-0.5 font-sans text-[11px] font-medium text-white/70">{MOD}K</kbd>
+              <Kbd>{MOD}K</Kbd>
             </button>
           )}
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-color:rgba(255,255,255,.25)_transparent] [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]">
         {GROUPS.map((g) => {
           const list = items.filter((i) => i.group === g);
           if (!list.length) return null;
           return (
             <div key={g} className="mt-3 first:mt-1">
               {collapsed ? (
-                <div className="mx-auto my-2 h-px w-6 bg-white/15 first:hidden" aria-hidden />
+                <div className="mx-auto my-2 h-px w-6 bg-border first:hidden" aria-hidden />
               ) : (
-                <div className="px-2.5 pb-1 pt-2 text-[11.5px] font-medium tracking-[0.02em] text-white/50">{NAV_GROUP_LABEL[g]}</div>
+                <div className="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">{NAV_GROUP_LABEL[g]}</div>
               )}
               <ul className="flex flex-col gap-0.5" aria-label={NAV_GROUP_LABEL[g]}>
                 {list.map((item) => (
@@ -149,12 +153,12 @@ export function AppSidebar({
       </div>
 
       {!collapsed && (
-        <div className="shrink-0 border-t border-white/10 px-5 pt-3">
-          <div className="truncate text-[13px] font-medium">{userName}</div>
-          <div className="truncate text-xs text-white/55">{userContext}</div>
+        <div className="shrink-0 border-t border-border px-4 pt-3">
+          <div className="truncate text-sm font-medium">{userName}</div>
+          <div className="truncate text-xs text-muted-foreground">{userContext}</div>
         </div>
       )}
-      <div className={cn('flex shrink-0 gap-1 px-3 pb-3', collapsed ? 'flex-col items-center border-t border-white/10 pt-3' : 'pt-1.5')}>
+      <div className={cn('flex shrink-0 gap-1 px-3 pb-3', collapsed ? 'flex-col items-center border-t border-border pt-3' : 'pt-1.5')}>
         <Tooltip content={theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} side={collapsed ? 'right' : 'top'}>
           <button type="button" onClick={toggle} className={iconBtn}>
             {theme === 'dark' ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}

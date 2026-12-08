@@ -48,20 +48,21 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
         aria-selected={on}
         onClick={() => onChange(on ? null : id)}
         className={cn(
-          'tab-shape flex min-w-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
-          'shadow-[var(--shadow-xs),inset_0_1px_0_var(--surface-edge),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_9%,transparent)] hover:-translate-y-0.5',
-          swatch,
-          strong && 'shadow-primary',
-          on && '-translate-y-[5px] shadow-[var(--shadow-float),inset_0_1px_0_var(--surface-edge),0_0_0_2px_var(--background),0_0_0_4px_var(--primary)] hover:-translate-y-[5px]',
-          compact ? 'h-16 py-2.5' : 'h-[84px]',
+          'flex min-w-0 cursor-pointer flex-col justify-between rounded-lg border border-border bg-card px-3.5 text-left shadow-xs outline-none transition-colors',
+          'hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50',
+          on && 'border-primary bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))] shadow-[0_0_0_1px_var(--primary)] hover:bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
+          compact ? 'h-[60px] py-2' : 'h-[76px] py-2.5',
           extra,
         )}
         title={compact && short && short !== label ? label : undefined}
       >
-        <b className={cn('num font-semibold tracking-[-0.02em]', compact ? 'text-xl leading-6' : 'text-2xl leading-7')}>
+        <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <i aria-hidden className={cn('size-2.5 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)]', swatch)} />
+          <span className={cn('truncate', on && 'text-foreground')}>{compact && short ? short : label}</span>
+        </span>
+        <b className={cn('num font-semibold tracking-tight text-foreground', compact ? 'text-lg leading-6' : 'text-2xl leading-8', strong && !on && 'text-foreground')}>
           {n === undefined ? '–' : fmt.format(n)}
         </b>
-        <span className="truncate text-xs font-medium leading-4">{compact && short ? short : label}</span>
       </button>
     );
   };
@@ -73,10 +74,10 @@ export function PhaseRing<T extends number = number>({ value, onChange, counts, 
       role="tablist"
       aria-label="Phase"
       style={{ gridTemplateColumns: compact ? `repeat(${steps.length},minmax(76px,1fr)) minmax(84px,0.8fr)` : `repeat(${steps.length},minmax(120px,1fr)) minmax(124px,0.8fr)` }}
-      className={cn('grid items-end gap-2.5 overflow-x-auto px-1 pb-1 pt-2.5 -mx-1', className)}
+      className={cn('grid items-end gap-2 -m-1 overflow-x-auto p-1', className)}
     >
       {steps.map((p) => tab(p))}
-      {tab(off, compact ? 'ml-2.5' : 'ml-4')}
+      {tab(off, compact ? 'ml-2' : 'ml-3')}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function PhaseProgress({ phase, onSelect, disabled, aside, className, ste
         {aside}
       </div>
       <div
-        className="grid gap-[5px]"
+        className="grid gap-1"
         style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
         role={onSelect ? 'radiogroup' : undefined}
         aria-label="Phase ändern"
@@ -38,10 +38,10 @@ export function PhaseProgress({ phase, onSelect, disabled, aside, className, ste
           const seg = (
             <span
               className={cn(
-                'block h-6 rounded-[9px_9px_4px_4px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent),inset_0_1px_0_var(--surface-edge)] transition-colors',
-                state === 'done' && 'bg-[color-mix(in_oklab,var(--primary)_38%,var(--card))]',
-                state === 'cur' && 'bg-gradient-to-b from-primary-hi to-primary shadow-primary',
-                state === 'todo' && 'bg-muted/80',
+                'block h-2 rounded-full transition-colors',
+                state === 'done' && 'bg-[color-mix(in_oklab,var(--primary)_45%,var(--card))]',
+                state === 'cur' && 'bg-primary',
+                state === 'todo' && 'bg-muted group-hover:bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)]',
               )}
             />
           );
@@ -56,7 +56,7 @@ export function PhaseProgress({ phase, onSelect, disabled, aside, className, ste
               title={p.label}
               disabled={disabled}
               onClick={() => onSelect(p.id)}
-              className="group cursor-pointer rounded-[9px_9px_4px_4px] disabled:cursor-wait [&>span]:group-hover:-translate-y-0.5 [&>span]:transition-transform"
+              className="group cursor-pointer rounded-full py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait"
             >
               {seg}
             </button>
