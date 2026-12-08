@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { PhaseMeter } from './phase-meter';
 import { DENTIST_NO_INTEREST, dentistBg, dentistPhaseLabel, phaseBg, phaseLabel, type PhaseId } from '@/lib/phases';
 
 /** Mini-Reiter als Swatch (10×13px) – auch in Select-Optionen verwendet. */
@@ -17,16 +18,17 @@ export function PhaseSwatch({ phase, className }: { phase: number; className?: s
   );
 }
 
+/** Phase in der Tabelle: Mini-Stepper plus Name. Der Zahn-Swatch allein las sich bei „Neu“ wie eine leere Checkbox. */
 export function PhaseChip({ phase, className }: { phase: number; className?: string }) {
   return (
     <span
       className={cn(
-        'frost inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs font-medium',
+        'frost inline-flex h-6 items-center gap-2 whitespace-nowrap rounded-full pl-2 pr-2.5 text-xs font-medium',
         phase === 6 && 'text-muted-foreground',
         className,
       )}
     >
-      <PhaseSwatch phase={phase} />
+      <PhaseMeter phase={phase} />
       {phaseLabel(phase)}
     </span>
   );
