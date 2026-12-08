@@ -18,6 +18,7 @@ import { InputGroup } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { PhaseId } from '@/lib/phases';
+import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 
 const fmt = new Intl.NumberFormat('de-DE');
@@ -31,15 +32,6 @@ const STATUS: { value: StatusFilter; label: string }[] = [
   { value: 'archived', label: 'Archiviert' },
   { value: 'requested_deletation', label: 'Löschung beantragt' },
 ];
-
-function useDebounced<T>(value: T, ms = 300) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
-}
 
 export function ContactsPage() {
   const navigate = useNavigate();

@@ -92,6 +92,7 @@ const BUILT: Partial<Record<NavId, string>> = {
   partner: '/partner',
   links: '/links',
   todo: '/todo-vorlagen',
+  zip: '/postleitzahlen',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
