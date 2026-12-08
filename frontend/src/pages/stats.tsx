@@ -8,7 +8,7 @@ import { CONTACT_SCALE, DENTIST_SCALE, MonthlyChart, PhaseLegend, ShareBar, Stat
 import { Card } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Input } from '@/components/ui/input';
+import { DateRangePicker, isoDay } from '@/components/ui/date-time-picker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -144,9 +144,15 @@ export function StatsPage({ kind = 'contact' }: { kind?: 'contact' | 'dentist' }
         <FilterSelect label="Zeitraum" value={range} options={RANGES} onChange={(v) => set({ zeitraum: v === '6m' ? null : v, von: null, bis: null })} />
         {range === 'eigen' && (
           <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-            <Input type="date" aria-label="Von" className="h-8 w-[150px] text-[13px]" value={from} max={to} onChange={(e) => e.target.value && set({ von: e.target.value })} />
-            bis
-            <Input type="date" aria-label="Bis" className="h-8 w-[150px] text-[13px]" value={to} min={from} onChange={(e) => e.target.value && set({ bis: e.target.value })} />
+            <DateRangePicker
+              size="sm"
+              clearable={false}
+              aria-label="Zeitraum von bis"
+              className="min-w-[220px]"
+              value={{ from, to }}
+              max={isoDay(new Date())}
+              onChange={(r) => r.from && r.to && set({ von: r.from, bis: r.to })}
+            />
           </div>
         )}
         {admin && (

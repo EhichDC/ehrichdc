@@ -17,6 +17,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { FormField } from '@/components/ui/form-field';
 import { Input, Textarea } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-time-picker';
 import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Sheet, SheetClose, SheetContent } from '@/components/ui/sheet';
@@ -550,7 +551,7 @@ function EditSheet({ d, open, onOpenChange, canSeeEmail }: { d: Detail; open: bo
             <Input value={f.website} onChange={set('website')} placeholder="www.praxis-beispiel.de" autoComplete="off" />
           </FormField>
           <FormField label="Geburtstag">
-            <Input type="date" className="num w-[180px]" value={f.birthday} onChange={set('birthday')} />
+            <DateField value={f.birthday} onChange={(v) => setF((x) => ({ ...x, birthday: v }))} compact years={[1930, new Date().getFullYear() - 18]} className="w-[220px]" placeholder="Nicht angegeben" />
           </FormField>
           <p className="text-[13px] text-muted-foreground">Ein leeres Telefonfeld lässt die gespeicherte Nummer unverändert.</p>
         </form>

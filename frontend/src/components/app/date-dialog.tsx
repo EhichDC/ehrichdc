@@ -3,11 +3,10 @@ import { Loader2 } from 'lucide-react';
 import { useSaveDate, type RecordKind } from '@/api/hooks';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
-import { Input, Textarea } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/input';
+import { DateField, TimeSelect, isoDay } from '@/components/ui/date-time-picker';
 import { FieldHint, Label } from '@/components/ui/label';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function DateDialog({
   open,
@@ -48,18 +47,18 @@ export function DateDialog({
           {name} · {purpose}
         </DialogDescription>
         <form onSubmit={submit} className="mt-5 grid gap-3">
-          <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3">
-            <div className="min-w-0">
-              <Label htmlFor="d-day">Datum</Label>
-              <Input id="d-day" type="date" value={day} min={isoDay(new Date())} onChange={(e) => setDay(e.target.value)} />
-            </div>
+          <div>
+            <Label htmlFor="d-day">Datum</Label>
+            <DateField id="d-day" value={day} min={isoDay(new Date())} onChange={setDay} clearable={false} className="min-w-0" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0">
               <Label htmlFor="d-from">Von</Label>
-              <Input id="d-from" type="time" step={900} value={from} onChange={(e) => setFrom(e.target.value)} />
+              <TimeSelect id="d-from" value={from} onChange={setFrom} />
             </div>
             <div className="min-w-0">
               <Label htmlFor="d-to">Bis</Label>
-              <Input id="d-to" type="time" step={900} value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={to <= from} />
+              <TimeSelect id="d-to" value={to} onChange={setTo} aria-invalid={to <= from} />
             </div>
           </div>
           {to <= from && <FieldHint error>Das Ende muss nach dem Beginn liegen.</FieldHint>}

@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { FormField } from '@/components/ui/form-field';
 import { Input, Textarea } from '@/components/ui/input';
+import { DateField, TimeSelect } from '@/components/ui/date-time-picker';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -25,21 +26,24 @@ const labs = [
 
 function Fields() {
   const [lab, setLab] = useState<string | null>('1');
+  const [day, setDay] = useState('2026-12-11');
+  const [from, setFrom] = useState('10:00');
+  const [to, setTo] = useState('10:45');
   const [all, setAll] = useState(true);
   return (
     <Card className="grid w-[460px] gap-4 p-6">
       <FormField label="Labor" hint="Vorschläge nach Entfernung zur PLZ des Patienten">
         <Combobox options={labs} value={lab} onChange={setLab} placeholder="Labor wählen" searchPlaceholder="Labor oder Ort suchen …" />
       </FormField>
-      <div className="grid grid-cols-[1fr_120px_120px] gap-3">
-        <FormField label="Datum" required>
-          <Input type="date" defaultValue="2026-12-11" />
-        </FormField>
+      <FormField label="Datum" required>
+        <DateField value={day} onChange={setDay} clearable={false} className="min-w-0" />
+      </FormField>
+      <div className="grid grid-cols-2 gap-3">
         <FormField label="Von">
-          <Input type="time" defaultValue="10:00" />
+          <TimeSelect value={from} onChange={setFrom} />
         </FormField>
         <FormField label="Bis">
-          <Input type="time" defaultValue="10:45" />
+          <TimeSelect value={to} onChange={setTo} />
         </FormField>
       </div>
       <FormField label="E-Mail" error="Bitte eine gültige E-Mail-Adresse eingeben.">

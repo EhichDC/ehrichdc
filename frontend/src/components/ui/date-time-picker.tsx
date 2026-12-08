@@ -1,11 +1,14 @@
 import * as React from 'react';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, Clock, X } from 'lucide-react';
+import type { DateRange } from 'react-day-picker';
 import { Button } from './button';
 import { Calendar } from './calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 import { cn } from '@/lib/utils';
 
 const dateFmt = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+const shortFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const timeFmt = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -38,10 +41,40 @@ export function defaultQuickDates(now = new Date()): QuickDate[] {
   ];
 }
 
-const TIMES = Array.from({ length: (19 - 7) * 4 + 1 }, (_, i) => {
-  const mins = 7 * 60 + i * 15;
-  return `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
-});
+const times = (from: string, to: string, step: number) => {
+  const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const out: string[] = [];
+  for (let x = m(from); x <= m(to); x += step) out.push(`${pad(Math.floor(x / 60))}:${pad(x % 60)}`);
+  return out;
+};
+const TIMES = times('07:00', '19:00', 15);
+
+/** `YYYY-MM-DD` ↔ Date (lokale Mitternacht), wie es native date-Felder liefern. */
+export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const parseIsoDay = (s: string | null | undefined) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? '');
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+};
+const startOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+};
+
+const triggerCls = (size: 'default' | 'sm', empty: boolean) =>
+  cn(
+    'frost num inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-3 text-left outline-none transition-shadow',
+    'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_4px_color-mix(in_oklab,var(--ring)_18%,transparent)] data-[state=open]:shadow-[0_0_0_1px_var(--ring),0_0_0_4px_color-mix(in_oklab,var(--ring)_18%,transparent)] disabled:opacity-55',
+    'aria-invalid:shadow-[0_0_0_1px_var(--destructive),0_0_0_4px_color-mix(in_oklab,var(--destructive)_12%,transparent)]',
+    size === 'sm' ? 'h-8 text-[13px]' : 'h-9',
+    empty && 'text-muted-foreground',
+  );
+
+/** Grenzen für den Kalender; `min`/`max` sind ganze Tage. */
+const bounds = (min?: Date | null, max?: Date | null) => {
+  const d = [min && { before: startOfDay(min) }, max && { after: startOfDay(max) }].filter(Boolean) as ({ before: Date } | { after: Date })[];
+  return d.length ? d : undefined;
+};
 
 export interface DateTimePickerProps {
   value: Date | null;
@@ -53,8 +86,21 @@ export interface DateTimePickerProps {
   disabled?: boolean;
   /** Ohne Datum in der Vergangenheit, z. B. für Rückrufe. */
   futureOnly?: boolean;
+  /** Frühester und spätester wählbarer Tag. */
+  min?: Date | null;
+  max?: Date | null;
+  /** Mit X zum Leeren (Standard). */
+  clearable?: boolean;
+  /** Ohne Wochentag, für schmale Felder. */
+  compact?: boolean;
+  size?: 'default' | 'sm';
+  /** Monat und Jahr als Auswahl statt Blättern, z. B. für Geburtstage. */
+  years?: [number, number];
   className?: string;
+  id?: string;
   'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
 }
 
 /**
@@ -69,7 +115,14 @@ export function DateTimePicker({
   placeholder = withTime ? 'Datum und Uhrzeit wählen' : 'Datum wählen',
   disabled,
   futureOnly,
+  min,
+  max,
+  clearable = true,
+  compact,
+  size = 'default',
+  years,
   className,
+  id,
   ...aria
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false);
@@ -94,35 +147,25 @@ export function DateTimePicker({
     d.setHours(h!, m!, 0, 0);
     onChange(d);
   };
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const earliest = futureOnly ? new Date() : min;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <div className={cn('flex items-center gap-1', className)}>
+      <div className={cn('flex min-w-[220px] items-center gap-1', className)}>
         <PopoverTrigger asChild>
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label={aria['aria-label']}
-            className={cn(
-              'frost num inline-flex h-9 min-w-[220px] cursor-pointer items-center gap-2 rounded-md px-3 text-left outline-none transition-shadow',
-              'focus-visible:shadow-[0_0_0_1px_var(--ring),0_0_0_4px_color-mix(in_oklab,var(--ring)_18%,transparent)] disabled:opacity-55',
-              !value && 'text-muted-foreground',
-            )}
-          >
+          <button type="button" id={id} disabled={disabled} {...aria} className={triggerCls(size, !value)}>
             <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
             {value ? (
-              <span>
-                {dateFmt.format(value)}
+              <span className="truncate">
+                {(compact ? shortFmt : dateFmt).format(value)}
                 {withTime && <span className="text-muted-foreground"> · {timeFmt.format(value)} Uhr</span>}
               </span>
             ) : (
-              placeholder
+              <span className="truncate">{placeholder}</span>
             )}
           </button>
         </PopoverTrigger>
-        {value && !disabled && (
+        {clearable && value && !disabled && (
           <Button variant="ghost" size="icon-sm" aria-label="Auswahl entfernen" onClick={() => onChange(null)}>
             <X />
           </Button>
@@ -146,9 +189,12 @@ export function DateTimePicker({
         <Calendar
           mode="single"
           selected={value ?? undefined}
-          defaultMonth={value ?? undefined}
+          defaultMonth={value ?? max ?? undefined}
           onSelect={setDay}
-          disabled={futureOnly ? { before: today } : undefined}
+          disabled={bounds(earliest, max)}
+          startMonth={earliest ?? undefined}
+          endMonth={max ?? undefined}
+          {...(years && { captionLayout: 'dropdown' as const, startMonth: new Date(years[0], 0), endMonth: new Date(years[1], 11) })}
         />
         {withTime && (
           <div className="border-t border-border/70 px-2 pb-1 pt-2.5">
@@ -173,5 +219,151 @@ export function DateTimePicker({
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Nur Datum, Wert als `YYYY-MM-DD` (leer = keins), Grenzen ebenso. Für Formulare, die native date-Felder hatten. */
+export function DateField({
+  value,
+  onChange,
+  min,
+  max,
+  ...props
+}: Omit<DateTimePickerProps, 'value' | 'onChange' | 'withTime' | 'min' | 'max' | 'quickDates'> & {
+  value: string;
+  onChange: (iso: string) => void;
+  min?: string;
+  max?: string;
+}) {
+  return (
+    <DateTimePicker
+      {...props}
+      withTime={false}
+      value={parseIsoDay(value)}
+      onChange={(d) => onChange(d ? isoDay(d) : '')}
+      min={parseIsoDay(min)}
+      max={parseIsoDay(max)}
+    />
+  );
+}
+
+/**
+ * Zeitraum in einem Kalender: erster Klick Beginn, zweiter Klick Ende. Werte als `YYYY-MM-DD`;
+ * `to` darf leer bleiben (einzelner Tag).
+ */
+export function DateRangePicker({
+  value,
+  onChange,
+  min,
+  max,
+  placeholder = 'Zeitraum wählen',
+  size = 'default',
+  clearable = true,
+  disabled,
+  className,
+  id,
+  ...aria
+}: {
+  value: { from: string; to: string };
+  onChange: (v: { from: string; to: string }) => void;
+  min?: string;
+  max?: string;
+  placeholder?: string;
+  size?: 'default' | 'sm';
+  clearable?: boolean;
+  disabled?: boolean;
+  className?: string;
+  id?: string;
+  'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const from = parseIsoDay(value.from);
+  const to = parseIsoDay(value.to);
+  const selected: DateRange | undefined = from ? { from, to: to ?? undefined } : undefined;
+  const label = from ? (to && value.to !== value.from ? `${shortFmt.format(from)} – ${shortFmt.format(to)}` : shortFmt.format(from)) : null;
+
+  const select = (r: DateRange | undefined) => {
+    const next = { from: r?.from ? isoDay(r.from) : '', to: r?.to ? isoDay(r.to) : '' };
+    onChange(next);
+    if (r?.from && r.to && next.from !== next.to) setOpen(false);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <div className={cn('flex min-w-[240px] items-center gap-1', className)}>
+        <PopoverTrigger asChild>
+          <button type="button" id={id} disabled={disabled} {...aria} className={triggerCls(size, !label)}>
+            <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{label ?? placeholder}</span>
+          </button>
+        </PopoverTrigger>
+        {clearable && from && !disabled && (
+          <Button variant="ghost" size="icon-sm" aria-label="Zeitraum entfernen" onClick={() => onChange({ from: '', to: '' })}>
+            <X />
+          </Button>
+        )}
+      </div>
+      <PopoverContent className="w-auto p-2">
+        <Calendar
+          mode="range"
+          selected={selected}
+          onSelect={select}
+          defaultMonth={from ?? parseIsoDay(max) ?? undefined}
+          numberOfMonths={2}
+          disabled={bounds(parseIsoDay(min), parseIsoDay(max))}
+          startMonth={parseIsoDay(min) ?? undefined}
+          endMonth={parseIsoDay(max) ?? undefined}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Uhrzeit im festen Raster als Auswahl (`HH:mm`), statt nativem time-Feld. */
+export function TimeSelect({
+  value,
+  onChange,
+  from = '06:00',
+  to = '22:00',
+  step = 15,
+  size = 'default',
+  className,
+  id,
+  ...aria
+}: {
+  value: string;
+  onChange: (t: string) => void;
+  from?: string;
+  to?: string;
+  step?: number;
+  size?: 'default' | 'sm';
+  className?: string;
+  id?: string;
+  'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+}) {
+  const list = React.useMemo(() => {
+    const l = times(from, to, step);
+    return value && !l.includes(value) ? [...l, value].sort() : l;
+  }, [from, to, step, value]);
+  return (
+    <Select value={value} onValueChange={onChange} id={id} aria-invalid={aria['aria-invalid']} aria-describedby={aria['aria-describedby']}>
+      <SelectTrigger aria-label={aria['aria-label']} className={cn('num', size === 'sm' && 'h-8 text-[13px]', className)}>
+        <span className="flex items-center gap-2">
+          <Clock className="size-4 shrink-0 text-muted-foreground" />
+          <SelectValue placeholder="--:--" />
+        </span>
+      </SelectTrigger>
+      <SelectContent className="max-h-[min(280px,var(--radix-select-content-available-height))]">
+        {list.map((t) => (
+          <SelectItem key={t} value={t} className="num">
+            {t}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

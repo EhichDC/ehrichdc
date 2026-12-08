@@ -10,7 +10,7 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { DateTimePicker } from '@/components/ui/date-time-picker';
+import { DateField, DateRangePicker, DateTimePicker, TimeSelect } from '@/components/ui/date-time-picker';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -44,6 +44,38 @@ export const DatumUndUhrzeit: Story = {
           <DateTimePicker value={c} onChange={setC} withTime={false} aria-label="Datum" />
         </label>
         <DateTimePicker value={null} onChange={() => {}} disabled aria-label="Deaktiviert" placeholder="Deaktiviert" />
+      </div>
+    );
+  },
+};
+
+export const FormularFelder: Story = {
+  name: 'Datum, Zeitraum, Uhrzeit (Formulare)',
+  render: function Render() {
+    const [birthday, setBirthday] = useState('1968-04-21');
+    const [range, setRange] = useState({ from: '', to: '' });
+    const [from, setFrom] = useState('08:00');
+    const [to, setTo] = useState('16:00');
+    return (
+      <div className="grid max-w-md gap-6">
+        <label className="grid gap-1.5">
+          <span className="text-[13px] font-medium">Geburtstag (Monat und Jahr als Auswahl)</span>
+          <DateField value={birthday} onChange={setBirthday} compact years={[1930, 2008]} className="w-[220px]" aria-label="Geburtstag" />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="text-[13px] font-medium">Tage freihalten (ein Tag oder Zeitraum)</span>
+          <DateRangePicker value={range} onChange={setRange} min="2026-12-08" placeholder="Tage wählen" aria-label="Tage freihalten" />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="grid gap-1.5">
+            <span className="text-[13px] font-medium">Von</span>
+            <TimeSelect value={from} onChange={setFrom} aria-label="Von" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="text-[13px] font-medium">Bis</span>
+            <TimeSelect value={to} onChange={setTo} aria-label="Bis" />
+          </label>
+        </div>
       </div>
     );
   },

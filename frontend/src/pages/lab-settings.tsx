@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { DateRangePicker, TimeSelect } from '@/components/ui/date-time-picker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { notify } from '@/components/ui/toaster';
 
@@ -125,10 +126,10 @@ function Timeframes({ lab, isOwner }: { lab: LabWithSettings; isOwner: boolean }
               {open && (
                 <form onSubmit={submit} noValidate className="mt-2 flex flex-wrap items-end gap-2 pl-0 sm:pl-[104px]">
                   <FormField label="Von">
-                    <Input type="time" value={adding.from} onChange={(e) => setAdding({ ...adding, from: e.target.value, error: undefined })} className="w-[120px]" autoFocus />
+                    <TimeSelect value={adding.from} onChange={(t) => setAdding({ ...adding, from: t, error: undefined })} className="w-[120px]" />
                   </FormField>
                   <FormField label="Bis">
-                    <Input type="time" value={adding.to} onChange={(e) => setAdding({ ...adding, to: e.target.value, error: undefined })} className="w-[120px]" />
+                    <TimeSelect value={adding.to} onChange={(t) => setAdding({ ...adding, to: t, error: undefined })} className="w-[120px]" />
                   </FormField>
                   <Button type="submit" variant="outline" disabled={addTimeframe.isPending}>
                     {addTimeframe.isPending ? <Loader2 className="animate-spin" /> : <Check />}
@@ -250,17 +251,19 @@ function ExcludedDays({ lab }: { lab: LabWithSettings }) {
       <p className="mt-0.5 text-[13px] text-muted-foreground">An diesen Tagen werden keine Termine vergeben, z. B. für Urlaub oder Betriebsferien.</p>
 
       <form onSubmit={submit} noValidate className="mt-4 flex flex-wrap items-end gap-2">
-        <FormField label="Erster Tag">
-          <Input type="date" value={from} min={today} onChange={(e) => (setFrom(e.target.value), setError(null))} className="w-[160px]" />
-        </FormField>
-        <FormField label="Letzter Tag">
-          <Input type="date" value={till} min={from || today} onChange={(e) => (setTill(e.target.value), setError(null))} className="w-[160px]" />
+        <FormField label="Tag oder Zeitraum">
+          <DateRangePicker
+            value={{ from, to: till }}
+            min={today}
+            placeholder="Tage wählen"
+            onChange={(r) => (setFrom(r.from), setTill(r.to), setError(null))}
+          />
         </FormField>
         <Button type="submit" variant="outline" disabled={excludeDays.isPending}>
           {excludeDays.isPending ? <Loader2 className="animate-spin" /> : <CalendarOff />}
           Freihalten
         </Button>
-        <p className="basis-full text-[12.5px] text-muted-foreground">Für einen einzelnen Tag „Letzter Tag“ leer lassen.</p>
+        <p className="basis-full text-[12.5px] text-muted-foreground">Für einen einzelnen Tag nur diesen anklicken, für einen Zeitraum ersten und letzten Tag.</p>
         {error && (
           <p role="alert" className="basis-full text-[13px] text-destructive">
             {error}
