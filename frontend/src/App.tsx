@@ -13,6 +13,7 @@ import { DatesPage } from '@/pages/dates';
 import { OverviewPage } from '@/pages/overview';
 import { StatsPage } from '@/pages/stats';
 import { DownloadsPage, GuidePage, PartnerPage } from '@/pages/material';
+import { LinksPage } from '@/pages/links';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -73,6 +74,7 @@ export function App() {
             {has('guide') && <Route path="/guide" element={<GuidePage />} />}
             {has('downloads') && <Route path="/downloads-material" element={<DownloadsPage />} />}
             {has('partner') && <Route path="/partner" element={<PartnerPage />} />}
+            {has('links') && <Route path="/links" element={<LinksPage />} />}
             <Route path="/start" element={<HomePage items={nav} name={me.name} />} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>

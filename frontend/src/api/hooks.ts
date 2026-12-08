@@ -24,6 +24,7 @@ export * from './contacts';
 export * from './dates';
 export * from './dentists';
 export * from './stats';
+export * from './links';
 
 /** Rollen und Menü des angemeldeten Nutzers. Nur innerhalb des Login-Gates verwenden. */
 export function useAccess() {
