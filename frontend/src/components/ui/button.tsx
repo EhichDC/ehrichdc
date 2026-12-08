@@ -4,15 +4,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,box-shadow,filter] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,box-shadow,filter,--sheen,--glass-a,--glass-b] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
         default:
-          'cta text-primary-foreground hover:brightness-[1.08] active:brightness-95 [&_kbd]:bg-white/20 [&_kbd]:text-current [&_kbd]:shadow-none',
-        outline: 'frost text-foreground hover:bg-accent hover:text-accent-foreground active:shadow-none',
+          'cta text-primary-foreground [&_kbd]:bg-white/20 [&_kbd]:text-current [&_kbd]:shadow-none',
+        outline: 'glass-btn text-foreground',
         ghost: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        destructive:
+          'bg-destructive bg-[linear-gradient(to_bottom,rgb(255_255_255/0.24),rgb(255_255_255/0.04)_48%,transparent_52%)] text-destructive-foreground shadow-[0_1px_2px_rgb(120_20_20/0.3),0_4px_12px_-4px_color-mix(in_oklab,var(--destructive)_45%,transparent),inset_0_0_0_1px_rgb(255_255_255/0.12)] hover:bg-[linear-gradient(to_bottom,rgb(255_255_255/0.34),rgb(255_255_255/0.06)_48%,transparent_52%)]',
       },
       size: {
         sm: 'h-8 px-3 text-[13px]',
