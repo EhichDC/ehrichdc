@@ -123,7 +123,7 @@ Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und 
 - ✓ **Zahnarzt-Statistik** (`/zahnarzt-statistik`, ersetzt `/app/dentiststats`): dieselbe Seite wie die Kontakt-Statistik mit eigener Sechs-Stufen-Skala (Fremd … A-Kunde) und eigenen Kennzahlen (neue Zahnärzte, Beziehung oder weiter, Testkunden, A- und B-Kunden). Labore sehen nur ihr Labor, Admin wählt eins. Die Fehler der alten Seite (Beschriftung `undefined`, Absturz in der Prozent-Spalte) entfallen. Fix nebenbei: Die Diagrammfarben `--chart-*` fehlten in `tokens.css`, die Säulen der Kontakt-Statistik waren dadurch schwarz; jetzt als geprüfte Rampe für hell und dunkel hinterlegt.
 - ✓ **Laborbenutzer** (`/laborbenutzer`, ersetzt `/app/lab-users`; Inhaber von Gruppe 5/6 und Zahnarzt-CRM-Nutzer): Liste, anlegen (Name, E-Mail, Passwort ab 8 Zeichen), aktivieren/deaktivieren und löschen ohne Aktivität nur für den Inhaber. Grenze wie bisher: ab zwei aktiven weiteren Benutzern kein neuer Zugang und kein Aktivieren. Backend-Funde: `lab-users/toggle-active` prüft weder Rolle noch Labor (jeder angemeldete Nutzer kann jeden Nutzer sperren); `createLabUsers` prüft nur bei Gruppe 6 und nur die Gesamtzahl 3, prüft kein Passwort und gibt dem neuen Nutzer alle Rollen des Anlegenden.
 
-### 6 · Admin (M)
+### 6 · Admin (M) ✓ erledigt
 
 - **Nutzer** ✓ erledigt (`/nutzer/:id?`)
   - Liste mit Suche, Filter Rolle und Status, Sortierung, 50 je Seite; Panel mit Zugang, Stammdaten, Rolle, Laboren, Passwort, Löschen
