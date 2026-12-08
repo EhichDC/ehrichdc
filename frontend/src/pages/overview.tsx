@@ -6,14 +6,13 @@ import type { ContactFilters } from '@/api/types';
 import { Agenda, startOfDay } from '@/components/app/agenda';
 import { PageHeader } from '@/components/app/page-header';
 import { Avatar } from '@/components/edc/avatar';
-import { PhaseChip } from '@/components/edc/phase-chip';
+import { DentistPhaseChip, PhaseChip } from '@/components/edc/phase-chip';
 import { PhaseRing } from '@/components/edc/phase-ring';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, parseDate } from '@/lib/format';
 import type { NavItem } from '@/lib/access';
-import { dentistPhaseLabel } from '@/lib/phases';
 
 const ALL: Omit<ContactFilters, 'phase'> = { search: '', status: 'reset', lab: 'reset', queued: 'reset', documents: 'reset' };
 const today = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -53,7 +52,7 @@ export function OverviewPage({ nav, name }: { nav: NavItem[]; name: string }) {
 
   const openAppointment = (a: { kind: string; contactId: number }) => {
     if (a.kind === 'contact') navigate(`/kontakte/${a.contactId}`);
-    else window.location.href = `/app/zahnaerzte/${a.contactId}`;
+    else navigate(`/zahnaerzte/${a.contactId}`);
   };
 
   return (
@@ -163,8 +162,8 @@ export function OverviewPage({ nav, name }: { nav: NavItem[]; name: string }) {
                       const practice = d.dentistmeta?.praxisname?.trim() || d.dentistmeta?.name?.trim() || 'Ohne Namen';
                       return (
                         <li key={d.id}>
-                          <a
-                            href={`/app/zahnaerzte/${d.id}`}
+                          <Link
+                            to={`/zahnaerzte/${d.id}`}
                             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] px-3 py-2.5 outline-none hover:bg-primary/4 focus-visible:ring-2 focus-visible:ring-ring/50"
                           >
                             <span className="flex min-w-0 items-center gap-3">
@@ -176,8 +175,8 @@ export function OverviewPage({ nav, name }: { nav: NavItem[]; name: string }) {
                                 </small>
                               </span>
                             </span>
-                            <span className="frost inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium">{dentistPhaseLabel(d.phase)}</span>
-                          </a>
+                            <DentistPhaseChip phase={d.phase} />
+                          </Link>
                         </li>
                       );
                     })}

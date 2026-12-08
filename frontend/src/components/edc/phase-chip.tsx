@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { phaseBg, phaseLabel, type PhaseId } from '@/lib/phases';
+import { DENTIST_NO_INTEREST, dentistBg, dentistPhaseLabel, phaseBg, phaseLabel, type PhaseId } from '@/lib/phases';
 
 /** Mini-Reiter als Swatch (10×13px) – auch in Select-Optionen verwendet. */
 export function PhaseSwatch({ phase, className }: { phase: number; className?: string }) {
@@ -26,6 +26,28 @@ export function PhaseChip({ phase, className }: { phase: number; className?: str
     >
       <PhaseSwatch phase={phase} />
       {phaseLabel(phase)}
+    </span>
+  );
+}
+
+/** Zahnarzt-Stufe (Fremd … A-Kunde, Kein Interesse) */
+export function DentistPhaseChip({ phase, className }: { phase: number; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'frost inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs font-medium',
+        phase === DENTIST_NO_INTEREST && 'text-muted-foreground',
+        className,
+      )}
+    >
+      <i
+        aria-hidden
+        className={cn(
+          'inline-block h-[13px] w-2.5 shrink-0 rounded-[5px_5px_2px_2px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)]',
+          dentistBg[phase] ?? dentistBg[1],
+        )}
+      />
+      {dentistPhaseLabel(phase)}
     </span>
   );
 }

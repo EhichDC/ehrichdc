@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useTaskActions } from '@/api/hooks';
-import type { ContactDetail, Task } from '@/api/types';
+import type { RecordKind } from '@/api/hooks';
+import type { Task } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -12,8 +13,8 @@ import { Section } from './section';
 /** Automatisch angelegte Aufgaben können lang werden; so bleibt der Rest des Kontakts im Blick. */
 const LIMIT = 5;
 
-export function TasksSection({ c, canDelete }: { c: ContactDetail; canDelete: boolean }) {
-  const { create, update, toggle, remove } = useTaskActions(c.id);
+export function TasksSection({ c, canDelete, kind = 'contact' }: { c: { id: number; tasks: Task[] }; canDelete: boolean; kind?: RecordKind }) {
+  const { create, update, toggle, remove } = useTaskActions(c.id, kind);
   const [title, setTitle] = useState('');
   const [editing, setEditing] = useState<{ id: number; title: string } | null>(null);
   const tasks = [...c.tasks].sort((a, b) => Number(!!a.completed_at) - Number(!!b.completed_at) || (a.order ?? 0) - (b.order ?? 0));

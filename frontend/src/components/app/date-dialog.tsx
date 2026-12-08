@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useSaveDate } from '@/api/hooks';
+import { useSaveDate, type RecordKind } from '@/api/hooks';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
@@ -9,8 +9,22 @@ import { FieldHint, Label } from '@/components/ui/label';
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function DateDialog({ open, onOpenChange, contactId, name }: { open: boolean; onOpenChange: (o: boolean) => void; contactId: number; name: string }) {
-  const save = useSaveDate(contactId);
+export function DateDialog({
+  open,
+  onOpenChange,
+  contactId,
+  name,
+  kind = 'contact',
+  purpose = 'Labor-Termin zur Beratung',
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  contactId: number;
+  name: string;
+  kind?: RecordKind;
+  purpose?: string;
+}) {
+  const save = useSaveDate(contactId, kind);
   const tomorrow = new Date(Date.now() + 86_400_000);
   const [day, setDay] = useState(isoDay(tomorrow));
   const [from, setFrom] = useState('10:00');
@@ -30,7 +44,9 @@ export function DateDialog({ open, onOpenChange, contactId, name }: { open: bool
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>Termin eintragen</DialogTitle>
-        <DialogDescription>{name} · Labor-Termin zur Beratung</DialogDescription>
+        <DialogDescription>
+          {name} · {purpose}
+        </DialogDescription>
         <form onSubmit={submit} className="mt-5 grid gap-3">
           <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3">
             <div className="min-w-0">

@@ -21,6 +21,7 @@ import { LabsPage } from '@/pages/labs';
 import { LabDetailPage } from '@/pages/lab-detail';
 import { LabSettingsPage } from '@/pages/lab-settings';
 import { LabUsersPage } from '@/pages/lab-users';
+import { DentistsPage } from '@/pages/dentists';
 import { LoginPage } from '@/pages/login';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/password';
 import { HomePage } from '@/pages/home';
@@ -74,6 +75,7 @@ export function App() {
           <AppSidebar items={nav} userName={me.name} userContext={roleLabel(access)} onLogout={signOut} />
           <Routes>
             {has('contacts') && <Route path="/kontakte/:id?" element={<ContactsPage />} />}
+            {has('dentists') && <Route path="/zahnaerzte/:id?" element={<DentistsPage />} />}
             {has('dates') && <Route path="/termine/:id?" element={<DatesPage />} />}
             {has('overview') && <Route path="/uebersicht" element={<OverviewPage nav={nav} name={me.name} />} />}
             {/* Admin: im alten Menü nicht verlinkt, aber erreichbar (mit Labor-Filter) */}

@@ -1,11 +1,27 @@
 import { cn } from '@/lib/utils';
-import { NO_INTEREST, RING, phaseSwatch, type PhaseId } from '@/lib/phases';
+import { NO_INTEREST, RING, phaseSwatch } from '@/lib/phases';
 
-export interface PhaseRingProps {
+export interface RingStep {
+  id: number;
+  label: string;
+  /** Grund + Textfarbe */
+  swatch: string;
+  /** dunkle Stufe mit Petrol-Schatten */
+  strong?: boolean;
+}
+
+const PATIENT_STEPS: RingStep[] = RING.map((p) => ({ id: p.id, label: p.label, swatch: phaseSwatch[p.id], strong: p.id === 5 }));
+const PATIENT_OFF: RingStep = { id: NO_INTEREST.id, label: NO_INTEREST.label, swatch: phaseSwatch[NO_INTEREST.id] };
+
+export interface PhaseRingProps<T extends number = number> {
   /** null = alle Stufen */
-  value: PhaseId | null;
-  onChange: (phase: PhaseId | null) => void;
+  value: T | null;
+  onChange: (phase: T | null) => void;
   counts: Partial<Record<number, number | undefined>>;
+  /** Skala; Standard sind die Kontakt-Phasen. */
+  steps?: RingStep[];
+  /** abgesetzter Reiter rechts (z. B. „Kein Interesse“) */
+  off?: RingStep;
   className?: string;
 }
 
@@ -15,8 +31,9 @@ const fmt = new Intl.NumberFormat('de-DE');
  * Der Zahnfarbring als Filter: fünf Reiter von hell nach Petrol, "Kein Interesse" abgesetzt.
  * Ein zweiter Klick auf den aktiven Reiter hebt den Filter auf.
  */
-export function PhaseRing({ value, onChange, counts, className }: PhaseRingProps) {
-  const tab = (id: PhaseId, label: string, extra?: string) => {
+export function PhaseRing<T extends number = number>({ value, onChange, counts, steps = PATIENT_STEPS, off = PATIENT_OFF, className }: PhaseRingProps<T>) {
+  const tab = ({ id: rawId, label, swatch, strong }: RingStep, extra?: string) => {
+    const id = rawId as T;
     const on = value === id;
     const n = counts[id];
     return (
@@ -29,8 +46,8 @@ export function PhaseRing({ value, onChange, counts, className }: PhaseRingProps
         className={cn(
           'tab-shape flex h-[84px] w-[136px] shrink-0 cursor-pointer flex-col justify-between px-3.5 py-3 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
           'shadow-[var(--shadow-xs),inset_0_1px_0_var(--surface-edge),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_9%,transparent)] hover:-translate-y-0.5',
-          phaseSwatch[id],
-          id === 5 && 'shadow-primary',
+          swatch,
+          strong && 'shadow-primary',
           on && '-translate-y-[5px] shadow-[var(--shadow-float),inset_0_1px_0_var(--surface-edge),0_0_0_2px_var(--background),0_0_0_4px_var(--primary)] hover:-translate-y-[5px]',
           extra,
         )}
@@ -43,8 +60,8 @@ export function PhaseRing({ value, onChange, counts, className }: PhaseRingProps
 
   return (
     <div role="tablist" aria-label="Phase" className={cn('flex items-end gap-2.5 overflow-x-auto pb-1 pt-2.5', className)}>
-      {RING.map((p) => tab(p.id, p.label))}
-      {tab(NO_INTEREST.id, NO_INTEREST.label, 'ml-4 w-[118px]')}
+      {steps.map((p) => tab(p))}
+      {tab(off, 'ml-4 w-[118px]')}
     </div>
   );
 }

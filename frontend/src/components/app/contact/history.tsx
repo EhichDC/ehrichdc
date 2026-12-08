@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useAddNote, useDeleteNote, useTimeline } from '@/api/hooks';
-import type { ContactDetail, Note } from '@/api/types';
+import type { RecordKind } from '@/api/hooks';
+import type { Note } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Textarea } from '@/components/ui/input';
@@ -18,13 +19,15 @@ export function NotesSection({
   c,
   noteRef,
   canDelete,
+  kind = 'contact',
 }: {
-  c: ContactDetail;
+  c: { id: number; notes: Note[] };
   noteRef: React.RefObject<HTMLTextAreaElement | null>;
   canDelete: boolean;
+  kind?: RecordKind;
 }) {
-  const add = useAddNote(c.id);
-  const del = useDeleteNote(c.id);
+  const add = useAddNote(c.id, kind);
+  const del = useDeleteNote(c.id, kind);
   const [text, setText] = useState('');
   const [confirm, setConfirm] = useState<Note | null>(null);
   const notes = [...c.notes].sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -113,8 +116,8 @@ export function NotesSection({
   );
 }
 
-export function TimelineSection({ id }: { id: number }) {
-  const t = useTimeline(id);
+export function TimelineSection({ id, kind = 'contact' }: { id: number; kind?: RecordKind }) {
+  const t = useTimeline(id, true, kind);
   return (
     <Section title="Verlauf">
       {t.isLoading && (

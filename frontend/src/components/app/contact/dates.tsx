@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { CalendarPlus, Trash2 } from 'lucide-react';
-import { useDeleteDate } from '@/api/hooks';
-import type { ContactDetail, PatientDate } from '@/api/types';
+import { useDeleteDate, type RecordKind } from '@/api/hooks';
+import type { PatientDate } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { notify } from '@/components/ui/toaster';
 import { formatDay, formatTime, parseDate } from '@/lib/format';
+import { dentistPhaseLabel } from '@/lib/phases';
 import { cn } from '@/lib/utils';
 import { Section } from './section';
 
-export function DatesSection({ c, onAdd }: { c: ContactDetail; onAdd: () => void }) {
-  const del = useDeleteDate(c.id);
+export function DatesSection({ c, onAdd, kind = 'contact' }: { c: { id: number; dates: PatientDate[] }; onAdd: () => void; kind?: RecordKind }) {
+  const del = useDeleteDate(c.id, kind);
   const [confirm, setConfirm] = useState<PatientDate | null>(null);
   const now = Date.now();
   const dates = c.dates
@@ -41,7 +42,11 @@ export function DatesSection({ c, onAdd }: { c: ContactDetail; onAdd: () => void
                     {formatDay(d.at!)}, {formatTime(d.at!)}
                     {d.until && d.until > d.at! && `–${formatTime(d.until)}`}
                   </span>
-                  {d.phase_label && <span className="ml-2 text-[13px] text-muted-foreground">{d.phase_label}</span>}
+                  {kind === 'dentist' && d.phase ? (
+                    <span className="ml-2 text-[13px] text-muted-foreground">{dentistPhaseLabel(d.phase)}</span>
+                  ) : (
+                    d.phase_label && <span className="ml-2 text-[13px] text-muted-foreground">{d.phase_label}</span>
+                  )}
                   {d.text && d.text !== '...' && <p className="truncate text-[13px] text-muted-foreground">{d.text}</p>}
                 </div>
                 <Button
@@ -80,7 +85,7 @@ export function DatesSection({ c, onAdd }: { c: ContactDetail; onAdd: () => void
             <p>
               Der Termin am <b>{formatDay(parseDate(confirm.date)!)} um {formatTime(parseDate(confirm.date)!)}</b> wird entfernt.
             </p>
-            <p>Der Patient bekommt dazu keine Nachricht.</p>
+            <p>{kind === 'dentist' ? 'Die Praxis' : 'Der Patient'} bekommt dazu keine Nachricht.</p>
           </>
         )}
       </ConfirmDialog>

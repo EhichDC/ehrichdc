@@ -98,6 +98,7 @@ const BUILT: Partial<Record<NavId, string>> = {
   labProfile: '/profil',
   labSettings: '/termin-einstellungen',
   labUsers: '/laborbenutzer',
+  dentists: '/zahnaerzte',
 };
 
 function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {

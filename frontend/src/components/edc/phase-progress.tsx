@@ -1,25 +1,33 @@
 import { cn } from '@/lib/utils';
-import { RING, phaseLabel, type PhaseId } from '@/lib/phases';
+import { RING, phaseLabel } from '@/lib/phases';
 
 export interface PhaseProgressProps {
   phase: number;
   /** Wenn gesetzt, sind die Stufen klickbar. */
-  onSelect?: (phase: PhaseId) => void;
+  onSelect?: (phase: number) => void;
+  /** Skala; Standard ist der Kontakt-Ring (5 Stufen). */
+  steps?: { id: number; label: string }[];
+  labelOf?: (phase: number) => string;
   disabled?: boolean;
   className?: string;
 }
 
 /** Fortschritt im Kontakt-Detail: erledigte Stufen gedämpft, aktuelle voll Petrol, offene neutral. */
-export function PhaseProgress({ phase, onSelect, disabled, className }: PhaseProgressProps) {
-  const inRing = phase >= 1 && phase <= 5;
+export function PhaseProgress({ phase, onSelect, disabled, className, steps = RING, labelOf = phaseLabel }: PhaseProgressProps) {
+  const inRing = steps.some((p) => p.id === phase);
   return (
     <div className={className}>
       <div className="mb-2 flex items-baseline justify-between gap-4">
-        <span className="font-medium">{phaseLabel(phase)}</span>
-        <span className="text-muted-foreground num">{inRing ? `Stufe ${phase} von 5` : 'außerhalb des Rings'}</span>
+        <span className="font-medium">{labelOf(phase)}</span>
+        <span className="text-muted-foreground num">{inRing ? `Stufe ${phase} von ${steps.length}` : 'außerhalb des Rings'}</span>
       </div>
-      <div className="grid grid-cols-5 gap-[5px]" role={onSelect ? 'radiogroup' : undefined} aria-label="Phase ändern">
-        {RING.map((p) => {
+      <div
+        className="grid gap-[5px]"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+        role={onSelect ? 'radiogroup' : undefined}
+        aria-label="Phase ändern"
+      >
+        {steps.map((p) => {
           const state = !inRing ? 'todo' : p.id < phase ? 'done' : p.id === phase ? 'cur' : 'todo';
           const seg = (
             <span

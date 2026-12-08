@@ -75,8 +75,16 @@ export function useContact(id: number | null) {
   });
 }
 
-function useInvalidate(id: number) {
+/** Kontakt (Patient) oder Zahnarzt: gleiche Bausteine, andere Endpunkte. */
+export type RecordKind = 'contact' | 'dentist';
+
+function useInvalidate(id: number, kind: RecordKind = 'contact') {
   const qc = useQueryClient();
+  if (kind === 'dentist')
+    return () =>
+      Promise.all(['dentist', 'timeline-dentist'].map((k) => qc.invalidateQueries({ queryKey: [k, id] })).concat(
+        ['dentists', 'dentist-phase-count', 'dentist-dates', 'dentists-latest'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+      ));
   return () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: ['contact', id] }),
@@ -95,36 +103,36 @@ export function useChangePhase(id: number) {
   });
 }
 
-export function useAddNote(id: number) {
-  const done = useInvalidate(id);
+export function useAddNote(id: number, kind: RecordKind = 'contact') {
+  const done = useInvalidate(id, kind);
   return useMutation({
-    mutationFn: (note: string) => post<string>(`/api/contact/${id}/note`, { note }),
+    mutationFn: (note: string) => post<string>(`/api/${kind}/${id}/note`, { note }),
     onSuccess: done,
   });
 }
 
 /** Nur Admin. Der Bestand nutzt dafür einen GET-Link. */
-export function useDeleteNote(id: number) {
-  const done = useInvalidate(id);
+export function useDeleteNote(id: number, kind: RecordKind = 'contact') {
+  const done = useInvalidate(id, kind);
   return useMutation({
-    mutationFn: (noteId: number) => action(`/api/note/${noteId}/delete`),
+    mutationFn: (noteId: number) => action(`/api/note/${noteId}/${kind === 'dentist' ? 'deletedentistnote' : 'delete'}`),
     onSuccess: done,
   });
 }
 
 /** datum: "YYYY-MM-DD HH:MM" (wie im Bestand). Admin/Telefonservice: setzt Phase 3 und mailt dem Patienten. */
-export function useSaveDate(id: number) {
-  const done = useInvalidate(id);
+export function useSaveDate(id: number, kind: RecordKind = 'contact') {
+  const done = useInvalidate(id, kind);
   return useMutation({
-    mutationFn: (v: { datum: string; end: string; text: string }) => post<string>(`/api/contact/${id}/save-date`, v),
+    mutationFn: (v: { datum: string; end: string; text: string }) => post<string>(`/api/${kind}/${id}/save-date`, v),
     onSuccess: done,
   });
 }
 
-export function useDeleteDate(id: number) {
-  const done = useInvalidate(id);
+export function useDeleteDate(id: number, kind: RecordKind = 'contact') {
+  const done = useInvalidate(id, kind);
   return useMutation({
-    mutationFn: (dateId: number) => post<unknown>('/api/date/delete', { id: dateId }),
+    mutationFn: (dateId: number) => post<unknown>(kind === 'dentist' ? '/api/date/delete/dentist' : '/api/date/delete', { id: dateId }),
     onSuccess: done,
   });
 }
@@ -227,36 +235,40 @@ export function useCreateContact() {
 
 /* ---------- Aufgaben ---------- */
 
-export function useTaskActions(contactId: number) {
-  const done = useInvalidate(contactId);
-  const create = useMutation({ mutationFn: (title: string) => post<Task>('/api/todo', { title, contact_id: contactId }), onSuccess: done });
-  const update = useMutation({ mutationFn: (t: { id: number; title: string }) => send<Task>('PATCH', `/api/todo/${t.id}`, { title: t.title }), onSuccess: done });
-  const toggle = useMutation({ mutationFn: (taskId: number) => post<Task>('/api/todo/toggleComplete', { task_id: taskId }), onSuccess: done });
-  const remove = useMutation({ mutationFn: (taskId: number) => send<unknown>('DELETE', `/api/todo/${taskId}`), onSuccess: done });
+export function useTaskActions(contactId: number, kind: RecordKind = 'contact') {
+  const done = useInvalidate(contactId, kind);
+  const base = kind === 'dentist' ? '/api/tododentist' : '/api/todo';
+  const create = useMutation({ mutationFn: (title: string) => post<Task>(base, { title, contact_id: contactId }), onSuccess: done });
+  const update = useMutation({ mutationFn: (t: { id: number; title: string }) => send<Task>('PATCH', `${base}/${t.id}`, { title: t.title }), onSuccess: done });
+  const toggle = useMutation({ mutationFn: (taskId: number) => post<Task>(`${base}/toggleComplete`, { task_id: taskId }), onSuccess: done });
+  const remove = useMutation({ mutationFn: (taskId: number) => send<unknown>('DELETE', `${base}/${taskId}`), onSuccess: done });
   return { create, update, toggle, remove };
 }
 
 /* ---------- Rückruf (Mitarbeitertermin, Admin/Telefonservice) ---------- */
 
 /** Antwort im Format "dd.mm.YYYY HH:ii" oder "". */
-export function useCallback(id: number, enabled: boolean) {
+export function useCallback(id: number, enabled: boolean, kind: RecordKind = 'contact') {
   return useQuery({
-    queryKey: ['callback', id],
+    queryKey: [kind === 'dentist' ? 'callback-dentist' : 'callback', id],
     enabled,
     queryFn: async () => {
-      const r = await get<string | { status: string }>(`/api/employeedate/get/${id}`);
+      const r = await get<string | { status: string }>(kind === 'dentist' ? `/api/employeedate/get/dentist/${id}` : `/api/employeedate/get/${id}`);
       return typeof r === 'string' ? r : '';
     },
   });
 }
 
-export function useSaveCallback(c: ContactDetail) {
+export function useSaveCallback(c: { id: number }, kind: RecordKind = 'contact') {
   const qc = useQueryClient();
-  const done = useInvalidate(c.id);
+  const done = useInvalidate(c.id, kind);
   return useMutation({
     // Leerer String löscht den Rückruf
-    mutationFn: (date: string) => post<string>('/api/employeedate/save', { date, patient: { id: c.id } }),
-    onSuccess: () => Promise.all([done(), qc.invalidateQueries({ queryKey: ['callback', c.id] })]),
+    mutationFn: (date: string) =>
+      kind === 'dentist'
+        ? post<string>('/api/employeedate/dentist/save', { date, dentist: { id: c.id } })
+        : post<string>('/api/employeedate/save', { date, patient: { id: c.id } }),
+    onSuccess: () => Promise.all([done(), qc.invalidateQueries({ queryKey: [kind === 'dentist' ? 'callback-dentist' : 'callback', c.id] })]),
   });
 }
 
@@ -275,11 +287,11 @@ export function parseTimeline(html: string): TimelineEntry[] {
   }).filter((e) => e.text);
 }
 
-export function useTimeline(id: number, enabled = true) {
+export function useTimeline(id: number, enabled = true, kind: RecordKind = 'contact') {
   return useQuery({
-    queryKey: ['timeline', id],
+    queryKey: [kind === 'dentist' ? 'timeline-dentist' : 'timeline', id],
     enabled,
-    queryFn: async () => parseTimeline(await post<string>('/api/timeline/forContact', { contact_id: id })),
+    queryFn: async () => parseTimeline(await post<string>(kind === 'dentist' ? '/api/timeline/dentist/forContact' : '/api/timeline/forContact', { contact_id: id })),
   });
 }
 

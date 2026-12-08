@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Loader2, PhoneCall } from 'lucide-react';
-import { useCallback, useSaveCallback } from '@/api/hooks';
-import type { ContactDetail } from '@/api/types';
+import { useCallback, useSaveCallback, type RecordKind } from '@/api/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { notify } from '@/components/ui/toaster';
@@ -14,9 +13,9 @@ const toLocal = (s: string) => {
 };
 
 /** Rückruf (im Bestand „Mitarbeitertermin“): nur Admin und Telefonservice. */
-export function CallbackSection({ c }: { c: ContactDetail }) {
-  const q = useCallback(c.id, true);
-  const save = useSaveCallback(c);
+export function CallbackSection({ c, kind = 'contact' }: { c: { id: number }; kind?: RecordKind }) {
+  const q = useCallback(c.id, true, kind);
+  const save = useSaveCallback(c, kind);
   const current = q.data ?? '';
   const [value, setValue] = useState('');
   useEffect(() => setValue(toLocal(current)), [current]);

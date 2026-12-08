@@ -114,7 +114,11 @@ Das ist die tägliche Arbeit von Laboren und Padento-Team. Gebaut:
 
 Für 228 Zahnarzt-CRM-Nutzer sowie Labore mit Mitgliedschaft 5 und 6. Liste und Detail entsprechen den Kontakten (Phasen, Notizen, Termine, Todos, Timeline), daher werden die Bausteine aus Schritt 1 wiederverwendet.
 
-- Zahnarzt-Kontakte: Liste und Detail (`alldentists`, `dentist/{id}/*`, `tododentist`)
+- ✓ **Zahnärzte** (`/zahnaerzte/:id?`, ersetzt `/app/dentists` und `/app/dentist/:id`; die alten Ansichten `/app/zahnaerzte/*` waren tot und entfallen):
+  - Liste wie bei Kontakten: Stufen-Ring Fremd … A-Kunde plus „Kein Interesse“ mit Zahlen, Suche, Status (ohne Archiv/archiviert), Labor-Filter (Admin), Sortierung, Seiten in der URL. „Neuer Zahnarzt“ (Admin wählt das Labor), Löschen mit Rückfrage.
+  - Detail rechts: Stufe per Klick, Termine (nur Admin/Telefonservice und Labore, wie bisher), Mitarbeitertermin (Admin/Telefonservice bei Gruppe 1/4, jetzt über die richtigen Zahnarzt-Routen), Aufgaben, Dokumente (Hochladen über die Token-Route), Fragen und Bemerkung, Notizen, Verlauf, Praxisdaten bearbeiten, bestätigen, archivieren, Bearbeitungssperre.
+  - Aufgaben, Notizen, Verlauf, Termine und Rückruf sind dieselben Bausteine wie bei Kontakten, nur mit `kind="dentist"`.
+  - Backend-Funde: `POST /dankedentist` ist ohne Anmeldung erreichbar und kopiert die *Patienten*-Aufgabenvorlagen in `todos` mit `contact_id` = Zahnarzt-ID, also an den Patienten mit derselben ID (Datenfehler). Ein leerer Geburtstag wird bei jedem Speichern zu 1970-01-01 (die Oberfläche blendet ihn aus). `dentist/{id}/update`, Notiz, Termin, Termin löschen und Stufenwechsel prüfen weder Rolle noch Labor; crm-user sieht in Liste und Detail alle Zahnärzte. Löschen durch Labore läuft am Model vorbei, Termine bleiben dann stehen. Stufe 7 („Kein Interesse“) fehlt in `dentist_phases()` und in der Statistik.
 - Zahnarzt-Termine (`mydates/dentist`)
 - Zahnarzt-Statistik (`stats/dentists-contacts`)
 - ✓ **Laborbenutzer** (`/laborbenutzer`, ersetzt `/app/lab-users`; Inhaber von Gruppe 5/6 und Zahnarzt-CRM-Nutzer): Liste, anlegen (Name, E-Mail, Passwort ab 8 Zeichen), aktivieren/deaktivieren und löschen ohne Aktivität nur für den Inhaber. Grenze wie bisher: ab zwei aktiven weiteren Benutzern kein neuer Zugang und kein Aktivieren. Backend-Funde: `lab-users/toggle-active` prüft weder Rolle noch Labor (jeder angemeldete Nutzer kann jeden Nutzer sperren); `createLabUsers` prüft nur bei Gruppe 6 und nur die Gesamtzahl 3, prüft kein Passwort und gibt dem neuen Nutzer alle Rollen des Anlegenden.

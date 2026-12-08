@@ -21,7 +21,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { notify } from '@/components/ui/toaster';
 import { useHotkeys } from '@/lib/hotkeys';
 import { formatDate, formatTime, parseDate } from '@/lib/format';
-import type { PhaseId } from '@/lib/phases';
 import { CallbackSection } from './contact/callback';
 import { DatesSection } from './contact/dates';
 import { DeleteContactDialog } from './contact/delete-dialog';
@@ -97,7 +96,7 @@ function DetailBody({ c, onClose }: { c: Detail; onClose: () => void }) {
   );
   useHotkeys(keys, dialog === null && (!lockedBy || override));
 
-  function selectPhase(p: PhaseId) {
+  function selectPhase(p: number) {
     if (p !== c.phase) changePhase.mutate(p, { onError: () => notify.error('Phase nicht gespeichert', 'Bitte erneut versuchen.') });
   }
 
