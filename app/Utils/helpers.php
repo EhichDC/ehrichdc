@@ -135,11 +135,11 @@ function getLocation($address, $lang = 'de')
 //
 //    foreach ($result['address_components'] as $addressComponent) {
 //        if (in_array('locality', $addressComponent['types']) || in_array('administrative_area_level_3', $addressComponent['types'])) {
-//            $city = array_get($addressComponent, 'long_name');
+//            $city = \Illuminate\Support\Arr::get($addressComponent, 'long_name');
 //        }
 //
 //        if (in_array('administrative_area_level_1', $addressComponent['types'])) {
-//            $state = array_get($addressComponent, 'long_name');
+//            $state = \Illuminate\Support\Arr::get($addressComponent, 'long_name');
 //        }
 //    }
 
@@ -175,4 +175,15 @@ function mailSignature()
 function dsgvoMessage()
 {
     return '<br><p style="text-align: center"><a href="' . route('account.remove') . '" style="color: #333333;">Ich möchte meine Daten bei Padento löschen</a></p></div>';
+}
+if (! function_exists('phone_format')) {
+    /**
+     * Ersatz für den Helfer aus propaganistas/laravel-phone 2.x, den v6 nicht mehr mitbringt.
+     * Gleiches Verhalten wie bisher: internationales Format ("+49 231 1234567"),
+     * wirft bei nicht parsebarer Nummer.
+     */
+    function phone_format($phone, $country = null, $format = \libphonenumber\PhoneNumberFormat::INTERNATIONAL)
+    {
+        return phone((string) $phone, $country, $format);
+    }
 }

@@ -5,12 +5,11 @@ namespace Padento\Sms;
 use App\Date;
 use App\Patient;
 use Carbon\Carbon;
-use PhpXmlRpc\Response;
+use PhpXmlRpc\Client;
+use PhpXmlRpc\Request;
+use PhpXmlRpc\Value;
 use Activity;
 use Log;
-use testx\xmlrpc_client;
-use testx\xmlrpcmsg;
-use testx\xmlrpcval;
 
 /**
  *
@@ -51,28 +50,28 @@ class SMS
         $xmlurl = SIPGATE_PROT . "://" . SIPGATE_USER . ":" . SIPGATE_PASS . "@" .
             SIPGATE_SERVER . ":" . SIPGATE_PORT . SIPGATE_PATH;
 
-        $xmlclient = new xmlrpc_client($xmlurl);
-        $xmlclient->setSSLVerifyPeer(false);
+        $xmlclient = new Client($xmlurl);
+        $xmlclient->setOption(Client::OPT_VERIFY_PEER, false);
 
         // Rufnummer und Text für die SMS vorbereiten.
         $smsnumber = SIPGATE_SIPURI_PREFIX . $smsnumber . SIPGATE_SIPURI_HOST;
         // $smstext = substr($smstext, 0, 160);
 
-        $val_a["LocalUri"]  = new xmlrpcval('sip:4915792347995@sipgate.net');
-        $val_a["RemoteUri"] = new xmlrpcval($smsnumber);
-        $val_a["TOS"]       = new xmlrpcval("text");
-        $val_a["Content"]   = new xmlrpcval($smstext);
-        //$val_a["Schedule"] = new xmlrpcval(iso8601_encode(NULL), "dateTime.iso8601");
+        $val_a["LocalUri"]  = new Value('sip:4915792347995@sipgate.net');
+        $val_a["RemoteUri"] = new Value($smsnumber);
+        $val_a["TOS"]       = new Value("text");
+        $val_a["Content"]   = new Value($smstext);
+        //$val_a["Schedule"] = new Value(iso8601_encode(NULL), "dateTime.iso8601");
 
         // dd($val_a);
 
-        $val_s = new xmlrpcval();
+        $val_s = new Value();
         $val_s->addStruct($val_a);
         $v   = [];
         $v[] = $val_s;
 
         // Nachrichtenobjet erstellen.
-        $m = new xmlrpcmsg('samurai.SessionInitiate', $v);
+        $m = new Request('samurai.SessionInitiate', $v);
         // dd($m);
 
         // SMS senden.
@@ -120,7 +119,7 @@ class SMS
 
                     if ($mobile != '') {
                         $time = Carbon::parse($date->date);
-                        $time = $time->formatLocalized('%H:%M');
+                        $time = $time->format('H:i');
                         // $time = "{$time->hour}:{$time->hour}";
                         $message = "Ihr Padento-Termin: {$date->patient->patientmeta->salutation} {$date->patient->patientmeta->name}, morgen um {$time} Uhr erwartet Sie {$date->lab->labmeta->contact_person} in {$date->lab->labmeta->zip} {$date->lab->labmeta->city}, {$date->lab->labmeta->street} ihr Labor: {$date->lab->name}. Bei Rückfragen nutzen Sie bitte die Telefonnummer: {$date->lab->labmeta->tel}.";
                         echo "{$date->id} => {$date->date} => " . strlen($message) . " => {$mobile} => " . $message . "<br>";

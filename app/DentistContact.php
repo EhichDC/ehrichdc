@@ -3,12 +3,11 @@
 namespace App;
 
 use Carbon\Carbon;
-use Sofa\Eloquence\Eloquence;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class DentistContact extends Model {
-    use SoftDeletes, Eloquence;
+class DentistContact extends BaseModel {
+    use SoftDeletes;
 
     protected $appends = [
         'phase_label',
@@ -119,7 +118,7 @@ class DentistContact extends Model {
             6 => 'A-Kunde'
         ];
 
-        return array_get($phases, $this->phase, '');
+        return \Illuminate\Support\Arr::get($phases, $this->phase, '');
     }
 }
 

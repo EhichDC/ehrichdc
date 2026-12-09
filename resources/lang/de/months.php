@@ -5,7 +5,7 @@ return [
     'February'  => 'Februar',
     'March'     => 'März',
     'April'     => 'April',
-    'May'       => 'Kann',
+    'May'       => 'Mai',
     'June'      => 'Juni',
     'July'      => 'Juli',
     'August'    => 'August',

@@ -37,8 +37,8 @@ class ContactController extends Controller
     {
         $user = $request->user();
 
-        if ($request->input('pagination')['per_page']) {
-            $per_page = $request->input('pagination')['per_page'];
+        if ($request->input('pagination.per_page')) {
+            $per_page = $request->input('pagination.per_page');
         } else {
             $per_page = 100;
         }
@@ -77,7 +77,7 @@ class ContactController extends Controller
         });
 
         if ($request->input('orderby')) {
-            $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+            $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
         } else {
             $results = $results->orderBy('created_at', 'desc');
         }
@@ -117,6 +117,9 @@ class ContactController extends Controller
                 }
                 if ($key == 'queued' && $filter['selected'] != '' && $filter['selected'] != 'reset') {
                     $results = $results->where('patients.queued', intval($filter['selected']));
+                }
+                if ($key == 'next_step' && $filter['selected'] == 'none') {
+                    $results = OverviewController::applyNextStepNone($results, $user->hasRole('admin') || $user->hasRole('user'));
                 }
                 if ($key == 'documents' && $filter['selected'] != '' && $filter['selected'] != 'reset') {
                     if ($filter['selected'] == '0') {
@@ -180,14 +183,14 @@ class ContactController extends Controller
         $results = $results->groupBy('patients.id');
         $results = $results->paginate($per_page);
 
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $all = Patient::where('patients.lab_id', $lab->id)->count();
         } else {
             $all = Patient::count();
         }
 
         $confirmed = Patient::where('confirmed', 1);
-        if ($user->hasRole('lab') || $user->hasRole('crm-user') || $request->filter['lab']['selected'] === 'current') {
+        if ($user->hasRole('lab') || $user->hasRole('crm-user') || data_get($request->filter, 'lab.selected') === 'current') {
             $confirmed = $confirmed->where('patients.lab_id', $lab->id)->count();
         } else {
             $confirmed = $confirmed->count();
@@ -209,8 +212,8 @@ class ContactController extends Controller
                 'confirmed' => $confirmed,
             ],
             'orderby'    => [
-                'name' => $request->input('orderby')['name'],
-                'sort' => $request->input('orderby')['sort'],
+                'name' => $request->input('orderby.name'),
+                'sort' => $request->input('orderby.sort'),
             ],
         ];
 
@@ -279,7 +282,7 @@ class ContactController extends Controller
             return response()->json('Kontakt nicht vorhanden.');
         }
 
-        Event::fire(new PatientDeleted($patient));
+        Event::dispatch(new PatientDeleted($patient));
 
         if($request->delete_all && $patient->patientmeta) {
             $patients = Patient::whereHas('patientmeta', function($q) use ($patient) {
@@ -316,7 +319,7 @@ class ContactController extends Controller
             'type'    => $request->input('type'),
         ];
         if ($request->input('type') != 'nodate') {
-            Event::fire(new PatientMovedBack([$patient, $request->input('type')]));
+            Event::dispatch(new PatientMovedBack([$patient, $request->input('type')]));
         }
     }
 
@@ -440,7 +443,7 @@ class ContactController extends Controller
 
         if ($contact->confirmed == 0 && $request->confirmed == 1) {
             if ($contact->queued == 0) {
-                Event::fire(new PatientHasBeenApproved($contact));
+                Event::dispatch(new PatientHasBeenApproved($contact));
             }
 
             activity()->causedBy($request->user())->performedOn($contact)->log('patient_confirmed');
@@ -510,7 +513,7 @@ class ContactController extends Controller
             $patient->save();
         }
 
-        if ($request->has('text')) {
+        if ($request->filled('text')) {
             $date->text = $request['text'];
         } else {
             $date->text = '...';
@@ -533,7 +536,7 @@ class ContactController extends Controller
 //            if ($user->hasRole('admin') || $user->hasRole('user')) {
             $patient->removeContactDates([$date->id]);
 //            }
-            Event::fire(new NewPatientDate($date));
+            Event::dispatch(new NewPatientDate($date));
         }
 
         activity()->causedBy($request->user())->performedOn($patient)->withProperties(['date' => $date->date, 'phase' => $date->phase])->log('date_added');
@@ -560,7 +563,7 @@ class ContactController extends Controller
                 if ($usedPatient) {
                     if ($request->input('user_id') != $usedPatient->user_id) {
                         $timetowait = Settings::where('name', '=', 'Nach wie vielen Minuten soll ein Kontakt wieder freigegeben werden?')->first()->value;
-                        if ($timetowait - ((new \Carbon\Carbon($usedPatient->updated_at))->diffInMinutes()) < 0) {
+                        if ($timetowait - ((int) (new \Carbon\Carbon($usedPatient->updated_at))->diffInMinutes(null, true)) < 0) {
                             $usedPatient->delete();
                             $usedPatient = PatientsUsed::create(['patient_id' => $request->input('patient_id'), 'user_id' => $request->input('user_id')]);
                         }
@@ -597,8 +600,8 @@ class ContactController extends Controller
                 $patient->lab_id = $lab->id;
 
                 $patient->save();
-                Event::fire(new PatientReferred($patient));
-                Event::fire(new PatientUnobtainable($patient, $lab));
+                Event::dispatch(new PatientReferred($patient));
+                Event::dispatch(new PatientUnobtainable($patient, $lab));
 
                 $patient->removeDates();
             }
@@ -610,8 +613,8 @@ class ContactController extends Controller
                 $patient->lab_id    = $lab->id;
 
                 $patient->save();
-                Event::fire(new PatientReferred($patient));
-                Event::fire(new PatientSelfContacted($patient));
+                Event::dispatch(new PatientReferred($patient));
+                Event::dispatch(new PatientSelfContacted($patient));
 
                 $patient->removeDates();
             }
@@ -619,7 +622,7 @@ class ContactController extends Controller
                 $patient->moveToLab($lab);
 
                 if (!$patient->lab->isQueueLab() && $patient->confirmed) {
-                    Event::fire(new PatientReferred($patient));
+                    Event::dispatch(new PatientReferred($patient));
                 }
             }
 
@@ -651,8 +654,8 @@ class ContactController extends Controller
     public function index(Request $request)
     {
 
-        // if ($request->input('pagination')['per_page']) {
-        //     $per_page = $request->input('pagination')['per_page'];
+        // if ($request->input('pagination.per_page')) {
+        //     $per_page = $request->input('pagination.per_page');
         // } else {
         //     $per_page = 100;
         // }
@@ -683,13 +686,13 @@ class ContactController extends Controller
         // });
 
         // if ($request->input('orderby')) {
-        //     $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+        //     $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
         // } else {
         //     $results = $results->orderBy('created_at', 'desc');
         // }
 
         // if ($request->input('searchfor')) {
-        //     $results = $results->search($request->input('searchfor')['value'], $searchThrough);
+        //     $results = $results->search($request->input('searchfor.value'), $searchThrough);
         // } else {
         //     if (Auth::user()->hasRole('user')) {
         //         $results = $results->where('patients.queued', '1');
@@ -740,8 +743,8 @@ class ContactController extends Controller
         //         'confirmed' => $confirmed,
         //     ],
         //     'orderby' => [
-        //         'name' => $request->input('orderby')['name'],
-        //         'sort' => $request->input('orderby')['sort'],
+        //         'name' => $request->input('orderby.name'),
+        //         'sort' => $request->input('orderby.sort'),
         //     ],
         // ];
         // return $response;

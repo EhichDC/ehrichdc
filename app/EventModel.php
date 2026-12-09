@@ -4,10 +4,10 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class EventModel extends Model implements \MaddHatter\LaravelFullcalendar\IdentifiableEvent
+class EventModel extends BaseModel implements \MaddHatter\LaravelFullcalendar\IdentifiableEvent
 {
 
-    protected $dates = ['start', 'end'];
+    protected $casts = ['start' => 'datetime', 'end' => 'datetime'];
 
     /**
      * Get the event's id number

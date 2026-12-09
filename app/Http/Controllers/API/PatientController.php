@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\API;
 
 use Auth;
-use Excel;
 use App\Patient;
 use App\Http\Requests;
 use Illuminate\Http\Request;
@@ -60,11 +59,7 @@ class PatientController extends Controller
                 array_push($merged_patients, $temp_array);
             }
 
-            Excel::create($today . '/' . $filename . '_' . $page, function ($excel) use ($merged_patients) {
-                $excel->sheet('Kontakte', function ($sheet) use ($merged_patients) {
-                    $sheet->fromArray($merged_patients);
-                });
-            })->save('csv');
+            $this->writeCsv($folder . '/' . $filename . '_' . $page . '.csv', $merged_patients);
 
             if ($page == $all_patients->lastPage()) {
                 $my_file = $filename . '_combined';
@@ -100,8 +95,29 @@ class PatientController extends Controller
     public function downloadExport($filename)
     {
         if (Auth::user()) {
-            Excel::load('storage/exports/combined/' . $filename . '.csv', function ($excel) {
-            })->export('csv');
+            return response()->download(storage_path('exports/combined/' . basename($filename) . '.csv'));
         }
+    }
+
+    /**
+     * Schreibt CSV im Format des früheren maatwebsite/excel 2.1 (PHPExcel):
+     * Kopfzeile aus den Keys der ersten Zeile, jedes Feld in "", Zeilenende \r\n, kein BOM.
+     */
+    private function writeCsv($path, array $rows)
+    {
+        $line = function (array $values) {
+            return implode(',', array_map(function ($value) {
+                return '"' . str_replace('"', '""', (string) $value) . '"';
+            }, $values)) . "\r\n";
+        };
+
+        $width = $rows ? max(array_map('count', $rows)) : 0;
+        $csv = $rows ? $line(array_keys($rows[0])) : '';
+
+        foreach ($rows as $row) {
+            $csv .= $line(array_pad(array_values($row), $width, ''));
+        }
+
+        file_put_contents($path, $csv);
     }
 }

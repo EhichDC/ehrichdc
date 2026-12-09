@@ -29,7 +29,7 @@ class LabController extends Controller
     {
         if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('user')) {
             if ($request->input('pagination')) {
-                $per_page = $request->input('pagination')['per_page'];
+                $per_page = $request->input('pagination.per_page');
             } else {
                 $per_page = 200;
             }
@@ -43,7 +43,7 @@ class LabController extends Controller
 
             $results = Lab::join('lab_metas as labmeta', 'labmeta.lab_id', '=', 'labs.id');
             if ($request->input('orderby')) {
-                $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+                $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
             } else {
                 $results = $results->orderBy('labs.name', 'asc');
             }
@@ -80,14 +80,22 @@ class LabController extends Controller
                     }
                 }
             } else {
-                if ($request->has('all') && $request->all) {
+                if ($request->filled('all') && $request->all) {
 
                 } else {
                     $results->where('labs.status', '=', 'aktiv');
                 }
             }
             if ($request->input('searchfor')) {
-                $results = $results->search($request->input('searchfor'), $searchThrough);
+                // Ersatz für Sofa\Eloquence search(): Treffer, wenn ein Suchwort in einer der Spalten vorkommt
+                $words = preg_split('/\s+/', trim($request->input('searchfor')), -1, PREG_SPLIT_NO_EMPTY);
+                $results = $results->where(function ($q) use ($words, $searchThrough) {
+                    foreach ($words as $word) {
+                        foreach ($searchThrough as $column) {
+                            $q->orWhere(str_contains($column, '.') ? $column : 'labs.'.$column, 'like', '%'.$word.'%');
+                        }
+                    }
+                });
             }
 
             if ($request->input('crmuser')) {
@@ -112,8 +120,8 @@ class LabController extends Controller
                     'countContactPastThirtyDays' => Patient::select('id')->where('created_at', '>', Carbon::now()->subDays(30))->count(),
                 ],
                 'orderby'    => [
-                    'name' => $request->input('orderby')['name'],
-                    'sort' => $request->input('orderby')['sort'],
+                    'name' => $request->input('orderby.name'),
+                    'sort' => $request->input('orderby.sort'),
                 ],
             ];
 
@@ -193,7 +201,7 @@ class LabController extends Controller
                 }
             }
             if ($lab->membership != $request['membership']) {
-                Event::fire(new LabMembershipChange($lab));
+                Event::dispatch(new LabMembershipChange($lab));
             }
             $lab->membership = $request['membership'];        
 
@@ -222,7 +230,7 @@ class LabController extends Controller
             $user = User::find($lab->user_id);
 
             if ($request->get('user')) {
-                $user->name = $request->get('user')['name'];
+                $user->name = $request->input('user.name');
             }
 
             if ($request['status'] == 'aktiv') {
@@ -241,7 +249,7 @@ class LabController extends Controller
             if ($lab->labmeta) {
 //                if ($lab->labmeta->zip != $request['labmeta']['zip']) {
                 $geo = getLocation($lab->labmeta->zip, $lab->labmeta->country_code);
-                if (array_get($geo, 'latitude') && array_get($geo, 'longitude')) {
+                if (\Illuminate\Support\Arr::get($geo, 'latitude') && \Illuminate\Support\Arr::get($geo, 'longitude')) {
                     $lab->lat = $geo['latitude'];
                     $lab->lon = $geo['longitude'];
                     $lab->save();
@@ -288,8 +296,8 @@ class LabController extends Controller
 
         $lab->user_id     = $user->id;
         $lab->google_city = '';
-        $lab->directtoken = Uuid::generate('4');
-        $lab->slug        = str_slug($labdata['lab']['name'], '-');
+        $lab->directtoken = (string) \Illuminate\Support\Str::uuid();
+        $lab->slug        = \Illuminate\Support\Str::slug($labdata['lab']['name'], '-');
         $lab->lat         = '';
         $lab->lon         = '';
 

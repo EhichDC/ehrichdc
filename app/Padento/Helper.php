@@ -9,7 +9,7 @@ class Helper
     # translate markdown to email #
     static function markdown($text, $lab = null, $patient = null, $date = null, $token = 'Testtocken')
     {
-        $text = \Markdown::text($text);
+        $text = (new \Parsedown())->text($text);
 
         if (!$lab) {
             $lab = $patient ? $patient->lab : null;
@@ -22,11 +22,11 @@ class Helper
                 $salutation = $patient->patientmeta->salutation;
                 if ($date) {
                     $date = new \Carbon\Carbon($date->date);
-                    $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                    $date = $date->format('d.m.Y H:i') . ' Uhr';
                 } else if ($patient->nextDate->count() > 0) {
                     setlocale(LC_TIME, 'German');
                     $date = new \Carbon\Carbon($patient->nextDate->first()->date);
-                    $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                    $date = $date->format('d.m.Y H:i') . ' Uhr';
                 } else {
                     $date = '';
                 }
@@ -118,7 +118,7 @@ class Helper
 
     static function markdowndentist($text, $lab = null, $dentist = null, $date = null, $token = 'Testtocken')
     {
-        $text = \Markdown::text($text);
+        $text = (new \Parsedown())->text($text);
 
         if (!$lab) {
             $lab = $dentist ? $dentist->lab : null;
@@ -130,7 +130,7 @@ class Helper
             if ($dentist->nextDate->count() > 0) {
                 setlocale(LC_TIME, 'German');
                 $date = new \Carbon\Carbon($dentist->nextDate->first()->date);
-                $date = $date->formatLocalized('%d.%m.%Y %H:%M') . ' Uhr';
+                $date = $date->format('d.m.Y H:i') . ' Uhr';
             } else {
                 $date = '';
             }
@@ -195,7 +195,7 @@ class Helper
             '[laborlink]'             => '<table class="large-button" style="border-spacing: 0; border-collapse: collapse; vertical-align: top; text-align: left; width: 100%; overflow: hidden; padding: 0;"><tr style="vertical-align: top; text-align: left; padding: 0;" align="left"><td style="word-break: break-word; -webkit-hyphens: auto; -moz-hyphens: auto; hyphens: auto; border-collapse: collapse !important; vertical-align: top; text-align: center; color: #ffffff; font-family: "Helvetica", "Arial", sans-serif; font-weight: normal; line-height: 19px; font-size: 14px; display: block; width: auto !important; -moz-border-radius: 15px; -webkit-border-radius: 15px; border-radius: 15px; background: #56A930; margin: 0;border: 0 solid #2284a1;" align="center" bgcolor="#56A930" valign="top"><a href="' . $laborlink . '" style=" padding: 21px 0 18px; width:100%; line-height:19px;display:inline-block; color: #ffffff; text-decoration: none; font-weight: normal; font-family: Helvetica, Arial, sans-serif; font-size: 24px;">Mein Dentallabor ansehen</a></td></tr></table>',
             '<h1>'                    => '<h1 style="Margin:0;Margin-bottom:10px;color:#555555 !important;font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:400;line-height:1.25;margin:0;margin-bottom:10px;padding:0;text-align:left;word-wrap:normal">',
             '[padentobackendlink]'    => '<table class="large-button" style="border-spacing: 0; border-collapse: collapse; vertical-align: top; text-align: left; width: 100%; overflow: hidden; padding: 0;"><tr style="vertical-align: top; text-align: left; padding: 0;" align="left"><td style="word-break: break-word; -webkit-hyphens: auto; -moz-hyphens: auto; hyphens: auto; border-collapse: collapse !important; vertical-align: top; text-align: center; color: #ffffff; font-family: "Helvetica", "Arial", sans-serif; font-weight: normal; line-height: 19px; font-size: 14px; display: block; width: auto !important; -moz-border-radius: 15px; -webkit-border-radius: 15px; border-radius: 15px; background: #56A930; margin: 0;border: 0 solid #2284a1;" align="center" bgcolor="#56A930" valign="top"><a href="' . \URL::to('/') . '/app" style=" padding: 21px 0 18px; width:100%; line-height:19px;display:inline-block; color: #ffffff; text-decoration: none; font-weight: normal; font-family: Helvetica, Arial, sans-serif; font-size: 24px;">Ein neuer Kontakt wartet auf Sie</a></td></tr></table>',
-            '[kontaktlink]'           => '<table class="large-button" style="border-spacing: 0; border-collapse: collapse; vertical-align: top; text-align: left; width: 100%; overflow: hidden; padding: 0;"><tr style="vertical-align: top; text-align: left; padding: 0;" align="left"><td style="word-break: break-word; -webkit-hyphens: auto; -moz-hyphens: auto; hyphens: auto; border-collapse: collapse !important; vertical-align: top; text-align: center; color: #ffffff; font-family: "Helvetica", "Arial", sans-serif; font-weight: normal; line-height: 19px; font-size: 14px; display: block; width: auto !important; -moz-border-radius: 15px; -webkit-border-radius: 15px; border-radius: 15px; background: #56A930; margin: 0;border: 0 solid #2284a1;" align="center" bgcolor="#56A930" valign="top"><a href="' . url("app/kontakt/$dentistid") . '" style=" padding: 21px 0 18px; width:100%; line-height:19px;display:inline-block; color: #ffffff; text-decoration: none; font-weight: normal; font-family: Helvetica, Arial, sans-serif; font-size: 24px;">Kontakt</a></td></tr></table>',
+            '[kontaktlink]'           => '<table class="large-button" style="border-spacing: 0; border-collapse: collapse; vertical-align: top; text-align: left; width: 100%; overflow: hidden; padding: 0;"><tr style="vertical-align: top; text-align: left; padding: 0;" align="left"><td style="word-break: break-word; -webkit-hyphens: auto; -moz-hyphens: auto; hyphens: auto; border-collapse: collapse !important; vertical-align: top; text-align: center; color: #ffffff; font-family: "Helvetica", "Arial", sans-serif; font-weight: normal; line-height: 19px; font-size: 14px; display: block; width: auto !important; -moz-border-radius: 15px; -webkit-border-radius: 15px; border-radius: 15px; background: #56A930; margin: 0;border: 0 solid #2284a1;" align="center" bgcolor="#56A930" valign="top"><a href="' . url("app/dentist/$dentistid") . '" style=" padding: 21px 0 18px; width:100%; line-height:19px;display:inline-block; color: #ffffff; text-decoration: none; font-weight: normal; font-family: Helvetica, Arial, sans-serif; font-size: 24px;">Kontakt</a></td></tr></table>',
         ];
 
         foreach ($replaces as $replace_name => $replace_value) {

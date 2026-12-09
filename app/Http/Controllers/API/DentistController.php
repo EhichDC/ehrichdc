@@ -23,7 +23,7 @@ class DentistController extends Controller
     {
         if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('user')) {
             if ($request->input('pagination')) {
-                $per_page = $request->input('pagination')['per_page'];
+                $per_page = $request->input('pagination.per_page');
             } else {
                 $per_page = 25;
             }
@@ -31,15 +31,15 @@ class DentistController extends Controller
                 $results = Dentist::join('dent_metas as dentmeta', 'dentmeta.dent_id', '=', 'dentists.id');
                 // $results = $results->leftJoin('dates as dates', 'dates.patient_id', '=', 'patients.id');
                 if ($request->input('orderby')) {
-                    $results = $results->orderBy($request->input('orderby')['name'], $request->input('orderby')['sort']);
+                    $results = $results->orderBy($request->input('orderby.name'), $request->input('orderby.sort'));
                 } else {
                     $results = $results->orderBy('created_at', 'desc');
                 }
-                if ($request->input('filterby') && $request->input('filterby')['value'] != 'reset') {
-                    $results = $results->where($request->input('filterby')['key'], $request->input('filterby')['value']);
+                if ($request->input('filterby') && $request->input('filterby.value') != 'reset') {
+                    $results = $results->where($request->input('filterby.key'), $request->input('filterby.value'));
                 }
                 if ($request->input('searchfor')) {
-                    $results->where('dentists.name', 'like', '%' . $request->input('searchfor')['value'] . '%');
+                    $results->where('dentists.name', 'like', '%' . $request->input('searchfor.value') . '%');
                 }
                 $results = $results->select('dentists.*');
                 $results = $results->with(['dentmeta']);
@@ -62,8 +62,8 @@ class DentistController extends Controller
                         // 'confirmed' => $confirmed,
                     ],
                     'orderby'    => [
-                        'name' => $request->input('orderby')['name'],
-                        'sort' => $request->input('orderby')['sort'],
+                        'name' => $request->input('orderby.name'),
+                        'sort' => $request->input('orderby.sort'),
                     ],
                 ];
 
@@ -103,9 +103,9 @@ class DentistController extends Controller
             $lab->name = $request['lab']['name'];
             $lab->status = 'inaktiv';
             $lab->user_id = $user->id;
-            $lab->slug = str_slug($request['lab']['name'], '-');
+            $lab->slug = \Illuminate\Support\Str::slug($request['lab']['name'], '-');
             $lab->google_city = '';
-            $lab->directtoken = UUid::generate('4');
+            $lab->directtoken = (string) \Illuminate\Support\Str::uuid();
 
             $geo = getLocation($request['labmeta']['zip']);
             $lab->lat = $geo['latitude'];

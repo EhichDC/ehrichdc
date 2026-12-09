@@ -20,11 +20,11 @@ class Contact
     {
         $this->request = $request;
 
-        $this->from = $request->has('start_date')
+        $this->from = $request->filled('start_date')
             ? Carbon::parse($request->start_date)->startOfDay()
             : Carbon::today()->subMonths(5);
 
-        $this->to = $request->has('end_date')
+        $this->to = $request->filled('end_date')
             ? Carbon::parse($request->end_date)->endOfDay()
             : Carbon::now();
 
@@ -37,7 +37,7 @@ class Contact
 
         $request = $this->request;
 
-        if ($request->has('lab_ids') && !empty($request->lab_ids)) {
+        if ($request->filled('lab_ids') && !empty($request->lab_ids)) {
             $query->whereIn('lab_id', $request->lab_ids);
         }
 
@@ -102,7 +102,7 @@ class Contact
     {
         $query = clone $this->query;
 
-        $diffInDays = $this->from->diffInDays($this->to) + 1;
+        $diffInDays = (int) $this->from->diffInDays($this->to, true) + 1;
 
         $from = $this->from->copy()->subDays($diffInDays);
         $to = $this->to->copy()->subDays($diffInDays);

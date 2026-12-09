@@ -106,7 +106,7 @@ class CalendarController extends Controller
             ]);
 //            }
 //            else {
-//                Event::fire(new TimeframesMissing($lab));
+//                Event::dispatch(new TimeframesMissing($lab));
 //
 //                return "<h2 style=\"text-align:center;\">Dieses Labor hat noch keine Erreichbarkeiten angegeben.<br/>Bitte bei <a href='mailto:" . $lab->user->email . "'>" . $lab->name . " [" . $lab->user->email . "] </a> melden.</h2>";
 //            }

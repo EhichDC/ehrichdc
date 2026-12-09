@@ -31,6 +31,10 @@ class NewLabController extends Controller
      */
     public function create()
     {
+        if (\App\Utils\NewFrontend::enabled()) {
+            return \App\Utils\NewFrontend::redirect('/neu/neues-labor');
+        }
+
         return view('pages.newlab');
     }
 
@@ -44,7 +48,7 @@ class NewLabController extends Controller
     {
         $lab = $request->all()['lab'];
 
-        $request->merge(['slug' => str_slug($lab['lab']['name'])]);
+        $request->merge(['slug' => \Illuminate\Support\Str::slug($lab['lab']['name'])]);
 
         $this->validate($request, [
             'slug' => 'unique:labs',
@@ -100,8 +104,8 @@ class NewLabController extends Controller
             'name'        => $lab['lab']['name'],
             'status'      => 'inaktiv',
             'google_city' => $google_city,
-            'slug'        => str_slug($lab['lab']['name'], '-'),
-            'directtoken' => UUid::generate('4'),
+            'slug'        => \Illuminate\Support\Str::slug($lab['lab']['name'], '-'),
+            'directtoken' => (string) \Illuminate\Support\Str::uuid(),
             'membership'  => 6,
             'lat'         => $geo['latitude'],
             'lon'         => $geo['longitude'],
@@ -136,6 +140,11 @@ class NewLabController extends Controller
 
         if (Auth::guest()) {
             Auth::loginUsingId($user->id); // Test
+        }
+
+        // Neues Frontend: ID und ob jetzt das neue Labor angemeldet ist (Selbstregistrierung).
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $newLab->id, 'signed_in_as_lab' => Auth::id() === $user->id]);
         }
 
         return redirect('app/labore/' . $newLab->id);

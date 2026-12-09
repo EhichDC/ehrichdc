@@ -1,44 +1,29 @@
 {
+    "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
-    "license": "MIT",
     "type": "project",
+    "description": "Padento CRM",
+    "license": "proprietary",
     "require": {
-        "php": ">=5.5.9",
-        "laravel/framework": "5.2.*",
-        "guzzlehttp/guzzle": "^6.3",
-        "zizaco/entrust": "dev-laravel-5",
-        "laravelcollective/html": "5.2.*",
-        "webpatser/laravel-uuid": "2.*",
-        "draperstudio/laravel-parsedown": "^0.1.1",
-        "simplepie/simplepie": "dev-master",
-        "awjudd/feed-reader": "1.2.*",
-        "filp/whoops": "~2.1.0",
-        "propaganistas/laravel-phone": "~2.0",
-        "sofa/eloquence": "^5.2",
-        "rap2hpoutre/laravel-log-viewer": "^0.7.0",
-        "maatwebsite/excel": "~2.1.0",
-        "barryvdh/laravel-ide-helper": "^2.3",
-        "spatie/laravel-activitylog": "^1.15",
-        "intervention/image": "^2.3",
-        "rairlie/laravel-locking-session": "^1.0",
-        "spatie/laravel-backup": "^3.0.0",
-        "bart/ab": "^1.1"
+        "php": "^8.4",
+        "erusev/parsedown": "^1.8",
+        "guzzlehttp/guzzle": "^7.9",
+        "intervention/image": "^4.4",
+        "laravel/framework": "^13.45",
+        "laravel/tinker": "^3.0",
+        "phpxmlrpc/phpxmlrpc": "^4.11",
+        "propaganistas/laravel-phone": "^6.1",
+        "rap2hpoutre/laravel-log-viewer": "^3.1",
+        "simplepie/simplepie": "^1.9",
+        "spatie/laravel-activitylog": "^5.1"
     },
     "require-dev": {
-        "fzaninotto/faker": "~1.4",
-        "mockery/mockery": "0.9.*",
-        "phpunit/phpunit": "~4.0",
-        "symfony/css-selector": "2.8.*|3.0.*",
-        "symfony/dom-crawler": "2.8.*|3.0.*",
-        "laracasts/generators": "^1.1"
+        "fakerphp/faker": "^1.23",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
-        "classmap": [
-            "database",
-            "app/Libraries"
-        ],
         "psr-4": {
             "App\\": "app/",
             "Padento\\": "app/Padento/"
@@ -48,27 +33,35 @@
         ]
     },
     "autoload-dev": {
-        "classmap": [
-            "tests/TestCase.php"
-        ]
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
     },
     "scripts": {
-        "post-root-package-install": [
-            "php -r \"copy('.env.example', '.env');\""
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
         ],
-        "post-create-project-cmd": [
-            "php artisan key:generate"
-        ],
-        "post-install-cmd": [
-            "Illuminate\\Foundation\\ComposerScripts::postInstall",
-            "php artisan optimize"
-        ],
-        "post-update-cmd": [
-            "Illuminate\\Foundation\\ComposerScripts::postUpdate",
-            "php artisan optimize"
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ]
     },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
     "config": {
-        "preferred-install": "dist"
-    }
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "8.5.13"
+        },
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }

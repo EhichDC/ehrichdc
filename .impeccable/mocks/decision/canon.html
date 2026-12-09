@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+:root{--bg:#ffffff;--side:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#317c92;--green:#38a065}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:240px 1fr;font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+nav{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+nav .logo{font-weight:800;font-size:22px;color:var(--accent);padding:4px 12px 20px}
+nav a{height:36px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:var(--muted);font-weight:500}
+nav a.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+main{display:flex;flex-direction:column;position:relative}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+h1{font-size:20px;font-weight:600}
+.btn{height:36px;padding:0 14px;border-radius:6px;display:inline-flex;align-items:center;font-weight:500;border:1px solid var(--line);background:#fff}
+.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filters{display:flex;gap:8px;padding:16px 24px}
+.filters .in{width:280px;height:36px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;padding:0 12px;color:var(--muted)}
+table{width:calc(100% - 48px);margin:0 24px;border-collapse:collapse;border:1px solid var(--line);border-radius:8px}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);height:40px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--side)}
+td{height:52px;padding:0 12px;border-bottom:1px solid var(--line)}
+.b{display:inline-flex;height:22px;padding:0 8px;border-radius:11px;align-items:center;font-size:12px;font-weight:500;background:#f1f5f9}
+.b.g{background:#e8f5e1;color:#2f6b19}.b.v{background:#e4edf0;color:var(--accent)}.b.r{background:#fef2f2;color:#b91c1c}
+.drawer{position:absolute;right:0;top:0;width:440px;height:900px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(15,23,42,.08);padding:24px;display:flex;flex-direction:column;gap:16px}
+.drawer h2{font-size:20px;font-weight:600}
+.drawer .row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;color:var(--muted)}
+.drawer .row b{color:var(--ink);font-weight:500}
+</style></head><body>
+<nav><div class="logo">edc</div><a>Übersicht</a><a class="on">Kontakte</a><a>Termine</a><a>Zahnärzte</a><a>Labor</a><a>Einstellungen</a></nav>
+<main>
+  <header><h1>Kontakte</h1><span class="btn p">Kontakt anlegen</span></header>
+  <div class="filters"><div class="in">Suchen…</div><span class="btn">Status</span><span class="btn">Zeitraum</span><span class="btn">Labor</span></div>
+  <table>
+    <tr><th>Name</th><th>Telefon</th><th>Ort</th><th>Status</th><th>Erstellt</th></tr>
+    <tr><td>Renate Kowalski</td><td class="num">0231 / 44 55 66</td><td>Dortmund</td><td><span class="b r">Überfällig</span></td><td class="num">01.12.2026</td></tr>
+    <tr><td>Jürgen Albers</td><td class="num">0231 / 98 76 54 32</td><td>Dortmund</td><td><span class="b r">Überfällig</span></td><td class="num">03.12.2026</td></tr>
+    <tr><td>Petra Hennig</td><td class="num">02331 / 12 34 56</td><td>Hagen</td><td><span class="b v">Neu</span></td><td class="num">07.12.2026</td></tr>
+    <tr><td>Mehmet Yıldız</td><td class="num">0234 / 77 88 99</td><td>Bochum</td><td><span class="b g">Termin</span></td><td class="num">02.12.2026</td></tr>
+    <tr><td>Gisela Brandner</td><td class="num">0201 / 23 45 67</td><td>Essen</td><td><span class="b">Kontaktiert</span></td><td class="num">30.11.2026</td></tr>
+  </table>
+  <div class="drawer"><h2>Jürgen Albers</h2>
+    <div class="row"><span>Telefon</span><b class="num">0231 / 98 76 54 32</b></div>
+    <div class="row"><span>Anfrage</span><b>Implantat</b></div>
+    <div class="row"><span>Status</span><b>Überfällig</b></div>
+    <div class="row"><span>Löschung</span><b class="num">03.06.2027</b></div>
+    <span class="btn p" style="align-self:flex-start">Anrufen</span>
+  </div>
+</main>
+</body></html>

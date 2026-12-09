@@ -261,7 +261,7 @@ class PublicPageController extends Controller
             $lab = \App\Lab::find($p['labid']);
 
             $patient            = new \App\Patient();
-            $patient->token     = Uuid::generate(4);
+            $patient->token     = (string) \Illuminate\Support\Str::uuid();
             $patient->phase     = $lab->isQueueLab() ? 2 : 1;
             $patient->confirmed = 1;
 
@@ -275,7 +275,7 @@ class PublicPageController extends Controller
             $salutation       = isset($p['salutation']) ? $p['salutation'] : '';
             $meta             = new \App\PatientMeta();
             $meta->zip        = $p['zip'];
-            $meta->city       = ''; // array_get($lookup, 'city');
+            $meta->city       = ''; // \Illuminate\Support\Arr::get($lookup, 'city');
             $meta->name       = $p['name'];
             $comparsed_email = str_replace('..', '.', $p['email']);
             $comparsed_email = str_replace(' ', '', $comparsed_email);
@@ -297,7 +297,7 @@ class PublicPageController extends Controller
             $patient->fresh()->createToDos();
 
             activity()->on($patient)->withProperties(['creator' => $request->user()->name])->log('added_contact_manually');
-//            Event::fire(new PatientConfirmed($patient));
+//            Event::dispatch(new PatientConfirmed($patient));
 
             if (!$lab->isQueueLab()) {
                 mailer('Terminselbermachen', $patient, $lab)->toPatient()->xtags('Patient, Termin machen')->send(); // TODO: sollte nicht ausgeführt weden
@@ -330,7 +330,7 @@ class PublicPageController extends Controller
                 }
             }
             if (!$inList) {
-                Event::fire(new PlzIsMissing($request->plz));
+                Event::dispatch(new PlzIsMissing($request->plz));
                 // return "Es wurde leider kein Labor in Ihrer näheren Umgebung gefunden.";
                 // return redirect()->back()->withInput()->withErrors(['msg' => 'Diese PLZ gibt es scheinbar nicht.']);
             } else {
@@ -352,7 +352,7 @@ class PublicPageController extends Controller
 
             if (!isset($checkedLabs) || sizeof($checkedLabs) < 1) {
                 $patient             = new \App\Patient();
-                $patient->token      = Uuid::generate(4);
+                $patient->token      = (string) \Illuminate\Support\Str::uuid();
                 $patient->phase      = 1;
                 $patient->membership = '0';
                 $patient->save();
@@ -363,7 +363,7 @@ class PublicPageController extends Controller
 
                 $meta             = new \App\PatientMeta();
                 $meta->zip        = $request->plz;
-                $meta->city       = ''; // array_get($lookup, 'city');
+                $meta->city       = ''; // \Illuminate\Support\Arr::get($lookup, 'city');
                 $meta->salutation = $request->salutation;
                 $meta->name       = $request->name;
                 $comparsed_email = str_replace('..', '.', $request->mail);
@@ -394,7 +394,7 @@ class PublicPageController extends Controller
 
                 $patient->fresh()->createToDos();
 
-                Event::fire(new NoLabWasFound($request->name, $request->tel, $request->plz));
+                Event::dispatch(new NoLabWasFound($request->name, $request->tel, $request->plz));
 
                 return view('pages.no-lab-found');
             }
@@ -402,7 +402,7 @@ class PublicPageController extends Controller
         }
 
         $patient        = new \App\Patient();
-        $patient->token = Uuid::generate(4);
+        $patient->token = (string) \Illuminate\Support\Str::uuid();
         if ($request->session()->has('direct')) {
             $patient->direct = 1;
         }
@@ -425,7 +425,7 @@ class PublicPageController extends Controller
 
         $meta             = new \App\PatientMeta();
         $meta->zip        = $request->plz;
-        $meta->city       = ''; // array_get($lookup, 'city');
+        $meta->city       = ''; // \Illuminate\Support\Arr::get($lookup, 'city');
         $meta->salutation = $request->salutation;
         $meta->name       = $request->name;
         $comparsed_email = str_replace('..', '.', $request->mail);
@@ -457,7 +457,7 @@ class PublicPageController extends Controller
 
         $patient->fresh()->createToDos();
 
-        Event::fire(new PatientFormFilled($request->name, $request->mail, $request->plz, $patient->id));
+        Event::dispatch(new PatientFormFilled($request->name, $request->mail, $request->plz, $patient->id));
 
         return view('pages.info-post-request');
     }
@@ -488,7 +488,7 @@ class PublicPageController extends Controller
             }
 
             $dentist            = new \App\DentistContact();
-            $dentist->token     = Uuid::generate(4);
+            $dentist->token     = (string) \Illuminate\Support\Str::uuid();
             $dentist->phase     = 1;
             $dentist->confirmed = 1;
             $dentist->queued    = 0;
@@ -547,7 +547,7 @@ class PublicPageController extends Controller
         } else {
             $inList = Helper::zipIsInList($request->plz, $lang);
             if ($inList == false) {
-                Event::fire(new PlzIsMissing($request->plz));
+                Event::dispatch(new PlzIsMissing($request->plz));
                 // return "Es wurde leider kein Labor in Ihrer näheren Umgebung gefunden.";
                 // return redirect()->back()->withInput()->withErrors(['msg' => 'Diese PLZ gibt es scheinbar nicht.']);
             } else {
@@ -558,14 +558,14 @@ class PublicPageController extends Controller
 
             if (!isset($checkedLabs) || sizeof($checkedLabs) < 1) {
                 $dentist             = new \App\DentistContact();
-                $dentist->token      = Uuid::generate(4);
+                $dentist->token      = (string) \Illuminate\Support\Str::uuid();
                 $dentist->phase      = 1;
                 $dentist->membership = '0';
                 $dentist->save();
 
                 $meta             = new \App\DentistContactMeta();
                 $meta->zip        = $request->plz;
-                $meta->city       = ''; // array_get($lookup, 'city');
+                $meta->city       = ''; // \Illuminate\Support\Arr::get($lookup, 'city');
                 $meta->salutation = $request->salutation;
                 $meta->name       = $request->name;
                 $comparsed_email = str_replace('..', '.', $request->mail);
@@ -602,7 +602,7 @@ class PublicPageController extends Controller
                     $todo->save();
                 }
 
-                Event::fire(new NoLabWasFound($request->name, $request->tel, $request->plz));
+                Event::dispatch(new NoLabWasFound($request->name, $request->tel, $request->plz));
 
                 return view('pages.no-lab-found');
             }
@@ -610,7 +610,7 @@ class PublicPageController extends Controller
         }
 
         $dentist        = new \App\DentistContact();
-        $dentist->token = Uuid::generate(4);
+        $dentist->token = (string) \Illuminate\Support\Str::uuid();
         if ($request->session()->has('direct')) {
             $dentist->direct = 1;
         }
@@ -629,7 +629,7 @@ class PublicPageController extends Controller
 
         $meta             = new \App\DentistContactMeta();
         $meta->zip        = $request->plz;
-        $meta->city       = ''; // array_get($lookup, 'city');
+        $meta->city       = ''; // \Illuminate\Support\Arr::get($lookup, 'city');
         $meta->salutation = $request->salutation;
         $meta->name       = $request->name;
         $comparsed_email = str_replace('..', '.', $request->mail);
@@ -666,7 +666,7 @@ class PublicPageController extends Controller
             $todo->save();
         }
 
-        Event::fire(new PatientFormFilled($request->name, $request->mail, $request->plz, $dentist->id));
+        Event::dispatch(new PatientFormFilled($request->name, $request->mail, $request->plz, $dentist->id));
 
         return view('pages.info-post-request');
     }

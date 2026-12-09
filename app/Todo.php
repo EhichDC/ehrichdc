@@ -5,7 +5,7 @@ namespace App;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
-class Todo extends Model
+class Todo extends BaseModel
 {
     protected $fillable = [
         'title', 'is_queued', 'contact_id', 'order', 'creator_id'

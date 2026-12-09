@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class DentMeta extends Model
+class DentMeta extends BaseModel
 {
 	public function dentist()
 	{
