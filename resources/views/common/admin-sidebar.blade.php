@@ -3,6 +3,9 @@
         <header>
             <a v-link="{ name: 'home' }"><img class="logo" src="/images/edc-logo-white.png"></a>
         </header>
+        @if (\App\Utils\NewFrontend::enabled())
+            <a href="/app?alt=0" style="display:block;padding:8px 20px;color:#fff;">&larr; Zum neuen CRM</a>
+        @endif
         <nav class="main-sidebar-nav">
             <div class="nav-wrap">
 

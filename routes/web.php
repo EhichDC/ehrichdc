@@ -105,8 +105,13 @@ Route::post('password/reset', 'Auth\PasswordController@reset');
 Route::get('app/{vue_capture?}', function ($vue_capture = null) {
     // Nach der Umstellung: alte Deep-Links (Mails, Lesezeichen) auf die neuen Pfade übersetzen.
     // Ohne auth, das neue Frontend zeigt selbst den Login.
+    // ?alt=1 hält das alte CRM für diese Browsersitzung offen, ?alt=0 geht zurück zum neuen.
     if (\App\Utils\NewFrontend::enabled()) {
-        return \App\Utils\NewFrontend::redirect(\App\Utils\NewFrontend::path($vue_capture));
+        $alt = request()->has('alt') ? request()->boolean('alt') : (bool) request()->cookie('edc_alt');
+        Cookie::queue($alt ? cookie('edc_alt', '1') : Cookie::forget('edc_alt'));
+        if (!$alt) {
+            return \App\Utils\NewFrontend::redirect(\App\Utils\NewFrontend::path($vue_capture));
+        }
     }
     if (!Auth::check()) {
         return redirect()->guest('login');

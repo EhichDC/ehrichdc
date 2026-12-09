@@ -186,6 +186,12 @@ export function AppSidebar({
             <span className="sr-only">{collapsed ? 'Menü ausklappen' : 'Menü einklappen'}</span>
           </button>
         </Tooltip>
+        <Tooltip content="Altes CRM öffnen" side={collapsed ? 'right' : 'top'}>
+          <a href="/app/?alt=1" className={iconBtn}>
+            <History strokeWidth={1.75} />
+            <span className="sr-only">Altes CRM öffnen</span>
+          </a>
+        </Tooltip>
         <Tooltip content="Abmelden" side={collapsed ? 'right' : 'top'}>
           <button type="button" onClick={onLogout} className={iconBtn}>
             <LogOut strokeWidth={1.75} />
