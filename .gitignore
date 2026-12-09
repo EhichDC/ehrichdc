@@ -27,3 +27,9 @@ Homestead.yaml
 
 # Build des neuen Frontends (frontend/ -> npm run build)
 /public/neu
+
+# lokale Reste, nie ins Repo
+sftp-config.json
+dump.rdb
+npm-debug.log*
+*.zip
