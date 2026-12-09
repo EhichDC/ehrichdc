@@ -73,10 +73,10 @@ export function App() {
   // Startpunkt: erster neu gebauter Bereich, sonst Übersicht der Bereiche im bisherigen CRM.
   const home = nav.find((i) => i.to)?.to ?? '/start';
 
+  // Voller Neuladen statt Cache leeren: räumt alle Daten des alten Nutzers weg und zeigt sicher den Login.
   async function signOut() {
     await logout();
-    qc.clear();
-    qc.setQueryData(['whoami'], null);
+    window.location.assign('/');
   }
 
   return (
