@@ -32,7 +32,7 @@ class NewLabController extends Controller
     public function create()
     {
         if (\App\Utils\NewFrontend::enabled()) {
-            return \App\Utils\NewFrontend::redirect('/neu/neues-labor');
+            return \App\Utils\NewFrontend::index();
         }
 
         return view('pages.newlab');

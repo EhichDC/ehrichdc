@@ -30,7 +30,7 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (NewFrontend::enabled()) {
-            return NewFrontend::redirect('/neu/');
+            return NewFrontend::index();
         }
         return view('auth.login');
     }
@@ -71,7 +71,7 @@ class AuthController extends Controller
             session()->put('is_admin', $user->id);
         }
 
-        return redirect()->intended(NewFrontend::enabled() ? '/neu/' : $this->redirectTo);
+        return redirect()->intended(NewFrontend::enabled() ? '/' : $this->redirectTo);
     }
 
     public function logout()

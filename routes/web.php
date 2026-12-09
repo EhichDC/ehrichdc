@@ -120,14 +120,16 @@ Route::get('app/{vue_capture?}', function ($vue_capture = null) {
     return View::make('backend.admin.dashboard');
 })->where('vue_capture', '[\/\w\.-]*');
 
-// Neues React-Frontend (frontend/, Build nach public/neu). Läuft bis zum Cutover parallel zu /app.
+// Neues React-Frontend (frontend/, Build nach public/neu, Assets unter /neu/assets) auf oberster Ebene.
 // Login prüft die App selbst über /api/whoami, daher ohne auth-Middleware.
-Route::get('neu/{path?}', function () {
-    $index = public_path('neu/index.html');
-    abort_unless(is_file($index), 404);
+Route::get('{spa}', fn () => \App\Utils\NewFrontend::index())
+    ->where('spa', '('.\App\Utils\NewFrontend::SPA_PATHS.')(/.*)?');
+// Lesezeichen aus der Testphase (/neu/...)
+Route::get('neu/{path?}', function ($path = null) {
+    $qs = request()->getQueryString();
 
-    return response()->file($index, ['Cache-Control' => 'no-cache']);
-})->where('path', '.*');
+    return \App\Utils\NewFrontend::redirect('/'.$path.($qs ? '?'.$qs : ''));
+})->where('path', '(?!assets/).*');
 
 Route::group(['prefix' => 'downloads'], function () {
     Route::get('ueber-padento', function () {
@@ -406,7 +408,7 @@ Route::get('fl/{id}', function ($id = 1) {
         // Aus dem neuen Frontend: dort wählt die App selbst den Startbereich der Rolle.
         // Relativer Location-Header, damit es auch hinter Proxys (Vite lokal) auf demselben Host bleibt.
         if (request('ziel') === 'neu' || \App\Utils\NewFrontend::enabled()) {
-            return \App\Utils\NewFrontend::redirect('/neu/');
+            return \App\Utils\NewFrontend::redirect('/');
         }
         //todo;check if the user lab hast membership 5
         $labs = User::find($id)->load('lab')->lab;

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Übersicht unter /neu (GET /api/overview): was stockt, wo sich Kontakte stauen, wie die letzten 30 Tage liefen.
+ * Übersicht im neuen Frontend (GET /api/overview): was stockt, wo sich Kontakte stauen, wie die letzten 30 Tage liefen.
  *
  * Sichtbarkeit wie in ContactController@allcontacts: Admin sieht alles, der Telefonservice (Rolle „user“) die
  * Verwaltungsschleife, Labore ihre eigenen Kontakte. Rückrufe und Termine holt die Seite weiter aus /api/mydates.

@@ -70,7 +70,7 @@ export interface NavItem {
   id: NavId;
   label: string;
   group: NavGroup;
-  /** Route im neuen Frontend (relativ zu /neu). */
+  /** Route im neuen Frontend. */
   to?: string;
   /** Seite im bisherigen CRM oder externe Datei. */
   href?: string;
@@ -126,7 +126,7 @@ function catalog(a: Access): Record<NavId, Omit<NavItem, 'id'>> {
     users: { label: 'Nutzer', group: 'verwaltung', href: '/app/settings/users/' },
     mails: { label: 'E-Mail-Vorlagen', group: 'verwaltung', href: '/app/settings/mails/' },
     settings: { label: 'Einstellungen', group: 'verwaltung', href: '/app/settings/' },
-    logs: { label: 'Protokoll', group: 'verwaltung', href: '/neu/protokoll' },
+    logs: { label: 'Protokoll', group: 'verwaltung', href: '/protokoll' },
     zip: { label: 'Postleitzahlen', group: 'verwaltung', href: '/app/countries' },
     todo: { label: 'ToDo-Vorlagen', group: 'verwaltung', href: '/app/todo' },
     links: { label: 'Links', group: 'verwaltung', href: '/app/links' },

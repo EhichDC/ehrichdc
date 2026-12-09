@@ -27,7 +27,7 @@ class PasswordController extends Controller
     public function showResetForm(Request $request, $token = null)
     {
         if (NewFrontend::enabled()) {
-            $path = is_null($token) ? '/neu/passwort-vergessen' : '/neu/passwort-neu/'.rawurlencode($token).'?email='.rawurlencode((string) $request->input('email'));
+            $path = is_null($token) ? '/passwort-vergessen' : '/passwort-neu/'.rawurlencode($token).'?email='.rawurlencode((string) $request->input('email'));
 
             return NewFrontend::redirect($path);
         }

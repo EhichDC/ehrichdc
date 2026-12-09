@@ -58,7 +58,7 @@ export function App() {
   }
   if (!me || !access) {
     return (
-      <BrowserRouter basename="/neu">
+      <BrowserRouter>
         <Routes>
           <Route path="/passwort-vergessen" element={<ForgotPasswordPage />} />
           <Route path="/passwort-neu/:token" element={<ResetPasswordPage />} />
@@ -80,7 +80,7 @@ export function App() {
   }
 
   return (
-    <BrowserRouter basename="/neu">
+    <BrowserRouter>
       <TooltipProvider delayDuration={300}>
         <div className="flex h-full flex-col">
           {me.admin_return ? <AdminReturnBar adminId={me.admin_return} name={me.name} context={roleLabel(access)} /> : null}

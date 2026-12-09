@@ -207,6 +207,9 @@ class PublicPageController extends Controller
 
     public function startpage()
     {
+        if (\App\Utils\NewFrontend::enabled()) {
+            return \App\Utils\NewFrontend::index();
+        }
         return redirect("/login");
     }
 

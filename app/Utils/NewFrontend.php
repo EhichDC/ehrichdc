@@ -3,37 +3,37 @@
 namespace App\Utils;
 
 /**
- * Umstellung vom alten Vue-CRM (/app) auf das neue Frontend (/neu).
+ * Umstellung vom alten Vue-CRM (/app) auf das neue Frontend (oberste Ebene, Build in public/neu).
  * Aktiv, wenn NEW_FRONTEND=true (config app.new_frontend). Ohne Schalter bleibt alles wie bisher.
  */
 class NewFrontend
 {
     /** Alte Vue-Pfade (ohne /app/) → neue Pfade. Ganze Segmente, spezifische zuerst. */
     private const MAP = [
-        '#^kontakt/(\d+)(?=/|$)#' => '/neu/kontakte/$1',
-        '#^kontakte(?=/|$)#' => '/neu/kontakte',
-        '#^(meine-termine|termine)(?=/|$)#' => '/neu/termine',
-        '#^dentist/(\d+)(?=/|$)#' => '/neu/zahnaerzte/$1',
-        '#^(dentists|zahnaerzte)(?=/|$)#' => '/neu/zahnaerzte',
-        '#^zahnartze-termine(?=/|$)#' => '/neu/zahnarzt-termine',
-        '#^(labore|labor-bilder)/(\d+)(?=/|$)#' => '/neu/labore/$2',
-        '#^labore(?=/|$)#' => '/neu/labore',
-        '#^dentiststats(?=/|$)#' => '/neu/zahnarzt-statistik',
-        '#^stats(?=/|$)#' => '/neu/statistik',
-        '#^lab-users(?=/|$)#' => '/neu/laborbenutzer',
-        '#^(labsettings|lab-settings)(?=/|$)#' => '/neu/termin-einstellungen',
-        '#^settings/users/(\d+)(?=/|$)#' => '/neu/nutzer/$1',
-        '#^(settings/users|neuer-nutzer)(?=/|$)#' => '/neu/nutzer',
-        '#^settings/mails(?=/|$)#' => '/neu/email-vorlagen',
-        '#^settings(?=/|$)#' => '/neu/einstellungen',
-        '#^logs(?=/|$)#' => '/neu/protokoll',
-        '#^countries(?=/|$)#' => '/neu/postleitzahlen',
-        '#^todo(?=/|$)#' => '/neu/todo-vorlagen',
-        '#^links(?=/|$)#' => '/neu/links',
-        '#^tools(?=/|$)#' => '/neu/tools',
-        '#^guides(?=/|$)#' => '/neu/guide',
-        '#^downloads(?=/|$)#' => '/neu/downloads-material',
-        '#^partner(?=/|$)#' => '/neu/partner',
+        '#^kontakt/(\d+)(?=/|$)#' => '/kontakte/$1',
+        '#^kontakte(?=/|$)#' => '/kontakte',
+        '#^(meine-termine|termine)(?=/|$)#' => '/termine',
+        '#^dentist/(\d+)(?=/|$)#' => '/zahnaerzte/$1',
+        '#^(dentists|zahnaerzte)(?=/|$)#' => '/zahnaerzte',
+        '#^zahnartze-termine(?=/|$)#' => '/zahnarzt-termine',
+        '#^(labore|labor-bilder)/(\d+)(?=/|$)#' => '/labore/$2',
+        '#^labore(?=/|$)#' => '/labore',
+        '#^dentiststats(?=/|$)#' => '/zahnarzt-statistik',
+        '#^stats(?=/|$)#' => '/statistik',
+        '#^lab-users(?=/|$)#' => '/laborbenutzer',
+        '#^(labsettings|lab-settings)(?=/|$)#' => '/termin-einstellungen',
+        '#^settings/users/(\d+)(?=/|$)#' => '/nutzer/$1',
+        '#^(settings/users|neuer-nutzer)(?=/|$)#' => '/nutzer',
+        '#^settings/mails(?=/|$)#' => '/email-vorlagen',
+        '#^settings(?=/|$)#' => '/einstellungen',
+        '#^logs(?=/|$)#' => '/protokoll',
+        '#^countries(?=/|$)#' => '/postleitzahlen',
+        '#^todo(?=/|$)#' => '/todo-vorlagen',
+        '#^links(?=/|$)#' => '/links',
+        '#^tools(?=/|$)#' => '/tools',
+        '#^guides(?=/|$)#' => '/guide',
+        '#^downloads(?=/|$)#' => '/downloads-material',
+        '#^partner(?=/|$)#' => '/partner',
     ];
 
     public static function enabled(): bool
@@ -51,7 +51,22 @@ class NewFrontend
             }
         }
 
-        return '/neu/';
+        return '/';
+    }
+
+    /** Erste Pfad-Segmente, die das neue Frontend selbst rendert (Routen aus frontend/src/App.tsx). */
+    public const SPA_PATHS = 'kontakte|zahnaerzte|termine|zahnarzt-termine|uebersicht|statistik|zahnarzt-statistik'
+        .'|guide|downloads-material|partner|links|todo-vorlagen|postleitzahlen|tools|labore|profil'
+        .'|termin-einstellungen|laborbenutzer|nutzer|email-vorlagen|einstellungen|protokoll|karte|start'
+        .'|passwort-vergessen|passwort-neu';
+
+    /** Die gebaute Single-Page-App (frontend/ → public/neu). */
+    public static function index()
+    {
+        $index = public_path('neu/index.html');
+        abort_unless(is_file($index), 404);
+
+        return response()->file($index, ['Cache-Control' => 'no-cache']);
     }
 
     /** Relativer Location-Header, damit die Weiterleitung hinter Proxys auf demselben Host bleibt. */
