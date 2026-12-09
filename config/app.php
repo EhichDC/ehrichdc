@@ -69,9 +69,9 @@ return [
 
     /*
     | Umstellung auf das neue Frontend unter /neu: /app, Login, Passwort-Link und
-    | „Als … anmelden“ leiten dorthin. Aus = altes Vue-CRM wie bisher.
+    | „Als … anmelden“ leiten dorthin (Standard). NEW_FRONTEND=false = altes Vue-CRM wie früher.
     */
-    'new_frontend' => (bool) env('NEW_FRONTEND', false),
+    'new_frontend' => (bool) env('NEW_FRONTEND', true),
 
     /*
     |--------------------------------------------------------------------------
